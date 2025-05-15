@@ -17,6 +17,7 @@ function App() {
         </a>
       </div>
       <h1>ADMIN PORTAL</h1>
+      <h2>Testing CI/CD with  Netlify</h2>
       <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}

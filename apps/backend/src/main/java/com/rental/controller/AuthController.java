@@ -67,12 +67,19 @@ public class AuthController {
     return ResponseEntity.ok(userService.signup(req.get("name"), req.get("email"), req.get("password")));
   }
  
-  @GetMapping("/verify")
-  public ResponseEntity<String> verify(@RequestParam String token) {
-	  String jwtToken = userService.verifyEmail(token);
-	  return ResponseEntity.ok(jwtToken);
-  }
+  // @GetMapping("/verify")
+  // public ResponseEntity<String> verify(@RequestParam String token) {
+	//   String jwtToken = userService.verifyEmail(token);
+	//   return ResponseEntity.ok(jwtToken);
+  // }
  
+ @GetMapping("/verify")
+public void verify(@RequestParam String token, HttpServletResponse response) throws IOException {
+    String jwtToken = userService.verifyEmail(token);
+    String redirectUrl = "http://localhost:3000/verify-success?token=" + jwtToken;
+    response.sendRedirect(redirectUrl);
+}
+
   @PostMapping("/signin")
   public ResponseEntity<String> login(@Valid @RequestBody Map<String, String> req) {
     return ResponseEntity.ok(userService.login(req.get("email"), req.get("password")));

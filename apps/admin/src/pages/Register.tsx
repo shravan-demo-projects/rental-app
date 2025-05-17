@@ -44,7 +44,7 @@ const Register = () => {
     }
   
     // Combine first and last names into one 'name'
-    const name = `${firstName.trim()} ${lastName.trim()}`.trim();
+    const name = `${firstName.trim()}${lastName.trim()}`;
   
     try {
       const response = await axios.post('http://localhost:8080/auth/signup', {

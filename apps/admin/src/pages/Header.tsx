@@ -9,12 +9,12 @@ const Header = () => (
     <div className="w-full max-w-[1200px] mx-auto h-full py-4 px-10 flex justify-between items-center">
       <Logo />
       <div className="flex gap-3">
-        <Link to="/login">
+        <Link to="/signin">
           <Button variant="outline" className="border-chair-primary w-[65px] h-[30px] md:w-full md:h-full text-chair-primary hover:bg-chair-primary hover:text-white">
             Sign In
           </Button>
         </Link>
-        <Link to="/register">
+        <Link to="/signup">
           <Button className="bg-chair-primary w-[65px] h-[30px] md:w-full md:h-full text-white hover:bg-chair-dark">
             Register
           </Button>

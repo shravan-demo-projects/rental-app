@@ -1,10 +1,13 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+
+// Add a max-width wrapper around the app
+const AppWithMaxWidth = () => (
+  <div className="mx-auto" style={{ maxWidth: '1440px' }}>
     <App />
-  </StrictMode>,
-)
+  </div>
+);
+
+createRoot(document.getElementById("root")!).render(<AppWithMaxWidth />);

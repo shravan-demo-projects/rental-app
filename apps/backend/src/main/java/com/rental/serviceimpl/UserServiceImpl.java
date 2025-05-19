@@ -1,3 +1,4 @@
+
 package com.rental.serviceimpl;
 
 import java.time.LocalDateTime;
@@ -10,15 +11,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+
 import com.rental.entity.PasswordResetToken;
 import com.rental.entity.Role;
 import com.rental.entity.User;
 import com.rental.entity.VerificationToken;
 import com.rental.repository.PasswordResetTokenRepository;
+
 import com.rental.repository.UserRepository;
 import com.rental.repository.VerificationTokenRepository;
 import com.rental.service.EmailService;
 import com.rental.service.JwtService;
+
 
 @Service
 public class UserServiceImpl {
@@ -87,6 +91,7 @@ public class UserServiceImpl {
 	    VerificationToken vt = tokenRepo.findByToken(token)
 	        .orElseThrow(() -> new RuntimeException("Invalid token"));
 
+
 	    if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
 	        throw new RuntimeException("Token expired");
 	    }
@@ -97,7 +102,6 @@ public class UserServiceImpl {
 
 	    return jwtService.generateToken(user);
 	}
-
 
   public String login(String email, String password) {
     User user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("Invalid email"));
@@ -146,3 +150,4 @@ public class UserServiceImpl {
   
   
 }
+

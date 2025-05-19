@@ -23,7 +23,7 @@ const Verify: React.FC = () => {
     }
 
     axios
-      .post("http://localhost:8000/api/auth/verify", { token })
+      .get(`http://localhost:8081/auth/verify?token=${token}`)
       .then(() => {
         setStatus("success");
         toast({
@@ -48,7 +48,7 @@ const Verify: React.FC = () => {
         <div className="text-center space-y-4">
           <h1 className="text-2xl font-bold text-green-600">Verification Successful!</h1>
           <p>You can now log in to your account.</p>
-          <Link to="/login" className="text-blue-600 hover:underline">
+          <Link to="/signin" className="text-blue-600 hover:underline">
             Go to Login
           </Link>
         </div>

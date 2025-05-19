@@ -14,21 +14,45 @@ const ForgotPassword = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      toast({
-        title: "Reset link sent",
-        description: "If an account exists with this email, you will receive a password reset link.",
+  
+    try {
+      const response = await fetch('http://localhost:8080/auth/forgot-password', { // Adjust port if needed
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
       });
-      console.log('Password reset requested for:', email);
-    }, 1500);
+  
+      const result = await response.text();
+  
+      if (response.ok) {
+        setIsSubmitted(true);
+        toast({
+          title: "Reset link sent",
+          description: "If an account exists with this email, you will receive a password reset link.",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: result || "An error occurred.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Network Error",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+  
 
   return (
     <div>
@@ -47,8 +71,8 @@ const ForgotPassword = () => {
             </p>
             <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
               <img 
-                src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8c3VwcG9ydHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&w=800&q=60" 
-                alt="Supporting hands" 
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiuKbKl8-j_AhdQonOz626oHuDIoGI5STV2vuNwLSDw95p2MeQKVk3aj4eduSHTIvnaK4&usqp=CAU" 
+                alt="" 
                 className="w-full h-full object-cover"
               />
             </div>
@@ -118,7 +142,7 @@ const ForgotPassword = () => {
               <CardFooter className="justify-center">
                 <p className="text-sm text-gray-500">
                   Remember your password?{" "}
-                  <Link to="/login" className="text-chair-secondary font-semibold hover:underline">
+                  <Link to="/signin" className="text-chair-secondary font-semibold hover:underline">
                     Back to Sign In
                   </Link>
                 </p>

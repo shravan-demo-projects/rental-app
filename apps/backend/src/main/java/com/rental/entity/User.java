@@ -39,9 +39,10 @@ public class User {
 
     @NotBlank(message = "Password is Required")
     @Pattern(
-    	    regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
-    	    message = "Password must be at least 8 characters and include a letter, a number, and a special character"
-    )
+
+    	    regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
+    	    message = "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, and one number"
+    	)
     private String password;
 
 

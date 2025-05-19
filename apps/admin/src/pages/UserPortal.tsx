@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,12 +7,27 @@ import Logo from '@/components/Logo';
 import Footer from './Footer';
 
 const UserPortal = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    // Remove the token from localStorage
+    localStorage.removeItem('token');
+    
+    // Navigate to the login page
+    navigate('/signin');
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="bg-chair-light p-4 flex justify-between items-center shadow-md">
         <Logo />
-        <Button className="bg-chair-secondary text-white hover:bg-chair-dark">Logout</Button>
+        <Button 
+          className="bg-chair-secondary text-white hover:bg-chair-dark"
+          onClick={handleLogout}
+        >
+          Logout
+        </Button>
       </header>
 
       {/* Main Content */}

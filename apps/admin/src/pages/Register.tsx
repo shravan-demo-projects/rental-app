@@ -21,13 +21,15 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
   const isStrongPassword = (password: string) => {
     const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
     return strongPasswordRegex.test(password);
   };
-  
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
 
     if (!isStrongPassword(password)) {
       toast({
@@ -37,7 +39,7 @@ const Register = () => {
       });
       return;
     }
-  
+
     if (password !== confirmPassword) {
       toast({
         title: "Error",
@@ -46,7 +48,7 @@ const Register = () => {
       });
       return;
     }
-  
+
     if (!agreeTerms) {
       toast({
         title: "Error",
@@ -55,25 +57,25 @@ const Register = () => {
       });
       return;
     }
-  
+
     // Combine first and last names into one 'name'
     const name = `${firstName.trim()} ${lastName.trim()}`;
-  
+
     try {
       const response = await axios.post('http://localhost:8080/auth/signup', {
         name,      // send combined name here
         email,
         password,
       });
-  
+
       toast({
         title: "Registration Successful",
         description: "Your account has been created! Please check your email to verify your account.",
         variant: "default",
       });
-  
+
       console.log('Signup success:', response.data);
-  
+
     } catch (error: any) {
       toast({
         title: "Registration Failed",
@@ -81,9 +83,12 @@ const Register = () => {
         variant: "destructive",
       });
       console.error('Signup error:', error);
+    } finally {
+      setIsLoading(false);
     }
+
   };
-  
+
 
   return (
     <div>
@@ -101,9 +106,9 @@ const Register = () => {
               Join our community today and discover how our wheelchair rental service can enhance mobility and independence in everyday life.
             </p>
             <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
-              <img 
-                src="https://images.unsplash.com/photo-1565615833231-e8c91a38a012?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D" 
-                alt="People helping each other" 
+              <img
+                src="https://images.unsplash.com/photo-1565615833231-e8c91a38a012?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D"
+                alt="People helping each other"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -150,7 +155,7 @@ const Register = () => {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label htmlFor="email" className="text-sm font-medium text-gray-700">
                       Email
@@ -165,7 +170,7 @@ const Register = () => {
                       className="border-chair-primary/20 focus:border-chair-secondary focus:ring-chair-secondary"
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label htmlFor="password" className="text-sm font-medium text-gray-700">
                       Password
@@ -192,7 +197,7 @@ const Register = () => {
                       Must be at least 8 characters and include uppercase, lowercase, number, and special character.
                     </p>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
                       Confirm Password
@@ -216,10 +221,10 @@ const Register = () => {
                       </button>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center space-x-2">
-                    <Checkbox 
-                      id="terms" 
+                    <Checkbox
+                      id="terms"
                       checked={agreeTerms}
                       onCheckedChange={(checked) => setAgreeTerms(checked as boolean)}
                     />
@@ -233,9 +238,9 @@ const Register = () => {
                       </Link>
                     </label>
                   </div>
-                  
-                  <Button 
-                    type="submit" 
+
+                  <Button
+                    type="submit"
                     className="w-full bg-chair-primary hover:bg-chair-dark text-white"
                   >
                     Create Account
@@ -254,7 +259,7 @@ const Register = () => {
           </div>
         </div>
       </div>
-      <Footer/>
+      <Footer />
     </div>
   );
 };

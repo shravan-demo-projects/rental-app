@@ -22,8 +22,26 @@ const Verify: React.FC = () => {
       return;
     }
 
-    axios
-      .get(`http://localhost:8081/auth/verify?token=${token}`)
+    // axios
+    //   .get(`http://localhost:8080/auth/verify?token=${token}`)
+    //   .then(() => {
+    //     setStatus("success");
+    //     toast({
+    //       title: "Email Verified",
+    //       description: "Your account has been verified. You can now log in.",
+    //     });
+    //   })
+    //   .catch(() => {
+    //     setStatus("error");
+    //     toast({
+    //       title: "Verification failed",
+    //       description: "Invalid or expired token.",
+    //       variant: "destructive",
+    //     });
+    //   });
+
+      axios
+      .get(`http://localhost:8080/auth/verify-token?token=${token}`)
       .then(() => {
         setStatus("success");
         toast({
@@ -39,6 +57,8 @@ const Verify: React.FC = () => {
           variant: "destructive",
         });
       });
+
+
   }, [token]);
 
   return (

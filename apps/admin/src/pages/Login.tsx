@@ -1,22 +1,52 @@
 import React, { useState } from 'react';
-import axios from 'axios'
-import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { useToast } from '@/components/ui/use-toast';
 import Footer from './Footer';
+
+// Interface for decoded JWT token
+interface DecodedToken {
+  roles: string[];
+  sub: string;
+  iat: number;
+  exp: number;
+}
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
   
+  // Function to decode JWT token
+  const decodeToken = (token: string): DecodedToken => {
+    try {
+      // Get the payload part of the JWT (second part)
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return { roles: [], sub: '', iat: 0, exp: 0 };
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
 
     try {
       // POST request to backend login API
@@ -25,20 +55,31 @@ const Login = () => {
         password: password
       });
 
-      // If login is successful, you might get JWT token or user info
-      console.log('Login successful:', response.data);
+      // If login is successful, get JWT token
+      const token = response.data;
+      console.log('Login successful:', token);
+
+      // Save token to localStorage
+      localStorage.setItem('token', token);
+
+      // Decode token to get user roles
+      const decodedToken = decodeToken(token);
+      console.log('Decoded token:', decodedToken);
 
       toast({
         title: 'Login Successful',
         description: 'Welcome back!',
       });
 
-      {/* here */}
-
-      // Optionally, save token to localStorage
-      // localStorage.setItem('token', response.data.token);
-
-      // Redirect user or update app state here
+      // Navigate based on user role
+      if (decodedToken.roles.includes('ADMIN')) {
+        navigate('/admin/dashboard');
+      } else if (decodedToken.roles.includes('USER')) {
+        navigate('/user-portal');
+      } else {
+        // Default fallback if no recognized role
+        navigate('/dashboard');
+      }
 
     } catch (error: any) {
       console.error('Login failed:', error.response?.data || error.message);
@@ -48,6 +89,8 @@ const Login = () => {
         description: error.response?.data?.message || 'Invalid credentials',
         variant: 'destructive',
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -102,6 +145,7 @@ const Login = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      disabled={isLoading}
                       className="border-chair-primary/20 focus:border-chair-secondary focus:ring-chair-secondary"
                     />
                   </div>
@@ -123,12 +167,14 @@ const Login = () => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
+                        disabled={isLoading}
                         className="border-chair-primary/20 focus:border-chair-secondary focus:ring-chair-secondary pr-10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
+                        disabled={isLoading}
                       >
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
@@ -138,8 +184,16 @@ const Login = () => {
                   <Button 
                     type="submit" 
                     className="w-full bg-chair-primary hover:bg-chair-dark text-white"
+                    disabled={isLoading}
                   >
-                    Sign In
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Signing In...
+                      </>
+                    ) : (
+                      "Sign In"
+                    )}
                   </Button>
                 </form>
               </CardContent>

@@ -15,7 +15,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50 w-full">
       {/* Sidebar for desktop */}
       <aside className="hidden md:flex md:flex-col w-67 bg-chair-primary text-white px-6 py-8 justify-between">
         <div>
@@ -25,7 +25,7 @@ const AdminDashboard = () => {
           <nav className="space-y-4">
             <Button variant="ghost" className="w-full justify-start text-white hover:bg-white hover:text-chair-primary">
               Dashboard
-            </Button>
+            </Button>        
             <Button variant="ghost" className="w-full justify-start text-white hover:bg-white hover:text-chair-primary">
               Manage Users
             </Button>
@@ -46,9 +46,8 @@ const AdminDashboard = () => {
 
       {/* Sidebar for mobile/tablet */}
       <div
-        className={`fixed top-0 left-0 h-full w-67 z-40 bg-chair-primary text-white px-6 py-8 transition-transform transform flex flex-col justify-between ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } md:hidden`}
+        className={`fixed top-0 left-0 h-full w-67 z-40 bg-chair-primary text-white px-6 py-8 transition-transform transform flex flex-col justify-between ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          } md:hidden`}
       >
         <div>
           <div className="mb-8 flex items-center justify-center">

@@ -1,6 +1,7 @@
 package com.rental.controller;
 
 import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +41,16 @@ public class AuthController {
           String redirectUrl = frontendUrl + "/login?verified=false&reason=" + reason;
           return ResponseEntity.status(302).header("Location", redirectUrl).build();
       }
+  }
+
+  @GetMapping("/verify-token")
+  public ResponseEntity<String> verifyToken(@RequestParam String token) {
+    try {
+        userService.verifyEmail(token);
+        return ResponseEntity.ok("Email verified");
+    } catch (RuntimeException e) {
+        return ResponseEntity.badRequest().body("Verification failed: " + e.getMessage());
+    }
   }
 
   @PostMapping("/signin")

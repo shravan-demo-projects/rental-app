@@ -21,9 +21,22 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const { toast } = useToast();
+  const isStrongPassword = (password: string) => {
+    const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
+    return strongPasswordRegex.test(password);
+  };
   
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!isStrongPassword(password)) {
+      toast({
+        title: "Weak Password",
+        description: "Password must be at least 8 characters and include uppercase, lowercase, number, and special character.",
+        variant: "destructive",
+      });
+      return;
+    }
   
     if (password !== confirmPassword) {
       toast({
@@ -44,7 +57,7 @@ const Register = () => {
     }
   
     // Combine first and last names into one 'name'
-    const name = `${firstName.trim()}${lastName.trim()}`;
+    const name = `${firstName.trim()} ${lastName.trim()}`;
   
     try {
       const response = await axios.post('http://localhost:8080/auth/signup', {
@@ -55,7 +68,7 @@ const Register = () => {
   
       toast({
         title: "Registration Successful",
-        description: "Your account has been created! Please log in.",
+        description: "Your account has been created! Please check your email to verify your account.",
         variant: "default",
       });
   
@@ -175,6 +188,9 @@ const Register = () => {
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Must be at least 8 characters and include uppercase, lowercase, number, and special character.
+                    </p>
                   </div>
                   
                   <div className="space-y-2">

@@ -10,6 +10,9 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import Verify from "./pages/Verify";
+import ResetPassword from "./pages/ResetPassword";
+import UserPortal from "./pages/UserPortal";
+import AdminDashboard from "./pages/AdminDashboard";
 
 const queryClient = new QueryClient();
 
@@ -24,7 +27,11 @@ const App = () => (
           <Route path="/signin" element={<Login />} />
           <Route path="/signup" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/verify" element={<Verify/>} />
+          <Route path="/auth/verify" element={<Verify/>} />
+          <Route path="/reset-password" element={<ResetPassword/>} /> 
+          <Route path="/user-portal" element={<UserPortal/>} /> 
+          <Route path="/admin/dashboard" element={<AdminDashboard/>} />
+
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

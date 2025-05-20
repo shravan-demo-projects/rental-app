@@ -33,7 +33,7 @@ const UserPortal = () => {
       {/* Main Content */}
       <main className="flex-1 bg-gray-50 py-12 px-6 md:px-20">
         <h1 className="text-3xl font-bold text-chair-primary mb-8 text-center">
-          Welcome, John Doe
+          Welcome, Niharika
         </h1>
 
         <div className="grid gap-8 md:grid-cols-2">

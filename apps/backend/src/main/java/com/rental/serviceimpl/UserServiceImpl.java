@@ -11,13 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-
 import com.rental.entity.PasswordResetToken;
 import com.rental.entity.Role;
 import com.rental.entity.User;
 import com.rental.entity.VerificationToken;
 import com.rental.repository.PasswordResetTokenRepository;
-
 import com.rental.repository.UserRepository;
 import com.rental.repository.VerificationTokenRepository;
 import com.rental.service.EmailService;

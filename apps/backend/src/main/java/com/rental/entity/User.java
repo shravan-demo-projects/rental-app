@@ -2,6 +2,7 @@ package com.rental.entity;
 
 import java.util.HashSet;
 import java.util.Set;
+
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -38,12 +39,12 @@ public class User {
     private String email;
 
     @NotBlank(message = "Password is Required")
-    @Pattern(
+	@Pattern(
+		regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_+{}\\[\\]:;\"'<>,.?/~`\\\\|\\-]).{8,}$",
+		message = "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character"
+	)
+	private String password;
 
-    	    regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
-    	    message = "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, and one number"
-    	)
-    private String password;
 
 
     private boolean verified;

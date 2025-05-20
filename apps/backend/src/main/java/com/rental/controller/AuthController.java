@@ -64,12 +64,19 @@ public class AuthController {
   }
 
  
-  @PostMapping("/reset-password")
-  public ResponseEntity<Void> resetPassword(@RequestBody Map<String, String> req) {
-      userService.resetPassword(req.get("token"), req.get("newPassword"));
+  // @PostMapping("/reset-password")
+  // public ResponseEntity<Void> resetPassword(@RequestBody Map<String, String> req) {
+  //     userService.resetPassword(req.get("token"), req.get("newPassword"));
 
-      String redirectUrl = frontendUrl + "/login?resetSuccess=true";
-      return ResponseEntity.status(302).header("Location", redirectUrl).build();
+  //     String redirectUrl = frontendUrl + "/login?resetSuccess=true";
+  //     return ResponseEntity.status(302).header("Location", redirectUrl).build();
+  // }
+
+  
+  @PostMapping("/reset-password")
+  public ResponseEntity<String> resetPassword(@RequestBody Map<String, String> req) {
+      userService.resetPassword(req.get("token"), req.get("newPassword"));
+      return ResponseEntity.ok("Password reset successfully");
   }
   
 }

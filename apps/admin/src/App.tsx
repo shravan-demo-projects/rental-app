@@ -28,7 +28,7 @@ const App = () => (
           <Route path="/signup" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/auth/verify" element={<Verify/>} />
-          <Route path="/reset-password" element={<ResetPassword/>} /> 
+          <Route path="/auth/reset-password" element={<ResetPassword/>} /> 
           <Route path="/user-portal" element={<UserPortal/>} /> 
           <Route path="/admin/dashboard" element={<AdminDashboard/>} />
 

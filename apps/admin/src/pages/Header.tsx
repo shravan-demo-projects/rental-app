@@ -6,7 +6,7 @@ import Logo from '@/components/Logo';
 
 const Header = () => (
   <header className="fixed top-0 left-0 w-full h-[80px] z-50 backdrop-blur-lg shadow-md">
-    <div className="w-full max-w-[1200px] mx-auto h-full py-4 px-10 flex justify-between items-center">
+    <div className="w-full mx-auto h-full py-4 px-10 flex justify-between items-center">
       <Logo />
       <div className="flex gap-3">
         <Link to="/signin">

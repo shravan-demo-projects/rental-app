@@ -11,7 +11,7 @@ const Footer = () => {
         background: 'linear-gradient(to bottom, #236f6a 0%,  #1e3d45 50%, #091836 100%)',
       }}
     >
-      <footer className="w-full max-w-[1200px] text-white flex flex-col items-center pt-[26px] pb-[36px] px-[24px] gap-[48px] md:px-[50px] md:pb-[36px]">
+      <footer className="w-full text-white flex flex-col items-center pt-[26px] pb-[36px] px-[24px] gap-[48px] md:px-[50px] md:pb-[36px]">
         <LogoDark/>
         <div className="flex flex-col md:flex-row md:w-full gap-[32px] w-full lg:px-[100px]">
           <div className="w-full flex flex-col gap-[9.9px]">

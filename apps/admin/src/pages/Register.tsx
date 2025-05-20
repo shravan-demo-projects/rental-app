@@ -21,6 +21,8 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const isStrongPassword = (password: string) => {
     const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
@@ -29,7 +31,8 @@ const Register = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setIsSubmitting(true); // ✅ Start submitting
+    setIsSubmitted(false);
 
     if (!isStrongPassword(password)) {
       toast({
@@ -75,6 +78,7 @@ const Register = () => {
       });
 
       console.log('Signup success:', response.data);
+      setIsSubmitted(true); // ✅ Mark as submitted
 
     } catch (error: any) {
       toast({
@@ -84,6 +88,7 @@ const Register = () => {
       });
       console.error('Signup error:', error);
     } finally {
+      setIsSubmitting(false); // ✅ Stop submitting
       setIsLoading(false);
     }
 
@@ -242,8 +247,9 @@ const Register = () => {
                   <Button
                     type="submit"
                     className="w-full bg-chair-primary hover:bg-chair-dark text-white"
+                    disabled={isSubmitting}
                   >
-                    Create Account
+                    {isSubmitting ? "Creating..." : isSubmitted ? "Account Created!" : "Create Account"}
                   </Button>
                 </form>
               </CardContent>

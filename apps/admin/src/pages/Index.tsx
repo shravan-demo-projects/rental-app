@@ -11,7 +11,7 @@ const Index = () => {
       <Header />
 
       <main className="flex-1 container w-full mt-[80px] px-4 py-16 md:py-24">
-        <div className="max-w-4xl mx-auto text-center ">
+        <div className="max-w-[1440px] mx-auto text-center ">
           <h1 className="text-4xl md:text-6xl font-bold text-chair-primary mb-6">
             Mobility Solutions for Everyone
           </h1>

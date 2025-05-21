@@ -97,36 +97,34 @@ const Login = () => {
   return (
     // ⬇ Use flex-col for mobile, grid-cols-2 for md+
     <div>
-      <div className="h-full w-full flex flex-col md:grid md:grid-cols-2">
+      <div className="min-h-screen w-full flex flex-col md:grid md:grid-cols-2">
         {/* Left Section - Welcome Content (NOW visible on mobile too) */}
-        <div className="bg-chair-light w-full p-12 flex flex-col justify-center relative">
+        <div className="bg-chair-light w-full  p-12 flex flex-col justify-center items-center gap-4 relative">
           <div className="mb-6 top-8 left-8 md:top-10 md:left-10">
             <Logo />
           </div>
-          <div className="max-w-md mx-auto">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4 text-chair-primary">
-              Welcome Back
-            </h1>
-            <p className="text-base md:text-lg mb-8 text-chair-dark">
-              Sign in to access your account, manage your rentals, and continue your journey with RiteWay Medical's mobility solutions.
-            </p>
-            <div className="relative h-48 md:h-96 overflow-hidden rounded-lg shadow-xl">
-              <img 
-                src="https://plus.unsplash.com/premium_photo-1663134006880-30c4dfd0a439?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D" 
-                alt="Person in wheelchair at desk" 
-                className="w-full h-full object-cover"
-              />
+          <div className='max-w-7xl '>
+            <div className="mx-auto">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-chair-primary">
+                Welcome Back
+              </h1>
+              <p className="text-base md:text-lg mb-8 text-chair-dark">
+                Sign in to access your account, manage your rentals, and continue your journey with RiteWay Medical's mobility solutions.
+              </p>
+              <div className="relative h-48 md:h-96 overflow-hidden rounded-lg shadow-xl">
+                <img 
+                  src="https://plus.unsplash.com/premium_photo-1663134006880-30c4dfd0a439?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D" 
+                  alt="Person in wheelchair at desk" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right Section - Login Form */}
         <div className="bg-white p-12 flex items-center justify-center">
-          <div className="w-full max-w-md">
-            <div className="md:hidden mb-8">
-              {/* Already shown above; can keep or remove */}
-              {/* <Logo /> */}
-            </div>
+          <div className="w-full max-w-2xl">
             <Card className="border-chair-primary/20">
               <CardHeader>
                 <h2 className="text-2xl font-bold text-chair-primary text-center">Sign In</h2>

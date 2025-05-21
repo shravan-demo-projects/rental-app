@@ -97,32 +97,34 @@ const Register = () => {
 
   return (
     <div>
-      <div className="h-full flex flex-col md:grid md:grid-cols-2">
+      <div className="min-h-screen w-full flex flex-col md:grid md:grid-cols-2">
         {/* Left side - Inspirational Content */}
-        <div className="bg-chair-light p-12 flex flex-col justify-center relative">
+        <div className="bg-chair-light w-full p-12 flex flex-col justify-center items-center gap-4 relative">
           <div className="mb-6 top-8 left-8 md:top-10 md:left-10">
             <Logo />
           </div>
-          <div className="max-w-md mx-auto">
-            <h1 className="text-4xl font-bold mb-4 text-chair-primary">
-              Every Choice Makes a Difference
-            </h1>
-            <p className="text-lg mb-8 text-chair-dark">
-              Join our community today and discover how our wheelchair rental service can enhance mobility and independence in everyday life.
-            </p>
-            <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
-              <img
-                src="https://images.unsplash.com/photo-1565615833231-e8c91a38a012?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D"
-                alt="People helping each other"
-                className="w-full h-full object-cover"
-              />
+          <div className='max-w-7xl '>
+            <div className="mx-auto">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-chair-primary">
+                Every Choice Makes a Difference
+              </h1>
+              <p className="text-lg mb-8 text-chair-dark">
+                Join our community today and discover how our wheelchair rental service can enhance mobility and independence in everyday life.
+              </p>
+              <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
+                <img
+                  src="https://images.unsplash.com/photo-1565615833231-e8c91a38a012?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Nnx8d2hlZWxjaGFpcnxlbnwwfHwwfHx8MA%3D%3D"
+                  alt="People helping each other"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right side - Registration Form */}
         <div className="bg-white p-12 flex items-center justify-center">
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-2xl">
             <Card className="border-chair-primary/20">
               <CardHeader>
                 <h2 className="text-2xl font-bold text-chair-primary text-center">Create Account</h2>

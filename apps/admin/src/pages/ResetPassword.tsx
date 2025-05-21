@@ -94,21 +94,23 @@ const ResetPassword = () => {
 
   return (
     <div>
-      <div className="h-full w-full flex flex-col md:grid md:grid-cols-2">
-        <div className="bg-chair-light w-full p-12 flex flex-col justify-center relative">
+      <div className="min-h-screen w-full flex flex-col md:grid md:grid-cols-2">
+        <div className="bg-chair-light w-full p-12 flex flex-col justify-center items-center gap-4 relative">
           <div className="mb-6 top-8 left-8 md:top-10 md:left-10">
             <Logo />
           </div>
-          <div className="max-w-md mx-auto">
-            <h1 className="text-4xl font-bold mb-4 text-chair-primary">Reset Your Password</h1>
-            <p className="text-lg mb-8 text-chair-dark">
-              Enter a new password to regain access to your account.
-            </p>
+          <div className='max-w-7xl '>
+            <div className=" mx-auto">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-chair-primary">Reset Your Password</h1>
+              <p className="text-lg mb-8 text-chair-dark">
+                Enter a new password to regain access to your account.
+              </p>
+            </div>
           </div>
         </div>
 
         <div className="bg-white p-12 flex items-center justify-center">
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-2xl">
             <Card className="border-chair-primary/20">
               <CardHeader>
                 <h2 className="text-2xl font-bold text-chair-primary text-center">Set New Password</h2>

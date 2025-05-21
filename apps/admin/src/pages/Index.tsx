@@ -10,9 +10,9 @@ const Index = () => {
     <div className="min-h-screen w-full flex flex-col justify-center">
       <Header />
 
-      <main className="flex-1 container w-full mt-[80px] px-4 py-16 md:py-24">
-        <div className="max-w-[1440px] mx-auto text-center ">
-          <h1 className="text-4xl md:text-6xl font-bold text-chair-primary mb-6">
+      <main className="flex-1 max-w-5xl container w-full mt-[80px] px-6 py-16 md:py-24">
+        <div className=" mx-auto text-center ">
+          <h1 className="text-2xl md:text-6xl font-bold text-chair-primary mb-6">
             Mobility Solutions for Everyone
           </h1>
           <p className="text-xl md:text-2xl text-gray-700 mb-8">

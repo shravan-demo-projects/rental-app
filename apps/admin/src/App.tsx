@@ -13,6 +13,8 @@ import Verify from "./pages/Verify";
 import ResetPassword from "./pages/ResetPassword";
 import UserPortal from "./pages/UserPortal";
 import AdminDashboard from "./pages/AdminDashboard";
+import AboutUs from "./pages/AboutUs";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +29,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/signin" element={<Login />} />
             <Route path="/signup" element={<Register />} />
+            <Route path="/about" element={<AboutUs/>} />
+            <Route path="/contact" element={<Contact/>} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/auth/verify" element={<Verify/>} />
             <Route path="/auth/reset-password" element={<ResetPassword/>} /> 

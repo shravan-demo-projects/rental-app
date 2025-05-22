@@ -13,6 +13,8 @@ import Verify from "./pages/Verify";
 import ResetPassword from "./pages/ResetPassword";
 import UserPortal from "./pages/UserPortal";
 import AdminDashboard from "./pages/AdminDashboard";
+import AboutUs from "./pages/AboutUs";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -22,19 +24,23 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/signin" element={<Login />} />
-          <Route path="/signup" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/auth/verify" element={<Verify/>} />
-          <Route path="/auth/reset-password" element={<ResetPassword/>} /> 
-          <Route path="/user-portal" element={<UserPortal/>} /> 
-          <Route path="/admin/dashboard" element={<AdminDashboard/>} />
+        <div className="min-h-screen w-full flex flex-col bg-white text-black">
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/signin" element={<Login />} />
+            <Route path="/signup" element={<Register />} />
+            <Route path="/about" element={<AboutUs/>} />
+            <Route path="/contact" element={<Contact/>} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/auth/verify" element={<Verify/>} />
+            <Route path="/auth/reset-password" element={<ResetPassword/>} /> 
+            <Route path="/user-portal" element={<UserPortal/>} /> 
+            <Route path="/admin/dashboard" element={<AdminDashboard/>} />
 
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

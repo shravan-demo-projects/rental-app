@@ -5,15 +5,15 @@ import { HashLink } from 'react-router-hash-link'
 
 const Footer = () => {
   return (
-    <div
+    <footer
       className=" flex justify-center items-center w-full"
       style={{
         background: 'linear-gradient(to bottom, #236f6a 0%,  #1e3d45 50%, #091836 100%)',
       }}
     >
-      <footer className="w-full max-w-[1200px] text-white flex flex-col items-center pt-[26px] pb-[36px] px-[24px] gap-[48px] md:px-[50px] md:pb-[36px]">
+      <div className="max-w-7xl text-white flex flex-col justify-center items-center pt-[26px] pb-[36px] px-[24px] gap-[48px] md:px-[50px] md:pb-[36px]">
         <LogoDark/>
-        <div className="flex flex-col md:flex-row md:w-full gap-[32px] w-full lg:px-[100px]">
+        <div className="flex flex-col lg:min-w-[900px] md:mib-w-[400px] md:flex-row md:w-full gap-[32px] w-full lg:px-[100px]">
           <div className="w-full flex flex-col gap-[9.9px]">
             <h3 className="text-[15.38px] text-white/90 font-inter">Products</h3>
             <ul className="space-y-2 text-[13.02px] text-gray-400 font-inter">
@@ -84,8 +84,8 @@ const Footer = () => {
           */}
           <p className="text-[13.02px] text-white/50">© RiteWay Medical. All rights reserved 2025</p>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
   )
 }
 

@@ -56,32 +56,34 @@ const ForgotPassword = () => {
 
   return (
     <div>
-      <div className="h-full w-full flex flex-col md:grid md:grid-cols-2">
+      <div className="min-h-screen w-full flex flex-col md:grid md:grid-cols-2">
         {/* Left side - Inspirational Content */}
-        <div className="bg-chair-light w-full p-12 flex flex-col justify-center relative">
+        <div className="bg-chair-light w-full p-12 flex flex-col justify-center items-center gap-4 relative">
           <div className="mb-6 top-8 left-8 md:top-10 md:left-10">
             <Logo />
           </div>
-          <div className="max-w-md mx-auto">
-            <h1 className="text-4xl font-bold mb-4 text-chair-primary">
-              We've Got You Covered
-            </h1>
-            <p className="text-lg mb-8 text-chair-dark">
-              Don't worry about forgetting your password. We'll help you get back on track so you can continue your journey with us.
-            </p>
-            <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
-              <img 
-                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiuKbKl8-j_AhdQonOz626oHuDIoGI5STV2vuNwLSDw95p2MeQKVk3aj4eduSHTIvnaK4&usqp=CAU" 
-                alt="" 
-                className="w-full h-full object-cover"
-              />
+          <div className='max-w-7xl '>
+            <div className="mx-auto">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-chair-primary">
+                We've Got You Covered
+              </h1>
+              <p className="text-lg mb-8 text-chair-dark">
+                Don't worry about forgetting your password. We'll help you get back on track so you can continue your journey with us.
+              </p>
+              <div className="relative h-64 md:h-96 overflow-hidden rounded-lg shadow-xl">
+                <img 
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiuKbKl8-j_AhdQonOz626oHuDIoGI5STV2vuNwLSDw95p2MeQKVk3aj4eduSHTIvnaK4&usqp=CAU" 
+                  alt="" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Right side - Password Reset Form */}
         <div className="bg-white p-12 flex items-center justify-center">
-          <div className="w-full max-w-md">
+          <div className="w-full max-w-2xl">
             <Card className="border-chair-primary/20">
               <CardHeader>
                 <h2 className="text-2xl font-bold text-chair-primary text-center">Forgot Password</h2>

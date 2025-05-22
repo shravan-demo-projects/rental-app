@@ -45,13 +45,12 @@ public class UserServiceImpl {
 
   
   public String signup(String name, String email, String password) {
-	    User existingUser = userRepo.findByEmail(email).orElse(null);
+	    User existingUser = userRepo.findByEmail(email).orElseThrow(()-> new RuntimeException("No user found with that email"));
 
 	    if (existingUser != null) {
 	        if (existingUser.isVerified()) {
 	            throw new RuntimeException("Email already exists and is verified");
 	        } else {
-	           
 	            tokenRepo.deleteByUser(existingUser);
 	            userRepo.delete(existingUser); 
 	        }
@@ -87,11 +86,11 @@ public class UserServiceImpl {
   
   public String verifyEmail(String token) {
 	    VerificationToken vt = tokenRepo.findByToken(token)
-	        .orElseThrow(() -> new RuntimeException("Invalid token"));
+	        .orElseThrow(() -> new RuntimeException("Invalid token for Verification"));
 
 
 	    if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired");
+	        throw new RuntimeException("Token expired for Verification");
 	    }
 
 	    User user = vt.getUser();
@@ -131,10 +130,10 @@ public class UserServiceImpl {
   
   public void resetPassword(String token, String newPassword) {
 	    PasswordResetToken prt = resetTokenRepo.findByToken(token)
-	            .orElseThrow(() -> new RuntimeException("Invalid token"));
+	            .orElseThrow(() -> new RuntimeException("Invalid token for Password Reset"));
 
 	    if (prt.getExpiryDate().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired");
+	        throw new RuntimeException("Token expired for Password Reset");
 	    }
 
 	    User user = prt.getUser();
@@ -144,8 +143,6 @@ public class UserServiceImpl {
 	    resetTokenRepo.delete(prt);
 	}
 
-  
-  
-  
+
 }
 

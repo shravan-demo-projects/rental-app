@@ -22,26 +22,12 @@ public class AuthController {
   @Autowired
   UserServiceImpl userService;
 
-  private final String frontendUrl="http://localhost:8081/auth";
  
   @PostMapping("/signup")
   public ResponseEntity<String> signup(@Valid @RequestBody Map<String, String> req) {
     return ResponseEntity.ok(userService.signup(req.get("name"), req.get("email"), req.get("password")));
   }
 
-
-  @GetMapping("/verify")
-  public ResponseEntity<Void> verify(@RequestParam String token) {
-      try {
-          userService.verifyEmail(token);
-          String redirectUrl = frontendUrl + "/login?verified=true";
-          return ResponseEntity.status(302).header("Location", redirectUrl).build();
-      } catch (RuntimeException e) {
-          String reason = e.getMessage().contains("expired") ? "expired" : "invalid";
-          String redirectUrl = frontendUrl + "/login?verified=false&reason=" + reason;
-          return ResponseEntity.status(302).header("Location", redirectUrl).build();
-      }
-  }
 
   @GetMapping("/verify-token")
   public ResponseEntity<String> verifyToken(@RequestParam String token) {
@@ -64,19 +50,14 @@ public class AuthController {
   }
 
  
-  // @PostMapping("/reset-password")
-  // public ResponseEntity<Void> resetPassword(@RequestBody Map<String, String> req) {
-  //     userService.resetPassword(req.get("token"), req.get("newPassword"));
-
-  //     String redirectUrl = frontendUrl + "/login?resetSuccess=true";
-  //     return ResponseEntity.status(302).header("Location", redirectUrl).build();
-  // }
-
   
   @PostMapping("/reset-password")
   public ResponseEntity<String> resetPassword(@RequestBody Map<String, String> req) {
       userService.resetPassword(req.get("token"), req.get("newPassword"));
       return ResponseEntity.ok("Password reset successfully");
   }
+  
+  
+  
   
 }

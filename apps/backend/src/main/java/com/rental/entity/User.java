@@ -46,7 +46,6 @@ public class User {
 	private String password;
 
 
-
     private boolean verified;
 
     @ElementCollection(fetch = FetchType.EAGER)

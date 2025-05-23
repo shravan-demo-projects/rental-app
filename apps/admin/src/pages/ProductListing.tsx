@@ -83,10 +83,12 @@ const ProductListing = () => {
                   ${pricePerDay} / day
                 </p>
                 <Link
-                  to={`/products/${id}`}
-                  className="mt-6 bg-teal-600 text-white py-2 rounded hover:bg-teal-700 transition"
-                >
-                  Details
+                  to={`/products/${id}`}>
+                    <button
+                      className="mt-6 rounded-sm px-6 py-3 bg-chair-primary text-white hover:bg-chair-dark transition"
+                    >
+                      Details
+                    </button>
                 </Link>
               </div>
             </div>

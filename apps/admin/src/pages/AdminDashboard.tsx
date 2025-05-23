@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,9 +17,69 @@ const AdminDashboard = () => {
   const [newProductName, setNewProductName] = useState("");
   const [newProductPrice, setNewProductPrice] = useState("");
   const [newDriverName, setNewDriverName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+
+  const [contactInfoEmail, setContactInfoEmail] = useState("");
+  const [contactInfoPhone, setContactInfoPhone] = useState("");
+  const [contactInfoAddress, setContactInfoAddress] = useState("");
+
+  const [fields, setFields] = useState([]); // dynamic custom fields
+  const [showAddFieldForm, setShowAddFieldForm] = useState(false);
+  const [newLabel, setNewLabel] = useState("");
+  const [newType, setNewType] = useState("text");
+  const [newRequired, setNewRequired] = useState(false);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
   const navigate = useNavigate();
+  useEffect(() => {
+    const saved = localStorage.getItem("adminContactData");
+    if (saved) {
+      const data = JSON.parse(saved);
+      setContactEmail(data.contactEmail || "");
+      setContactPhone(data.contactPhone || "");
+      setFields(data.fields || []);
+      setContactInfoEmail(data.contactInfoEmail || "");
+      setContactInfoPhone(data.contactInfoPhone || "");
+      setContactInfoAddress(data.contactInfoAddress || "");
+    }
+  }, []);
+
+  const handleSave = () => {
+    const data = {
+      contactEmail,
+      contactPhone,
+      fields,
+      contactInfoEmail,
+      contactInfoPhone,
+      contactInfoAddress,
+    };
+    localStorage.setItem("adminContactData", JSON.stringify(data));
+    alert("Saved successfully!");
+  };
+
+  const handleClearAll = () => {
+    setContactEmail("");
+    setContactPhone("");
+    setFields([]);
+    setContactInfoEmail("");
+    setContactInfoPhone("");
+    setContactInfoAddress("");
+
+    const clearedData = {
+      contactEmail: "",
+      contactPhone: "",
+      fields: [],
+      contactInfoEmail: "",
+      contactInfoPhone: "",
+      contactInfoAddress: "",
+      contactInfoMapLink: "",
+    };
+
+    localStorage.setItem("adminContactData", JSON.stringify(clearedData));
+    alert("All fields cleared!");
+  };
+
   const handleLogout = () => {
     // Remove the token from localStorage
     localStorage.removeItem('token');
@@ -214,6 +274,202 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         );
+
+        case "contact":
+        return (
+          <Card className="shadow-md max-w-2xl mx-auto p-4">
+            <CardHeader>
+              <CardTitle>Edit Contact Info</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {/* Existing inputs */}
+              <div className="mb-4">
+                <label className="block mb-1 font-medium">Page Title:</label>
+                <input
+                  type="text"
+                  placeholder="title"
+                  className="w-full border p-2 rounded mb-4"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block mb-1 font-medium">Subtitle:</label>
+                <input
+                  type="text"
+                  placeholder="subtitle"
+                  className="w-full border p-2 rounded mb-4"
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                />
+              </div>
+
+              {/* Dynamic Custom Fields */}
+              {fields.map(({ id, label, type, required, value }) => (
+                <div key={id} className="mb-4">
+                  <label className="block mb-1 font-medium">
+                    {label} {required && <span className="text-red-500">*</span>}
+                  </label>
+                  {type === "textarea" ? (
+                    <textarea
+                      required={required}
+                      value={value}
+                      onChange={(e) =>
+                        setFields((fs) =>
+                          fs.map((f) =>
+                            f.id === id ? { ...f, value: e.target.value } : f
+                          )
+                        )
+                      }
+                      className="w-full border p-2 rounded"
+                    />
+                  ) : (
+                    <input
+                      type={type}
+                      required={required}
+                      value={value}
+                      onChange={(e) =>
+                        setFields((fs) =>
+                          fs.map((f) =>
+                            f.id === id ? { ...f, value: e.target.value } : f
+                          )
+                        )
+                      }
+                      className="w-full border p-2 rounded"
+                    />
+                  )}
+                  <button
+                    onClick={() =>
+                      setFields((fs) => fs.filter((f) => f.id !== id))
+                    }
+                    className="mt-1 px-2 py-1 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition text-sm"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+
+              {showAddFieldForm ? (
+                <div className="mb-4 p-4 border rounded bg-gray-50">
+                  <input
+                    type="text"
+                    placeholder="Field Label"
+                    className="mb-2 w-full border p-2 rounded"
+                    value={newLabel}
+                    onChange={(e) => setNewLabel(e.target.value)}
+                  />
+                  <select
+                    className="mb-2 w-full border p-2 rounded"
+                    value={newType}
+                    onChange={(e) => setNewType(e.target.value)}
+                  >
+                    {["text", "email", "number", "textarea"].map((ft) => (
+                      <option key={ft} value={ft}>
+                        {ft.charAt(0).toUpperCase() + ft.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="flex items-center mb-2">
+                    <input
+                      type="checkbox"
+                      checked={newRequired}
+                      onChange={(e) => setNewRequired(e.target.checked)}
+                      className="mr-2"
+                    />
+                    Required
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        if (!newLabel.trim()) {
+                          alert("Label cannot be empty");
+                          return;
+                        }
+                        setFields((fs) => [
+                          ...fs,
+                          {
+                            id: Date.now(),
+                            label: newLabel.trim(),
+                            type: newType,
+                            required: newRequired,
+                            value: "",
+                          },
+                        ]);
+                        setNewLabel("");
+                        setNewType("text");
+                        setNewRequired(false);
+                        setShowAddFieldForm(false);
+                      }}
+                      className="px-4 py-2 border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
+                    >
+                      Add Field
+                    </button>
+                    <button
+                      onClick={() => setShowAddFieldForm(false)}
+                      className="px-4 py-2 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowAddFieldForm(true)}
+                  className="px-4 py-2 border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
+                >
+                  Add Field
+                </button>
+              )}
+
+              {/* Contact Information Section AFTER Add Field */}
+              <h3 className="text-lg mt-6 font-semibold mb-3 border-b pb-1">Contact Information</h3>
+
+              <div className="mb-4">
+                <label className="block mb-1 font-medium">Email:</label>
+                <input
+                  type="email"
+                  placeholder="email"
+                  className="w-full border p-2 rounded mb-2"
+                  value={contactInfoEmail}
+                  onChange={(e) => setContactInfoEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block mb-1 font-medium">Phone Number:</label>
+                <input
+                  type="text"
+                  placeholder="phone number"
+                  className="w-full border p-2 rounded mb-2"
+                  value={contactInfoPhone}
+                  onChange={(e) => setContactInfoPhone(e.target.value)}
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block mb-1 font-medium">Address:</label>
+                <textarea
+                  placeholder="address"
+                  className="w-full border p-2 rounded mb-2"
+                  value={contactInfoAddress}
+                  onChange={(e) => setContactInfoAddress(e.target.value)}
+                />
+              </div>
+            </CardContent>
+            <button
+              onClick={handleSave}
+              className="mt-6 px-6 py-2  border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
+            >
+              Save
+            </button>
+            <button
+              onClick={handleClearAll}
+              className="mt-4 ml-4 px-6 py-2 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition"
+            >
+              Clear All
+            </button>
+          </Card>
+        );
+
+
       default:
         return (
           <Card className="shadow-md">
@@ -244,6 +500,7 @@ const AdminDashboard = () => {
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("products")}>Manage Products</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("drivers")}>Manage Drivers</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("pincode")}>Pincode</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Edit Contact</Button>
           </nav>
         </div>
         <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={handleLogout}>
@@ -263,6 +520,7 @@ const AdminDashboard = () => {
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("products");setSidebarOpen(false);}}>Manage Products</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("drivers");setSidebarOpen(false);}}>Manage Drivers</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("pincode");setSidebarOpen(false);}}>Pincode</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Edit Contact</Button>
           </nav>
         </div>
         <Button variant="ghost" className="w-full justify-start text-white hover:bg-white hover:text-chair-primary" onClick={handleLogout}>

@@ -50,7 +50,7 @@ const Login = () => {
 
     try {
       // POST request to backend login API
-      const response = await axios.post('http://localhost:8080/auth/signin', {
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/signin`, {
         email: email,
         password: password
       });

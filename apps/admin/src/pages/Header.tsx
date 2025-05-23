@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 
 const menuItems = {
   "/": "Home",
+  "/products": "Products",
   "/about": "About Us",
   "/contact": "Contact",
 };

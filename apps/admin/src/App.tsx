@@ -15,6 +15,8 @@ import UserPortal from "./pages/UserPortal";
 import AdminDashboard from "./pages/AdminDashboard";
 import AboutUs from "./pages/AboutUs";
 import Contact from "./pages/Contact";
+import ProductListing from "./pages/ProductListing";
+import ProductDetails from "./pages/ProductDetails";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +38,8 @@ const App = () => (
             <Route path="/auth/reset-password" element={<ResetPassword/>} /> 
             <Route path="/user-portal" element={<UserPortal/>} /> 
             <Route path="/admin/dashboard" element={<AdminDashboard/>} />
+            <Route path="/products" element={<ProductListing />} />
+            <Route path="/products/:productId" element={<ProductDetails />} />
 
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

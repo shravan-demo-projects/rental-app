@@ -19,7 +19,7 @@ const ForgotPassword = () => {
     setIsSubmitting(true);
   
     try {
-      const response = await fetch('http://localhost:8080/auth/forgot-password', { // Adjust port if needed
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/forgot-password`, { // Adjust port if needed
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

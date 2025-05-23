@@ -65,7 +65,7 @@ const Register = () => {
     const name = `${firstName.trim()} ${lastName.trim()}`;
 
     try {
-      const response = await axios.post('http://localhost:8080/auth/signup', {
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/signup`, {
         name,      // send combined name here
         email,
         password,

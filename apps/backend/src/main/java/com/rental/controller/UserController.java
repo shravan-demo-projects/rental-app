@@ -1,5 +1,7 @@
 package com.rental.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -9,10 +11,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.rental.entity.ContactFormSubmission;
-import com.rental.entity.ContactUs;
-import com.rental.serviceimpl.UserContactUsServiceImpl;
+import com.rental.dto.AboutUsDto;
+import com.rental.dto.ContactFormSubmissionDto;
+import com.rental.dto.ContactUsDto;
 import com.rental.serviceimpl.UserServiceImpl;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/user")
@@ -20,18 +24,25 @@ import com.rental.serviceimpl.UserServiceImpl;
 public class UserController {
 
 	@Autowired
-	private UserContactUsServiceImpl userContactUsService;
+	private UserServiceImpl userService;
 	
-	@GetMapping("/getcontactsettings")
-	public ResponseEntity<ContactUs> getContactSettings() {
-		return userContactUsService.getContactSettings();
-	}
 	
-	@PostMapping("/submitcontactus")
-	public ResponseEntity<ContactFormSubmission> contactFormSubmission(@RequestBody ContactFormSubmission contactFormSubmission){
-		return userContactUsService.contactFormSubmission(contactFormSubmission);
+	@GetMapping("/contact-us")
+	public ResponseEntity<List<ContactUsDto>> getContactUs() {
+	    return userService.getContactUs();
 	}
 
 	
-	
+	   @PostMapping("/contact-us")
+	   public ResponseEntity<String> contactFormSubmission(@Valid @RequestBody ContactFormSubmissionDto contactFormSubmissionDto) {
+		    return userService.contactFormSubmission(contactFormSubmissionDto);
+		}
+	   
+	   @GetMapping("/about-us")
+	   public ResponseEntity<List<AboutUsDto>> getAboutUs(){
+		   
+		   return userService.getAboutUs();
+	   }
+
+
 }

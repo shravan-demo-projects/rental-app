@@ -101,40 +101,47 @@ const AdminDashboard = () => {
     setIsError(false);
 
     fetch("http://localhost:8080/admin/about-us", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: title,
-        description: aboutText,
-        imageUrl: imageUrl,
-      }),
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title,
+      description: aboutText,
+      imageUrl,
+    }),
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(
+          errorData?.title || errorData?.imageUrl || "Failed to update About Us"
+        );
+      }
+
+      // ✅ Handle both JSON and text response
+      const contentType = res.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        const data = await res.json();
+        setMessage(data.message || "Successfully updated!");
+      } else {
+        const text = await res.text();
+        setMessage(text || "Successfully updated!");
+      }
+
+      setIsError(false);
     })
-      .then((res) => {
-        if (!res.ok) {
-          return res.json().then((errorData) => {
-            throw new Error(
-              errorData?.title || errorData?.imageUrl || "Failed to update About Us"
-            );
-          });
-        }
-        return res.json();
-      })
-      .then(() => {
-        setMessage("About Us updated successfully!");
-        setIsError(false);
-      })
-      .catch((err) => {
-        setMessage(err.message || "Error updating About Us");
-        setIsError(true);
-      })
-      .finally(() => {
-        setLoading(false);
-        setTimeout(() => {
-          setMessage("");
-        }, 3000);
-      });
+    .catch((err) => {
+      setMessage(err.message || "Error updating About Us");
+      setIsError(true);
+    })
+    .finally(() => {
+      setLoading(false);
+      setTimeout(() => {
+        setMessage("");
+      }, 3000);
+    });
+
   };
 
 

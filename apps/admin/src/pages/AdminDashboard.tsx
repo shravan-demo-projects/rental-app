@@ -78,7 +78,7 @@ const AdminDashboard = () => {
     };
 
     try {
-      const res = await fetch("http://localhost:8080/admin/contact-us", {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -100,7 +100,7 @@ const AdminDashboard = () => {
     setMessage(""); // Clear previous
     setIsError(false);
 
-    fetch("http://localhost:8080/admin/about-us", {
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/admin/about-us`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

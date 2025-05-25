@@ -82,7 +82,7 @@ const Contact = () => {
       delete mappedValues.lastname;
     }
 
-    fetch("http://localhost:8080/user/contact-us", {
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/user/contact-us`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

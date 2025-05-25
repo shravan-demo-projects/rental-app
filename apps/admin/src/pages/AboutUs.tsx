@@ -8,7 +8,7 @@ const AboutUs = () => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:8080/user/about-us")
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/user/about-us`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch About Us data");
         return res.json();

@@ -9,7 +9,14 @@ import LogoDark from "@/components/LogoDark";
 const AdminDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeModule, setActiveModule] = useState("dashboard");
-  const [aboutText, setAboutText] = useState("This is a sample About Us text.");
+
+  const [aboutText, setAboutText] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+
+
   const [products, setProducts] = useState([{ id: 1, name: "Chair", price: 200 }, { id: 2, name: "Table", price: 350 }]);
   const [drivers, setDrivers] = useState([{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }]);
   const [newPincode, setNewPincode] = useState("");
@@ -17,12 +24,6 @@ const AdminDashboard = () => {
   const [newProductName, setNewProductName] = useState("");
   const [newProductPrice, setNewProductPrice] = useState("");
   const [newDriverName, setNewDriverName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
-
-  const [contactInfoEmail, setContactInfoEmail] = useState("");
-  const [contactInfoPhone, setContactInfoPhone] = useState("");
-  const [contactInfoAddress, setContactInfoAddress] = useState("");
 
   const [fields, setFields] = useState([]); // dynamic custom fields
   const [showAddFieldForm, setShowAddFieldForm] = useState(false);
@@ -30,55 +31,112 @@ const AdminDashboard = () => {
   const [newType, setNewType] = useState("text");
   const [newRequired, setNewRequired] = useState(false);
 
+  const [title, setTitle] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [googleMap, setGoogleMap] = useState("");
+
+
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
   const navigate = useNavigate();
-  useEffect(() => {
-    const saved = localStorage.getItem("adminContactData");
-    if (saved) {
-      const data = JSON.parse(saved);
-      setContactEmail(data.contactEmail || "");
-      setContactPhone(data.contactPhone || "");
-      setFields(data.fields || []);
-      setContactInfoEmail(data.contactInfoEmail || "");
-      setContactInfoPhone(data.contactInfoPhone || "");
-      setContactInfoAddress(data.contactInfoAddress || "");
-    }
-  }, []);
+  {/*useEffect(() => {
+    fetch("http://localhost:8080/admin/contact-us")
+      .then((res) => res.json())
+      .then((data) => {
+        setTitle(data.title || "");
+        setSubtitle(data.subtitle || "");
+        setEmail(data.email || "");
+        setPhone(data.phone || "");
+        setAddress(data.address || "");
+        setGoogleMap(data.googleMap || "");
+        setFields(data.formFields || []);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch contact info:", error);
+      });
+  }, []);*/}
 
-  const handleSave = () => {
+
+
+  const handleSave = async () => {
     const data = {
-      contactEmail,
-      contactPhone,
-      fields,
-      contactInfoEmail,
-      contactInfoPhone,
-      contactInfoAddress,
-    };
-    localStorage.setItem("adminContactData", JSON.stringify(data));
-    alert("Saved successfully!");
-  };
-
-  const handleClearAll = () => {
-    setContactEmail("");
-    setContactPhone("");
-    setFields([]);
-    setContactInfoEmail("");
-    setContactInfoPhone("");
-    setContactInfoAddress("");
-
-    const clearedData = {
-      contactEmail: "",
-      contactPhone: "",
-      fields: [],
-      contactInfoEmail: "",
-      contactInfoPhone: "",
-      contactInfoAddress: "",
-      contactInfoMapLink: "",
+      title: title || "Contact Us",
+      subtitle: subtitle || "We'd love to hear from you.",
+      email: email || "",
+      phone: phone || "",
+      address: address || "",
+      formFields: fields.map((field, index) => ({
+        label: field.label,
+        fieldName: field.label.toLowerCase().replace(/\s+/g, ""),
+        inputType: field.type,
+        required: field.required ?? false,
+        displayOrder: field.displayOrder ?? index + 1,
+        // Don't send 'value' here as backend doesn't expect it in this payload
+      })),
     };
 
-    localStorage.setItem("adminContactData", JSON.stringify(clearedData));
-    alert("All fields cleared!");
+    try {
+      const res = await fetch("http://localhost:8080/admin/contact-us", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        alert("Saved successfully!");
+      } else {
+        alert("Failed to save. Status: " + res.status);
+      }
+    } catch (error) {
+      console.error("Error saving contact info:", error);
+      alert("Something went wrong while saving.");
+    }
   };
+
+  const handleSaveAbout = () => {
+    setLoading(true);
+    setMessage(""); // Clear previous
+    setIsError(false);
+
+    fetch("http://localhost:8080/admin/about-us", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: title,
+        description: aboutText,
+        imageUrl: imageUrl,
+      }),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          return res.json().then((errorData) => {
+            throw new Error(
+              errorData?.title || errorData?.imageUrl || "Failed to update About Us"
+            );
+          });
+        }
+        return res.json();
+      })
+      .then(() => {
+        setMessage("About Us updated successfully!");
+        setIsError(false);
+      })
+      .catch((err) => {
+        setMessage(err.message || "Error updating About Us");
+        setIsError(true);
+      })
+      .finally(() => {
+        setLoading(false);
+        setTimeout(() => {
+          setMessage("");
+        }, 3000);
+      });
+  };
+
 
   const handleLogout = () => {
     // Remove the token from localStorage
@@ -97,12 +155,39 @@ const AdminDashboard = () => {
               <CardTitle>Edit About Us</CardTitle>
             </CardHeader>
             <CardContent>
+              <input
+                type="text"
+                className="w-full mb-3 border border-gray-300 p-2 rounded"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Title"
+              />
               <textarea
-                className="w-full h-40 border border-gray-300 p-2 rounded"
+                className="w-full h-40 mb-3 border border-gray-300 p-2 rounded"
                 value={aboutText}
                 onChange={(e) => setAboutText(e.target.value)}
+                placeholder="Description"
+              />
+              <input
+                type="text"
+                className="w-full border border-gray-300 p-2 rounded"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="Image URL"
               />
             </CardContent>
+            <div className="flex justify-end space-x-3 p-4">
+              <button
+                disabled={loading}
+                onClick={handleSaveAbout}
+                className="bg-teal-700 text-white px-6 py-2 rounded hover:bg-teal-800 disabled:opacity-50"
+              >
+                {loading ? "Saving..." : "Save"}
+              </button>
+            </div>
+            {message && (
+              <p className="text-center text-sm text-green-600 font-semibold">{message}</p>
+            )}
           </Card>
         );
       case "products":
@@ -289,8 +374,8 @@ const AdminDashboard = () => {
                   type="text"
                   placeholder="title"
                   className="w-full border p-2 rounded mb-4"
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
                 />
               </div>
               <div className="mb-4">
@@ -299,8 +384,8 @@ const AdminDashboard = () => {
                   type="text"
                   placeholder="subtitle"
                   className="w-full border p-2 rounded mb-4"
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
                 />
               </div>
 
@@ -430,8 +515,8 @@ const AdminDashboard = () => {
                   type="email"
                   placeholder="email"
                   className="w-full border p-2 rounded mb-2"
-                  value={contactInfoEmail}
-                  onChange={(e) => setContactInfoEmail(e.target.value)}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="mb-4">
@@ -440,8 +525,8 @@ const AdminDashboard = () => {
                   type="text"
                   placeholder="phone number"
                   className="w-full border p-2 rounded mb-2"
-                  value={contactInfoPhone}
-                  onChange={(e) => setContactInfoPhone(e.target.value)}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                 />
               </div>
               <div className="mb-4">
@@ -449,8 +534,8 @@ const AdminDashboard = () => {
                 <textarea
                   placeholder="address"
                   className="w-full border p-2 rounded mb-2"
-                  value={contactInfoAddress}
-                  onChange={(e) => setContactInfoAddress(e.target.value)}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
                 />
               </div>
             </CardContent>
@@ -461,7 +546,6 @@ const AdminDashboard = () => {
               Save
             </button>
             <button
-              onClick={handleClearAll}
               className="mt-4 ml-4 px-6 py-2 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition"
             >
               Clear All

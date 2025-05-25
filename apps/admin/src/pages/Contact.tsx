@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import Header from "./Header"; // Adjust as needed
-import Footer from "./Footer"; // Adjust as needed
+import Header from "./Header";
+import Footer from "./Footer";
 
 interface ContactField {
   id: number;
@@ -8,6 +8,7 @@ interface ContactField {
   type: string;
   required: boolean;
   value?: string;
+  fieldName?: string;  // add this to map fieldName from backend for submission
 }
 
 const Contact = () => {
@@ -16,30 +17,110 @@ const Contact = () => {
   const [contactInfo, setContactInfo] = useState({
     email: "",
     phone: "",
-    address: "",
-    mapLink: "",
+    address: ""
   });
+
   const [dynamicFields, setDynamicFields] = useState<ContactField[]>([]);
+  const [formValues, setFormValues] = useState<{ [key: string]: string }>({});
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    const data = localStorage.getItem("adminContactData");
-    if (data) {
-      try {
-        const parsed = JSON.parse(data);
-        setPageTitle(parsed.contactEmail || "");
-        setSubtitle(parsed.contactPhone || "");
+    fetch("http://localhost:8080/user/contact-us")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch contact data");
+        return res.json();
+      })
+      .then((data) => {
+        const contactData = Array.isArray(data) ? data[0] : data;
+        setPageTitle(contactData.title || "");
+        setSubtitle(contactData.subtitle || "");
         setContactInfo({
-          email: parsed.contactInfoEmail || "",
-          phone: parsed.contactInfoPhone || "",
-          address: parsed.contactInfoAddress || "",
-          mapLink: parsed.contactInfoMapLink || "",
+          email: contactData.email || "",
+          phone: contactData.phone || "",
+          address: contactData.address || ""
         });
-        setDynamicFields(parsed.fields || []);
-      } catch (error) {
-        console.error("Failed to parse contact data:", error);
-      }
-    }
+
+        const mappedFields = (contactData.formFields || []).map(
+          (field: any, index: number) => ({
+            id: index + 1,
+            label: field.label,
+            type: field.inputType,
+            required: field.required,
+            fieldName: field.fieldName
+          })
+        );
+
+        setDynamicFields(mappedFields);
+        // Initialize formValues with empty strings for each field
+        const initialValues: { [key: string]: string } = {};
+        mappedFields.forEach((f) => {
+          initialValues[f.fieldName || `field${f.id}`] = "";
+        });
+        setFormValues(initialValues);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch contact data:", error);
+      });
   }, []);
+
+  // Handle input change
+  const handleChange = (fieldName: string, value: string) => {
+    setFormValues((prev) => ({ ...prev, [fieldName]: value }));
+  };
+
+  // Handle form submit
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const mappedValues: { [key: string]: string } = { ...formValues };
+    if (mappedValues.firstname) {
+      mappedValues.firstName = mappedValues.firstname;
+      delete mappedValues.firstname;
+    }
+    if (mappedValues.lastname) {
+      mappedValues.lastName = mappedValues.lastname;
+      delete mappedValues.lastname;
+    }
+
+    fetch("http://localhost:8080/user/contact-us", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(mappedValues),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(errorText || "Failed to submit form");
+        }
+
+        try {
+          const data = await res.json();
+          setSubmitStatus(data.message || "Message sent successfully!");
+        } catch {
+          setSubmitStatus("Message sent successfully!");
+        }
+
+        const clearedValues: { [key: string]: string } = {};
+        dynamicFields.forEach((f) => {
+          clearedValues[f.fieldName || `field${f.id}`] = "";
+        });
+        setFormValues(clearedValues);
+
+        // 🔔 Auto-hide message after 3 seconds
+        setTimeout(() => setSubmitStatus(null), 3000);
+      })
+      .catch((error) => {
+        setSubmitStatus("Error submitting form. Please try again.");
+        console.error("Submission error:", error.message);
+
+        // 🔔 Auto-hide error message after 3 seconds
+        setTimeout(() => setSubmitStatus(null), 3000);
+      });
+  };
+
+
 
   return (
     <div className="flex flex-col min-h-screen mt-[80px] bg-white text-gray-800">
@@ -65,7 +146,7 @@ const Contact = () => {
 
           {/* Dynamic Contact Form */}
           {dynamicFields.length > 0 && (
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               <h2 className="text-2xl font-semibold text-teal-700">Send a Message</h2>
 
               {dynamicFields.map((field) => (
@@ -78,6 +159,8 @@ const Contact = () => {
                       required={field.required}
                       className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
                       placeholder={field.label}
+                      value={formValues[field.fieldName || ""]}
+                      onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
                     />
                   ) : (
                     <input
@@ -85,6 +168,8 @@ const Contact = () => {
                       required={field.required}
                       className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
                       placeholder={field.label}
+                      value={formValues[field.fieldName || ""]}
+                      onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
                     />
                   )}
                 </div>
@@ -97,6 +182,11 @@ const Contact = () => {
                 Send Message
               </button>
             </form>
+          )}
+
+          {/* Submission Status */}
+          {submitStatus && (
+            <p className="mt-4 text-center text-sm text-teal-700 font-semibold">{submitStatus}</p>
           )}
 
           {/* Contact Information Section BELOW the form */}

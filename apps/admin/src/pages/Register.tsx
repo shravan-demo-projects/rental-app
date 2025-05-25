@@ -62,11 +62,11 @@ const Register = () => {
     }
 
     // Combine first and last names into one 'name'
-    const name = `${firstName.trim()} ${lastName.trim()}`;
 
     try {
       const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/signup`, {
-        name,      // send combined name here
+        firstName,
+        lastName,      // send combined name here
         email,
         password,
       });

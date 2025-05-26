@@ -12,12 +12,6 @@ const AdminDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeModule, setActiveModule] = useState("dashboard");
 
-  const [aboutText, setAboutText] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [isError, setIsError] = useState(false);
-
 
   const [products, setProducts] = useState([{ id: 1, name: "Chair", price: 200 }, { id: 2, name: "Table", price: 350 }]);
   const [drivers, setDrivers] = useState([{ id: 1, name: "Alice" }, { id: 2, name: "Bob" }]);
@@ -26,19 +20,6 @@ const AdminDashboard = () => {
   const [newProductName, setNewProductName] = useState("");
   const [newProductPrice, setNewProductPrice] = useState("");
   const [newDriverName, setNewDriverName] = useState("");
-
-  const [fields, setFields] = useState([]); // dynamic custom fields
-  const [showAddFieldForm, setShowAddFieldForm] = useState(false);
-  const [newLabel, setNewLabel] = useState("");
-  const [newType, setNewType] = useState("text");
-  const [newRequired, setNewRequired] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [googleMap, setGoogleMap] = useState("");
 
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
@@ -59,126 +40,6 @@ const AdminDashboard = () => {
         console.error("Failed to fetch contact info:", error);
       });
   }, []);*/}
-
-  const handleSave = async () => {
-  const token = localStorage.getItem("token");
-
-  const data = {
-    title: title || "Contact Us",
-    subtitle: subtitle || "We'd love to hear from you.",
-    email: email || "",
-    phone: phone || "",
-    address: address || "",
-    formFields: fields.map((field, index) => ({
-      label: field.label,
-      fieldName: field.label.toLowerCase().replace(/\s+/g, ""),
-      inputType: field.type,
-      required: field.required ?? false,
-      displayOrder: field.displayOrder ?? index + 1,
-    })),
-  };
-
-  const url = `${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`;
-
-  const headers = {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${token}`,
-  };
-
-  try {
-    // Try POST first
-    const postRes = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(data),
-    });
-
-    if (postRes.ok) {
-      alert("Saved successfully (POST)!");
-      return;
-    }
-
-    // If POST fails with 409 Conflict, attempt PUT
-    if (postRes.status === 409) {
-      const putRes = await fetch(url, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify(data),
-      });
-
-      if (putRes.ok) {
-        alert("Updated successfully (PUT)!");
-      } else {
-        alert("PUT failed. Status: " + putRes.status);
-      }
-    } else {
-      alert("POST failed. Status: " + postRes.status);
-    }
-  } catch (error) {
-    console.error("Error during save:", error);
-    alert("An unexpected error occurred.");
-  }
-};
-
-
-  const handleSaveAbout = async () => {
-  setLoading(true);
-  setMessage("");
-  setIsError(false);
-
-  const token = localStorage.getItem("token");
-
-  const data = {
-    title,
-    description: aboutText,
-    imageUrl,
-  };
-
-  const url = `${import.meta.env.VITE_API_BASE_URL}/admin/about-us`;
-
-  const headers = {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${token}`,
-  };
-
-  try {
-    // Try POST first
-    const postRes = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(data),
-    });
-
-    if (postRes.ok) {
-      // Successfully created, no message needed
-      return;
-    }
-
-    // If POST fails with 409, silently fallback to PUT
-    if (postRes.status === 409) {
-      const putRes = await fetch(url, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify(data),
-      });
-
-      if (putRes.ok) {
-        // Successfully updated, no message needed
-        return;
-      }
-      // If PUT fails, you can log error silently if you want
-      console.error("PUT failed with status:", putRes.status);
-      return;
-    }
-
-    // For other POST errors, silently log
-    console.error("POST failed with status:", postRes.status);
-  } catch (error) {
-    console.error("Unexpected error:", error);
-  } finally {
-    setLoading(false);
-  }
-};
 
 
 

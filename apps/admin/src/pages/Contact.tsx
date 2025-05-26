@@ -8,7 +8,7 @@ interface ContactField {
   type: string;
   required: boolean;
   value?: string;
-  fieldName?: string;  // add this to map fieldName from backend for submission
+  fieldName?: string;
 }
 
 const Contact = () => {
@@ -23,6 +23,8 @@ const Contact = () => {
   const [dynamicFields, setDynamicFields] = useState<ContactField[]>([]);
   const [formValues, setFormValues] = useState<{ [key: string]: string }>({});
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const [isError, setIsError] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     fetch("http://localhost:8080/user/contact-us")
@@ -51,7 +53,7 @@ const Contact = () => {
         );
 
         setDynamicFields(mappedFields);
-        // Initialize formValues with empty strings for each field
+
         const initialValues: { [key: string]: string } = {};
         mappedFields.forEach((f) => {
           initialValues[f.fieldName || `field${f.id}`] = "";
@@ -63,14 +65,14 @@ const Contact = () => {
       });
   }, []);
 
-  // Handle input change
   const handleChange = (fieldName: string, value: string) => {
     setFormValues((prev) => ({ ...prev, [fieldName]: value }));
   };
 
-  // Handle form submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
+    setSubmitStatus(null);
 
     const mappedValues: { [key: string]: string } = { ...formValues };
     if (mappedValues.firstname) {
@@ -90,6 +92,7 @@ const Contact = () => {
       body: JSON.stringify(mappedValues),
     })
       .then(async (res) => {
+        setIsLoading(false);
         if (!res.ok) {
           const errorText = await res.text();
           throw new Error(errorText || "Failed to submit form");
@@ -102,25 +105,24 @@ const Contact = () => {
           setSubmitStatus("Message sent successfully!");
         }
 
+        setIsError(false);
+
         const clearedValues: { [key: string]: string } = {};
         dynamicFields.forEach((f) => {
           clearedValues[f.fieldName || `field${f.id}`] = "";
         });
         setFormValues(clearedValues);
 
-        // 🔔 Auto-hide message after 3 seconds
         setTimeout(() => setSubmitStatus(null), 3000);
       })
       .catch((error) => {
+        setIsLoading(false);
+        setIsError(true);
         setSubmitStatus("Error submitting form. Please try again.");
         console.error("Submission error:", error.message);
-
-        // 🔔 Auto-hide error message after 3 seconds
         setTimeout(() => setSubmitStatus(null), 3000);
       });
   };
-
-
 
   return (
     <div className="flex flex-col min-h-screen mt-[80px] bg-white text-gray-800">
@@ -128,23 +130,15 @@ const Contact = () => {
 
       <main className="flex-grow px-6 md:px-20 py-16">
         <div className="max-w-3xl mx-auto space-y-12">
-          {/* Page Title */}
-          {pageTitle ? (
-            <h1 className="text-4xl font-bold text-center text-teal-800">{pageTitle}</h1>
-          ) : (
-            <h1 className="text-4xl font-bold text-center text-teal-800">Contact Us</h1>
-          )}
+          <h1 className="text-4xl font-bold text-center text-teal-800">
+            {pageTitle || "Contact Us"}
+          </h1>
 
-          {/* Subtitle */}
-          {subtitle ? (
-            <p className="text-lg text-center text-gray-600">{subtitle}</p>
-          ) : (
-            <p className="text-lg text-center text-gray-600">
-              We'd love to hear from you! Whether you have questions, feedback, or need support—feel free to reach out.
-            </p>
-          )}
+          <p className="text-lg text-center text-gray-600">
+            {subtitle ||
+              "We'd love to hear from you! Whether you have questions, feedback, or need support—feel free to reach out."}
+          </p>
 
-          {/* Dynamic Contact Form */}
           {dynamicFields.length > 0 && (
             <form className="space-y-6" onSubmit={handleSubmit}>
               <h2 className="text-2xl font-semibold text-teal-700">Send a Message</h2>
@@ -177,19 +171,53 @@ const Contact = () => {
 
               <button
                 type="submit"
-                className="bg-teal-700 text-white px-6 py-3 rounded-md hover:bg-teal-800 transition"
+                className={`bg-teal-700 text-white px-6 py-3 rounded-md hover:bg-teal-800 transition flex items-center justify-center gap-2 ${
+                  isLoading ? "cursor-not-allowed opacity-70" : ""
+                }`}
+                disabled={isLoading}
               >
-                Send Message
+                {isLoading ? (
+                  <>
+                    <svg
+                      className="animate-spin h-5 w-5 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v8z"
+                      ></path>
+                    </svg>
+                    Sending...
+                  </>
+                ) : (
+                  "Send Message"
+                )}
               </button>
             </form>
           )}
 
           {/* Submission Status */}
           {submitStatus && (
-            <p className="mt-4 text-center text-sm text-teal-700 font-semibold">{submitStatus}</p>
+            <div
+              className={`mt-6 px-4 py-3 rounded-md text-sm font-medium flex items-center justify-center gap-2 
+              ${isError ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}
+            >
+              {isError ? "❌" : "✅"} {submitStatus}
+            </div>
           )}
 
-          {/* Contact Information Section BELOW the form */}
+          {/* Contact Information */}
           <div className="bg-gray-50 p-6 rounded-md shadow-md space-y-3">
             <h2 className="text-2xl font-semibold text-teal-700">Contact Information</h2>
             {contactInfo.email && (

@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Logo from "@/components/Logo";
 import { useNavigate } from 'react-router-dom';
 import LogoDark from "@/components/LogoDark";
+import EditContact from "./AdminDashboard/EditContact";
+import EditAbout from "./AdminDashboard/EditAbout";
 
 const AdminDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -58,91 +60,126 @@ const AdminDashboard = () => {
       });
   }, []);*/}
 
-
-
   const handleSave = async () => {
-    const data = {
-      title: title || "Contact Us",
-      subtitle: subtitle || "We'd love to hear from you.",
-      email: email || "",
-      phone: phone || "",
-      address: address || "",
-      formFields: fields.map((field, index) => ({
-        label: field.label,
-        fieldName: field.label.toLowerCase().replace(/\s+/g, ""),
-        inputType: field.type,
-        required: field.required ?? false,
-        displayOrder: field.displayOrder ?? index + 1,
-        // Don't send 'value' here as backend doesn't expect it in this payload
-      })),
-    };
+  const token = localStorage.getItem("token");
 
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+  const data = {
+    title: title || "Contact Us",
+    subtitle: subtitle || "We'd love to hear from you.",
+    email: email || "",
+    phone: phone || "",
+    address: address || "",
+    formFields: fields.map((field, index) => ({
+      label: field.label,
+      fieldName: field.label.toLowerCase().replace(/\s+/g, ""),
+      inputType: field.type,
+      required: field.required ?? false,
+      displayOrder: field.displayOrder ?? index + 1,
+    })),
+  };
+
+  const url = `${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`;
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`,
+  };
+
+  try {
+    // Try POST first
+    const postRes = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(data),
+    });
+
+    if (postRes.ok) {
+      alert("Saved successfully (POST)!");
+      return;
+    }
+
+    // If POST fails with 409 Conflict, attempt PUT
+    if (postRes.status === 409) {
+      const putRes = await fetch(url, {
+        method: "PUT",
+        headers,
         body: JSON.stringify(data),
       });
 
-      if (res.ok) {
-        alert("Saved successfully!");
+      if (putRes.ok) {
+        alert("Updated successfully (PUT)!");
       } else {
-        alert("Failed to save. Status: " + res.status);
+        alert("PUT failed. Status: " + putRes.status);
       }
-    } catch (error) {
-      console.error("Error saving contact info:", error);
-      alert("Something went wrong while saving.");
+    } else {
+      alert("POST failed. Status: " + postRes.status);
     }
+  } catch (error) {
+    console.error("Error during save:", error);
+    alert("An unexpected error occurred.");
+  }
+};
+
+
+  const handleSaveAbout = async () => {
+  setLoading(true);
+  setMessage("");
+  setIsError(false);
+
+  const token = localStorage.getItem("token");
+
+  const data = {
+    title,
+    description: aboutText,
+    imageUrl,
   };
 
-  const handleSaveAbout = () => {
-    setLoading(true);
-    setMessage(""); // Clear previous
-    setIsError(false);
+  const url = `${import.meta.env.VITE_API_BASE_URL}/admin/about-us`;
 
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/admin/about-us`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      title,
-      description: aboutText,
-      imageUrl,
-    }),
-  })
-    .then(async (res) => {
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(
-          errorData?.title || errorData?.imageUrl || "Failed to update About Us"
-        );
-      }
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`,
+  };
 
-      // ✅ Handle both JSON and text response
-      const contentType = res.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        const data = await res.json();
-        setMessage(data.message || "Successfully updated!");
-      } else {
-        const text = await res.text();
-        setMessage(text || "Successfully updated!");
-      }
-
-      setIsError(false);
-    })
-    .catch((err) => {
-      setMessage(err.message || "Error updating About Us");
-      setIsError(true);
-    })
-    .finally(() => {
-      setLoading(false);
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
+  try {
+    // Try POST first
+    const postRes = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(data),
     });
 
-  };
+    if (postRes.ok) {
+      // Successfully created, no message needed
+      return;
+    }
+
+    // If POST fails with 409, silently fallback to PUT
+    if (postRes.status === 409) {
+      const putRes = await fetch(url, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(data),
+      });
+
+      if (putRes.ok) {
+        // Successfully updated, no message needed
+        return;
+      }
+      // If PUT fails, you can log error silently if you want
+      console.error("PUT failed with status:", putRes.status);
+      return;
+    }
+
+    // For other POST errors, silently log
+    console.error("POST failed with status:", postRes.status);
+  } catch (error) {
+    console.error("Unexpected error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
 
   const handleLogout = () => {
@@ -156,47 +193,7 @@ const AdminDashboard = () => {
   const renderModule = () => {
     switch (activeModule) {
       case "about":
-        return (
-          <Card className="shadow-md">
-            <CardHeader>
-              <CardTitle>Edit About Us</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <input
-                type="text"
-                className="w-full mb-3 border border-gray-300 p-2 rounded"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Title"
-              />
-              <textarea
-                className="w-full h-40 mb-3 border border-gray-300 p-2 rounded"
-                value={aboutText}
-                onChange={(e) => setAboutText(e.target.value)}
-                placeholder="Description"
-              />
-              <input
-                type="text"
-                className="w-full border border-gray-300 p-2 rounded"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="Image URL"
-              />
-            </CardContent>
-            <div className="flex justify-end space-x-3 p-4">
-              <button
-                disabled={loading}
-                onClick={handleSaveAbout}
-                className="bg-teal-700 text-white px-6 py-2 rounded hover:bg-teal-800 disabled:opacity-50"
-              >
-                {loading ? "Saving..." : "Save"}
-              </button>
-            </div>
-            {message && (
-              <p className="text-center text-sm text-green-600 font-semibold">{message}</p>
-            )}
-          </Card>
-        );
+        return <EditAbout/>;
       case "products":
         return (
           <Card className="shadow-md">
@@ -367,199 +364,8 @@ const AdminDashboard = () => {
           </Card>
         );
 
-        case "contact":
-        return (
-          <Card className="shadow-md max-w-2xl mx-auto p-4">
-            <CardHeader>
-              <CardTitle>Edit Contact Info</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* Existing inputs */}
-              <div className="mb-4">
-                <label className="block mb-1 font-medium">Page Title:</label>
-                <input
-                  type="text"
-                  placeholder="title"
-                  className="w-full border p-2 rounded mb-4"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-1 font-medium">Subtitle:</label>
-                <input
-                  type="text"
-                  placeholder="subtitle"
-                  className="w-full border p-2 rounded mb-4"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                />
-              </div>
-
-              {/* Dynamic Custom Fields */}
-              {fields.map(({ id, label, type, required, value }) => (
-                <div key={id} className="mb-4">
-                  <label className="block mb-1 font-medium">
-                    {label} {required && <span className="text-red-500">*</span>}
-                  </label>
-                  {type === "textarea" ? (
-                    <textarea
-                      required={required}
-                      value={value}
-                      onChange={(e) =>
-                        setFields((fs) =>
-                          fs.map((f) =>
-                            f.id === id ? { ...f, value: e.target.value } : f
-                          )
-                        )
-                      }
-                      className="w-full border p-2 rounded"
-                    />
-                  ) : (
-                    <input
-                      type={type}
-                      required={required}
-                      value={value}
-                      onChange={(e) =>
-                        setFields((fs) =>
-                          fs.map((f) =>
-                            f.id === id ? { ...f, value: e.target.value } : f
-                          )
-                        )
-                      }
-                      className="w-full border p-2 rounded"
-                    />
-                  )}
-                  <button
-                    onClick={() =>
-                      setFields((fs) => fs.filter((f) => f.id !== id))
-                    }
-                    className="mt-1 px-2 py-1 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition text-sm"
-                  >
-                    Delete
-                  </button>
-                </div>
-              ))}
-
-              {showAddFieldForm ? (
-                <div className="mb-4 p-4 border rounded bg-gray-50">
-                  <input
-                    type="text"
-                    placeholder="Field Label"
-                    className="mb-2 w-full border p-2 rounded"
-                    value={newLabel}
-                    onChange={(e) => setNewLabel(e.target.value)}
-                  />
-                  <select
-                    className="mb-2 w-full border p-2 rounded"
-                    value={newType}
-                    onChange={(e) => setNewType(e.target.value)}
-                  >
-                    {["text", "email", "number", "textarea"].map((ft) => (
-                      <option key={ft} value={ft}>
-                        {ft.charAt(0).toUpperCase() + ft.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                  <label className="flex items-center mb-2">
-                    <input
-                      type="checkbox"
-                      checked={newRequired}
-                      onChange={(e) => setNewRequired(e.target.checked)}
-                      className="mr-2"
-                    />
-                    Required
-                  </label>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        if (!newLabel.trim()) {
-                          alert("Label cannot be empty");
-                          return;
-                        }
-                        setFields((fs) => [
-                          ...fs,
-                          {
-                            id: Date.now(),
-                            label: newLabel.trim(),
-                            type: newType,
-                            required: newRequired,
-                            value: "",
-                          },
-                        ]);
-                        setNewLabel("");
-                        setNewType("text");
-                        setNewRequired(false);
-                        setShowAddFieldForm(false);
-                      }}
-                      className="px-4 py-2 border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
-                    >
-                      Add Field
-                    </button>
-                    <button
-                      onClick={() => setShowAddFieldForm(false)}
-                      className="px-4 py-2 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setShowAddFieldForm(true)}
-                  className="px-4 py-2 border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
-                >
-                  Add Field
-                </button>
-              )}
-
-              {/* Contact Information Section AFTER Add Field */}
-              <h3 className="text-lg mt-6 font-semibold mb-3 border-b pb-1">Contact Information</h3>
-
-              <div className="mb-4">
-                <label className="block mb-1 font-medium">Email:</label>
-                <input
-                  type="email"
-                  placeholder="email"
-                  className="w-full border p-2 rounded mb-2"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-1 font-medium">Phone Number:</label>
-                <input
-                  type="text"
-                  placeholder="phone number"
-                  className="w-full border p-2 rounded mb-2"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block mb-1 font-medium">Address:</label>
-                <textarea
-                  placeholder="address"
-                  className="w-full border p-2 rounded mb-2"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                />
-              </div>
-            </CardContent>
-            <button
-              onClick={handleSave}
-              className="mt-6 px-6 py-2  border border-chair-secondary bg-white hover:bg-chair-secondary hover:text-white text-chair-secondary rounded transition"
-            >
-              Save
-            </button>
-            <button
-              className="mt-4 ml-4 px-6 py-2 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition"
-            >
-              Clear All
-            </button>
-          </Card>
-        );
-
+      case "contact":
+        return <EditContact/>;
 
       default:
         return (
@@ -587,11 +393,11 @@ const AdminDashboard = () => {
           </div>
           <nav className="space-y-4 flex flex-col">
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("dashboard")}>Dashboard</Button>
-            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("about")}>Edit About Us</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("about")}>About Us</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("products")}>Manage Products</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("drivers")}>Manage Drivers</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => setActiveModule("pincode")}>Pincode</Button>
-            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Edit Contact</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Contact</Button>
           </nav>
         </div>
         <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={handleLogout}>
@@ -607,11 +413,11 @@ const AdminDashboard = () => {
           </div>
           <nav className="space-y-4 flex flex-col">
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("dashboard");setSidebarOpen(false);}}>Dashboard</Button>
-            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("about");setSidebarOpen(false);}}>Edit About Us</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("about");setSidebarOpen(false);}}>About Us</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("products");setSidebarOpen(false);}}>Manage Products</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("drivers");setSidebarOpen(false);}}>Manage Drivers</Button>
             <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("pincode");setSidebarOpen(false);}}>Pincode</Button>
-            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Edit Contact</Button>
+            <Button variant="ghost" className=" justify-start text-white hover:bg-white hover:text-chair-primary" onClick={() => {setActiveModule("contact");setSidebarOpen(false);}}>Contact</Button>
           </nav>
         </div>
         <Button variant="ghost" className="w-full justify-start text-white hover:bg-white hover:text-chair-primary" onClick={handleLogout}>

@@ -9,3 +9,5 @@ EXPOSE 8080
 
 # Run the jar file
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
+#adding waste line to push the code

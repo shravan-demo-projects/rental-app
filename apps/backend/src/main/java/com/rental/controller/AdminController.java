@@ -17,7 +17,6 @@ import com.rental.serviceimpl.AdminServiceImpl;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/admin")
 @PreAuthorize("hasAuthority('ADMIN')")
 public class AdminController {
 
@@ -26,28 +25,33 @@ public class AdminController {
     
     
     @PostMapping("/contact-us")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto){
     	return adminService.createContactUs(contactUsDto);
     }
     
     @PutMapping("/contact-us")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> updateContactUs(@Valid @RequestBody ContactUsDto contactUsDto){
     	return adminService.updateContactUs(contactUsDto);
     }
     
     
     @DeleteMapping("/contact-us/{contactUsId}/field/{fieldId}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
         return adminService.deleteContactFormField(contactUsId, fieldId);
     }
 
     
     @PostMapping("/about-us")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> createAboutUs(@Valid @RequestBody AboutUsDto aboutUsDto){
     	return adminService.createAboutUs(aboutUsDto);
     }
     
     @PutMapping("/about-us")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> updateAboutUs(@Valid @RequestBody AboutUsDto aboutUsDto){
     	return adminService.updateAboutUs(aboutUsDto);
     }

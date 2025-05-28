@@ -14,6 +14,7 @@ import com.rental.entity.User;
 import com.rental.repository.UserRepository;
 import com.rental.service.JwtService;
 
+import aj.org.objectweb.asm.commons.Method;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,15 +34,14 @@ public class JwtFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
 	  
 	  String requestPath = req.getRequestURI();
+	  
+	  String requestMethod=req.getMethod();
 
-	    // Skip JWT check for public endpoints
-	    if (requestPath.startsWith("/auth") ||
-	        requestPath.equals("/admin/about-us") ||
-	        requestPath.equals("/admin/contact-us") ||
-	        requestPath.equals("/user/about-us") ||
-	        requestPath.equals("/user/contact-us")) {
+	    if ((requestPath.startsWith("/auth")) ||
+	        (requestPath.equals("/about-us") && requestMethod.equalsIgnoreCase("GET")) ||
+	        (requestPath.equals("/contact-us") && requestMethod.equalsIgnoreCase("GET"))) {
 	        
-	        chain.doFilter(req, res); // Let it pass through
+	        chain.doFilter(req, res); 
 	        return;
 	    }
 

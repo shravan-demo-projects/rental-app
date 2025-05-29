@@ -1,153 +1,132 @@
-
 package com.rental.serviceimpl;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-
-import com.rental.entity.PasswordResetToken;
-import com.rental.entity.Role;
-import com.rental.entity.User;
-import com.rental.entity.VerificationToken;
-import com.rental.repository.PasswordResetTokenRepository;
-
-import com.rental.repository.UserRepository;
-import com.rental.repository.VerificationTokenRepository;
+import com.rental.dto.AboutUsDto;
+import com.rental.dto.ContactFormFieldDto;
+import com.rental.dto.ContactFormSubmissionDto;
+import com.rental.dto.ContactUsDto;
+import com.rental.entity.AboutUs;
+import com.rental.entity.ContactFormField;
+import com.rental.entity.ContactFormSubmission;
+import com.rental.entity.ContactUs;
+import com.rental.repository.AboutUsRepository;
+import com.rental.repository.ContactFormSubmissionRepository;
+import com.rental.repository.ContactUsRepository;
 import com.rental.service.EmailService;
-import com.rental.service.JwtService;
-
+import com.rental.service.UserService;
 
 @Service
-public class UserServiceImpl {
-	
-  @Autowired
-  private PasswordResetTokenRepository resetTokenRepo;
+public class UserServiceImpl implements UserService {
+    
+    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
-  @Autowired
-  private UserRepository userRepo;
+    @Autowired
+    private ContactFormSubmissionRepository contactFormSubmissionRepo;
+    
+    @Autowired
+    private ContactUsRepository contactUsRepo;
+    
+    @Autowired
+    private EmailService emailService;
+    
+    @Autowired
+    private AboutUsRepository aboutUsRepo;
+    
+    
+    public ResponseEntity<String> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto) {
+        logger.info("Received contact form submission from: {} {}", contactFormSubmissionDto.getFirstName(), contactFormSubmissionDto.getLastName());
 
-  @Autowired
-  private VerificationTokenRepository tokenRepo;
+        ContactFormSubmission submission = new ContactFormSubmission();
+        submission.setFirstName(contactFormSubmissionDto.getFirstName());
+        submission.setLastName(contactFormSubmissionDto.getLastName());
+        submission.setEmail(contactFormSubmissionDto.getEmail());
+        submission.setPhone(contactFormSubmissionDto.getPhone());
+        submission.setSubject(contactFormSubmissionDto.getSubject());
+        submission.setMessage(contactFormSubmissionDto.getMessage());
 
-  @Autowired
-  private EmailService emailService;
+        contactFormSubmissionRepo.save(submission);
+        logger.info("Contact form submission saved to database.");
 
-  @Autowired
-  private JwtService jwtService;
-  
-  @Value("${admin.email.domain}")
-  private String adminemail;
+        String fullname = contactFormSubmissionDto.getFirstName() + " " + contactFormSubmissionDto.getLastName();
 
-  
-  public String signup(String name, String email, String password) {
-	    User existingUser = userRepo.findByEmail(email).orElse(null);
+        emailService.sendContactFormSubmissionToSupport(
+                fullname,
+                contactFormSubmissionDto.getEmail(),
+                contactFormSubmissionDto.getPhone(),
+                contactFormSubmissionDto.getSubject(),
+                contactFormSubmissionDto.getMessage()
+            );
+        logger.info("Contact form submission email sent to support for user: {}", fullname);
 
-	    if (existingUser != null) {
-	        if (existingUser.isVerified()) {
-	            throw new RuntimeException("Email already exists and is verified");
-	        } else {
-	           
-	            tokenRepo.deleteByUser(existingUser);
-	            userRepo.delete(existingUser); 
-	        }
-	    }
-
-	    User user = new User();
-	    user.setName(name);
-	    user.setEmail(email);
-	    user.setPassword(new BCryptPasswordEncoder().encode(password));
-	    user.setVerified(false);
-
-	    Set<Role> roles = new HashSet<>();
-	    roles.add(Role.USER);
-	    if (email.contains(adminemail)) {
-	        roles.add(Role.ADMIN);
-	    }
-
-	    user.setRoles(roles);
-	    userRepo.save(user);
-
-	    String token = UUID.randomUUID().toString();
-	    VerificationToken vt = new VerificationToken();
-	    vt.setToken(token);
-	    vt.setUser(user);
-	    vt.setExpiryDate(LocalDateTime.now().plusHours(1));
-	    tokenRepo.save(vt);
-
-	    emailService.sendVerificationEmail(email, token);
-	    return "Verification mail sent";
-	}
-
-
-  
-  public String verifyEmail(String token) {
-	    VerificationToken vt = tokenRepo.findByToken(token)
-	        .orElseThrow(() -> new RuntimeException("Invalid token"));
-
-
-	    if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired");
-	    }
-
-	    User user = vt.getUser();
-	    user.setVerified(true);
-	    userRepo.save(user);
-
-	    return jwtService.generateToken(user);
-	}
-
-  public String login(String email, String password) {
-    User user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("Invalid email"));
-    if (!user.isVerified()) {
-      throw new RuntimeException("Email not verified");
-    }
-    if (!new BCryptPasswordEncoder().matches(password, user.getPassword())) {
-      throw new RuntimeException("Invalid password");
+        return new ResponseEntity<>("Form submitted successfully", HttpStatus.CREATED);
     }
 
-    return jwtService.generateToken(user);
-  }
-  
-  public void sendResetLink(String email) {
-	    User user = userRepo.findByEmail(email)
-	            .orElseThrow(() -> new RuntimeException("No user found with that email"));
 
-	    String token = UUID.randomUUID().toString();
-	    PasswordResetToken prt = new PasswordResetToken();
-	    prt.setToken(token);
-	    prt.setUser(user);
-	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(30));
-	    resetTokenRepo.save(prt);
+    public ResponseEntity<List<ContactUsDto>> getContactUs() {
+        logger.info("Fetching all Contact Us entries");
 
-//	    String resetLink = "http://localhost:8081/auth/reset-password?token=" + token; 
-	    emailService.sendResetPasswordEmail(email, token);
-	}
+        List<ContactUs> contactUsList = contactUsRepo.findAll();
+        logger.info("Found {} Contact Us entries", contactUsList.size());
 
-  
-  public void resetPassword(String token, String newPassword) {
-	    PasswordResetToken prt = resetTokenRepo.findByToken(token)
-	            .orElseThrow(() -> new RuntimeException("Invalid token"));
+        List<ContactUsDto> contactUsDtos = new ArrayList<>();
 
-	    if (prt.getExpiryDate().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired");
-	    }
+        for (ContactUs contactUs : contactUsList) {
+            ContactUsDto dto = new ContactUsDto();
+            dto.setTitle(contactUs.getTitle());
+            dto.setSubtitle(contactUs.getSubtitle()); 
+            dto.setEmail(contactUs.getEmail());
+            dto.setPhone(contactUs.getPhone());
+            dto.setAddress(contactUs.getAddress());
+            
+            List<ContactFormFieldDto> fieldDtos = new ArrayList<>();
+            for (ContactFormField field : contactUs.getFormFields()) {
+                ContactFormFieldDto fieldDto = new ContactFormFieldDto();
+                fieldDto.setLabel(field.getLabel());
+                fieldDto.setFieldName(field.getFieldName());
+                fieldDto.setInputType(field.getInputType());
+                fieldDto.setRequired(field.isRequired());
+                fieldDto.setDisplayOrder(field.getDisplayOrder());
+                fieldDtos.add(fieldDto);
+            }
 
-	    User user = prt.getUser();
-	    user.setPassword(new BCryptPasswordEncoder().encode(newPassword));
-	    userRepo.save(user);
+            dto.setFormFields(fieldDtos);
+            contactUsDtos.add(dto);
+        }
+        logger.info("Prepared {} ContactUsDto objects for response", contactUsDtos.size());
 
-	    resetTokenRepo.delete(prt);
-	}
+        return new ResponseEntity<>(contactUsDtos, HttpStatus.OK);
+    }
 
-  
-  
-  
+
+    public ResponseEntity<List<AboutUsDto>> getAboutUs() {
+        logger.info("Fetching all About Us entries");
+
+        List<AboutUs> listAboutUs = aboutUsRepo.findAll();
+        logger.info("Found {} About Us entries", listAboutUs.size());
+
+        List<AboutUsDto> listAboutUsDtos = new ArrayList<>();
+
+        for (AboutUs aboutUs : listAboutUs) {
+            AboutUsDto aboutUsDto = new AboutUsDto();
+            aboutUsDto.setTitle(aboutUs.getTitle());
+            aboutUsDto.setDescription(aboutUs.getDescription());
+            aboutUsDto.setImageUrl(aboutUs.getImageUrl());
+            listAboutUsDtos.add(aboutUsDto);
+        }
+
+        logger.info("Prepared {} AboutUsDto objects for response", listAboutUsDtos.size());
+
+        return new ResponseEntity<>(listAboutUsDtos, HttpStatus.OK);
+    }
 }
 

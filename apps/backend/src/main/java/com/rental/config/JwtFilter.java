@@ -31,6 +31,20 @@ public class JwtFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
       throws ServletException, IOException {
+	  
+	  String requestPath = req.getRequestURI();
+
+	    // Skip JWT check for public endpoints
+	    if (requestPath.startsWith("/auth") ||
+	        requestPath.equals("/admin/about-us") ||
+	        requestPath.equals("/admin/contact-us") ||
+	        requestPath.equals("/user/about-us") ||
+	        requestPath.equals("/user/contact-us")) {
+	        
+	        chain.doFilter(req, res); // Let it pass through
+	        return;
+	    }
+
 
     String auth = req.getHeader("Authorization");
 

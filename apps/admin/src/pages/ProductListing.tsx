@@ -1,7 +1,5 @@
 // src/pages/ProductListing.tsx
 import React from "react";
-import Header from "./Header";
-import Footer from "./Footer";
 import { Link } from "react-router-dom";
 
 interface Product {
@@ -59,8 +57,7 @@ const products: Product[] = [
 
 const ProductListing = () => {
   return (
-    <div className="flex flex-col min-h-screen mt-[80px] bg-gray-50 text-gray-900">
-      <Header />
+    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900">
       <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1 className="text-4xl font-bold text-center mb-8 text-teal-800">
           Wheelchair Rentals
@@ -95,7 +92,6 @@ const ProductListing = () => {
           ))}
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

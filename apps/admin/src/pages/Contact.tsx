@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from "react";
 import Header from "./Header";
-import Footer from "./Footer";
 
 interface ContactField {
-  id: number;
+  id?: number;
   label: string;
   type: string;
   required: boolean;
   value?: string;
   fieldName?: string;
+  inputType?: string;
+  displayOrder?: number;
 }
 
 const Contact = () => {
@@ -20,8 +21,9 @@ const Contact = () => {
     address: ""
   });
 
-  const [dynamicFields, setDynamicFields] = useState<ContactField[]>([]);
-  const [formValues, setFormValues] = useState<{ [key: string]: string }>({});
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [customFields, setCustomFields] = useState<ContactField[]>([]);
+
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [isError, setIsError] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -42,23 +44,26 @@ const Contact = () => {
           address: contactData.address || ""
         });
 
-        const mappedFields = (contactData.formFields || []).map(
-          (field: any, index: number) => ({
-            id: index + 1,
+        // Handle form fields from API
+        if (contactData.formFields && Array.isArray(contactData.formFields)) {
+          const fields = contactData.formFields.map((field: any) => ({
             label: field.label,
             type: field.inputType,
             required: field.required,
-            fieldName: field.fieldName
-          })
-        );
+            fieldName: field.fieldName,
+            displayOrder: field.displayOrder
+          }));
+          setCustomFields(fields);
 
-        setDynamicFields(mappedFields);
-
-        const initialValues: { [key: string]: string } = {};
-        mappedFields.forEach((f) => {
-          initialValues[f.fieldName || `field${f.id}`] = "";
-        });
-        setFormValues(initialValues);
+          // Initialize form values for all fields
+          const initialValues: Record<string, string> = {};
+          fields.forEach((field) => {
+            if (field.fieldName) {
+              initialValues[field.fieldName] = "";
+            }
+          });
+          setFormValues(initialValues);
+        }
       })
       .catch((error) => {
         console.error("Failed to fetch contact data:", error);
@@ -74,22 +79,12 @@ const Contact = () => {
     setIsLoading(true);
     setSubmitStatus(null);
 
-    const mappedValues: { [key: string]: string } = { ...formValues };
-    if (mappedValues.firstname) {
-      mappedValues.firstName = mappedValues.firstname;
-      delete mappedValues.firstname;
-    }
-    if (mappedValues.lastname) {
-      mappedValues.lastName = mappedValues.lastname;
-      delete mappedValues.lastname;
-    }
-
     fetch(`${import.meta.env.VITE_API_BASE_URL}/user/contact-us`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(mappedValues),
+      body: JSON.stringify(formValues),
     })
       .then(async (res) => {
         setIsLoading(false);
@@ -106,12 +101,12 @@ const Contact = () => {
         }
 
         setIsError(false);
-
-        const clearedValues: { [key: string]: string } = {};
-        dynamicFields.forEach((f) => {
-          clearedValues[f.fieldName || `field${f.id}`] = "";
+        // Reset form values
+        const resetValues: Record<string, string> = {};
+        Object.keys(formValues).forEach(key => {
+          resetValues[key] = "";
         });
-        setFormValues(clearedValues);
+        setFormValues(resetValues);
 
         setTimeout(() => setSubmitStatus(null), 3000);
       })
@@ -124,10 +119,40 @@ const Contact = () => {
       });
   };
 
+  const renderField = (field: ContactField) => {
+    const isTextarea = field.type === "textarea";
+    return (
+      <div 
+        className={`flex flex-col ${isTextarea ? "md:col-span-2" : ""}`} 
+        key={field.fieldName}
+      >
+        <label className="text-sm text-gray-700 mb-2">
+          {field.label} {field.required && <span className="text-red-500">*</span>}
+        </label>
+        {isTextarea ? (
+          <textarea
+            required={field.required}
+            className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600 min-h-[150px]"
+            placeholder={field.label}
+            value={formValues[field.fieldName || ""] || ""}
+            onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
+          />
+        ) : (
+          <input
+            type={field.type}
+            required={field.required}
+            className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            placeholder={field.label}
+            value={formValues[field.fieldName || ""] || ""}
+            onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col min-h-screen mt-[80px] bg-white text-gray-800">
-      <Header />
-
       <main className="flex-grow px-6 md:px-20 py-16">
         <div className="max-w-3xl mx-auto space-y-12">
           <h1 className="text-4xl font-bold text-center text-teal-800">
@@ -139,73 +164,49 @@ const Contact = () => {
               "We'd love to hear from you! Whether you have questions, feedback, or need support—feel free to reach out."}
           </p>
 
-          {dynamicFields.length > 0 && (
-            <form className="space-y-6" onSubmit={handleSubmit}>
-              <h2 className="text-2xl font-semibold text-teal-700">Send a Message</h2>
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <h2 className="text-2xl font-semibold text-teal-700">Send a Message</h2>
 
-              {dynamicFields.map((field) => (
-                <div className="flex flex-col" key={field.id}>
-                  <label className="text-sm text-gray-700 mb-2">
-                    {field.label} {field.required && <span className="text-red-500">*</span>}
-                  </label>
-                  {field.type === "textarea" ? (
-                    <textarea
-                      required={field.required}
-                      className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
-                      placeholder={field.label}
-                      value={formValues[field.fieldName || ""]}
-                      onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
-                    />
-                  ) : (
-                    <input
-                      type={field.type}
-                      required={field.required}
-                      className="border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-teal-600"
-                      placeholder={field.label}
-                      value={formValues[field.fieldName || ""]}
-                      onChange={(e) => handleChange(field.fieldName || "", e.target.value)}
-                    />
-                  )}
-                </div>
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {customFields.map((field) => renderField(field))}
+            </div>
 
-              <button
-                type="submit"
-                className={`bg-teal-700 text-white px-6 py-3 rounded-md hover:bg-teal-800 transition flex items-center justify-center gap-2 ${
-                  isLoading ? "cursor-not-allowed opacity-70" : ""
-                }`}
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <svg
-                      className="animate-spin h-5 w-5 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v8z"
-                      ></path>
-                    </svg>
-                    Sending...
-                  </>
-                ) : (
-                  "Send Message"
-                )}
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              className={`bg-teal-700 text-white px-6 py-3 rounded-md hover:bg-teal-800 transition flex items-center justify-center gap-2 ${
+                isLoading ? "cursor-not-allowed opacity-70" : ""
+              }`}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <svg
+                    className="animate-spin h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8z"
+                    ></path>
+                  </svg>
+                  Sending...
+                </>
+              ) : (
+                "Send Message"
+              )}
+            </button>
+          </form>
 
           {/* Submission Status */}
           {submitStatus && (
@@ -233,8 +234,6 @@ const Contact = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };

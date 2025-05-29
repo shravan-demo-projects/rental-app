@@ -2,15 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
-import Header from './Header';
-import Footer from './Footer';
 
 const Index = () => {
   return (
     <div className="min-h-screen w-full flex flex-col justify-center">
-      <Header />
-
-      <main className="flex-1 max-w-5xl container w-full mt-[80px] px-6 py-16 md:py-24">
+      <main className="flex-1 max-w-5xl container w-full px-6 py-16 md:py-24">
         <div className=" mx-auto text-center ">
           <h1 className="text-2xl md:text-6xl font-bold text-chair-primary mb-6">
             Mobility Solutions for Everyone
@@ -75,8 +71,6 @@ const Index = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };

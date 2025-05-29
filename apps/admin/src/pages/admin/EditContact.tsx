@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import useContactStore from "@/store/contactStore";
 
 const PERMANENT_FIELDS = [
   { label: "First Name", type: "text", required: true },
@@ -11,22 +12,32 @@ const PERMANENT_FIELDS = [
 ];
 
 const ContactManager = () => {
-  const [fields, setFields] = useState([]);
+  const {
+    title,
+    subtitle,
+    email,
+    phone,
+    address,
+    customFields,
+    setTitle,
+    setSubtitle,
+    setEmail,
+    setPhone,
+    setAddress,
+    setCustomFields,
+    addCustomField,
+    removeCustomField,
+    updateCustomField,
+    resetForm
+  } = useContactStore();
+
   const [showAddFieldForm, setShowAddFieldForm] = useState(false);
   const [newLabel, setNewLabel] = useState("");
   const [newType, setNewType] = useState("text");
   const [newRequired, setNewRequired] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [subtitle, setSubtitle] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-
   const [editMode, setEditMode] = useState(false);
-
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null); // { type: "success" | "error", text: string }
+  const [message, setMessage] = useState(null);
 
   useEffect(() => {
     if (message) {
@@ -36,6 +47,63 @@ const ContactManager = () => {
       return () => clearTimeout(timer);
     }
   }, [message]);
+
+  // Fetch initial data
+  useEffect(() => {
+    const fetchContactData = async () => {
+      const token = localStorage.getItem("token");
+      const url = `${import.meta.env.VITE_API_BASE_URL}/user/contact-us`;
+
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          const res_data = await response.json();
+          const data = res_data[0]
+          // Set basic contact information
+          setTitle(data.title || "");
+          setSubtitle(data.subtitle || "");
+          setEmail(data.email || "");
+          setPhone(data.phone || "");
+          setAddress(data.address || "");
+          
+          // Handle form fields
+          if (data.formFields && Array.isArray(data.formFields)) {
+            // Filter out permanent fields and set custom fields
+            const customFieldsData = data.formFields
+              .filter((field: any) => 
+                !PERMANENT_FIELDS.some(pf => 
+                  pf.label.toLowerCase() === field.label.toLowerCase()
+                )
+              )
+              .map((field: any) => ({
+                id: Date.now() + Math.random(),
+                label: field.label,
+                type: field.inputType || 'text',
+                required: field.required || false,
+                value: ""
+              }));
+              
+            setCustomFields(customFieldsData);
+          }
+        } else {
+          console.error('Failed to fetch contact data:', response.status);
+          setMessage({ type: "error", text: "Failed to load contact data" });
+        }
+      } catch (error) {
+        console.error("Error fetching contact data:", error);
+        setMessage({ type: "error", text: "Failed to load contact data" });
+      }
+    };
+
+    fetchContactData();
+  }, []);
 
   const handleSave = async () => {
     setLoading(true);
@@ -51,11 +119,11 @@ const ContactManager = () => {
         required: field.required,
         displayOrder: index + 1,
       })),
-      ...fields.map((field, i) => ({
+      ...customFields.map((field, i) => ({
         label: field.label,
         fieldName: field.label.toLowerCase().replace(/\s+/g, ""),
         inputType: field.type,
-        required: field.required ?? false,
+        required: field.required,
         displayOrder: PERMANENT_FIELDS.length + i + 1,
       })),
     ];
@@ -71,36 +139,25 @@ const ContactManager = () => {
 
     const url = `${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`;
 
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    };
-
     try {
-      const postRes = await fetch(url, {
-        method: "POST",
-        headers,
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(data),
       });
 
-      if (postRes.ok) {
-        setMessage({ type: "success", text: "Saved successfully (POST)!" });
+      if (response.ok) {
+        setMessage({ type: "success", text: "Updated successfully!" });
         setEditMode(false);
-      } else if (postRes.status === 409) {
-        const putRes = await fetch(url, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify(data),
-        });
-
-        if (putRes.ok) {
-          setMessage({ type: "success", text: "Updated successfully (PUT)!" });
-          setEditMode(false);
-        } else {
-          setMessage({ type: "error", text: `PUT failed. Status: ${putRes.status}` });
-        }
       } else {
-        setMessage({ type: "error", text: `POST failed. Status: ${postRes.status}` });
+        const errorData = await response.json().catch(() => null);
+        setMessage({ 
+          type: "error", 
+          text: errorData?.message || `Update failed. Status: ${response.status}` 
+        });
       }
     } catch (error) {
       console.error("Error during save:", error);
@@ -188,43 +245,39 @@ const ContactManager = () => {
 
         {/* Custom Fields */}
         <h3 className="text-lg font-semibold mb-3 border-b pb-1 mt-6">Custom Form Fields</h3>
-        {fields.map(({ id, label, type, required, value }) => (
-          <div key={id} className="mb-4">
+        {customFields.map((field) => (
+          <div key={field.id} className="mb-4">
             <label className="block mb-1 font-medium">
-              {label} {required && <span className="text-red-500">*</span>}
+              {field.label} {field.required && <span className="text-red-500">*</span>}
             </label>
             {editMode ? (
-              type === "textarea" ? (
+              field.type === "textarea" ? (
                 <textarea
-                  required={required}
-                  value={value}
+                  required={field.required}
+                  value={field.value}
                   onChange={(e) =>
-                    setFields((fs) =>
-                      fs.map((f) => (f.id === id ? { ...f, value: e.target.value } : f))
-                    )
+                    updateCustomField(field.id, { value: e.target.value })
                   }
                   className="w-full border p-2 rounded"
                 />
               ) : (
                 <input
-                  type={type}
-                  required={required}
-                  value={value}
+                  type={field.type}
+                  required={field.required}
+                  value={field.value}
                   onChange={(e) =>
-                    setFields((fs) =>
-                      fs.map((f) => (f.id === id ? { ...f, value: e.target.value } : f))
-                    )
+                    updateCustomField(field.id, { value: e.target.value })
                   }
                   className="w-full border p-2 rounded"
                 />
               )
             ) : (
-              <p>{value || "N/A"}</p>
+              <p className="text-gray-600">Type: {field.type}</p>
             )}
 
             {editMode && (
               <button
-                onClick={() => setFields((fs) => fs.filter((f) => f.id !== id))}
+                onClick={() => removeCustomField(field.id)}
                 className="mt-1 px-2 py-1 bg-white border border-chair-primary text-chair-primary hover:bg-chair-primary hover:text-white rounded transition text-sm"
               >
                 Delete
@@ -268,16 +321,13 @@ const ContactManager = () => {
                 <button
                   onClick={() => {
                     if (newLabel.trim()) {
-                      setFields((prev) => [
-                        ...prev,
-                        {
-                          id: Date.now(),
-                          label: newLabel,
-                          type: newType,
-                          required: newRequired,
-                          value: "",
-                        },
-                      ]);
+                      addCustomField({
+                        id: Date.now(),
+                        label: newLabel,
+                        type: newType,
+                        required: newRequired,
+                        value: "",
+                      });
                       setNewLabel("");
                       setNewType("text");
                       setNewRequired(false);
@@ -306,6 +356,7 @@ const ContactManager = () => {
           ))}
 
         {/* Contact Info inputs */}
+        <h3 className="text-lg font-semibold mb-3 border-b pb-1 mt-6">Admin Contact Information</h3>
         <div className="mb-4">
           <label className="block mb-1 font-medium">Contact Email:</label>
           {editMode ? (

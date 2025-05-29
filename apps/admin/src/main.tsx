@@ -5,7 +5,7 @@ import './index.css'
 
 // Add a max-width wrapper around the app
 const AppWithMaxWidth = () => (
-  <div className="mx-auto" style={{ maxWidth: '1440px' }}>
+  <div className="mx-auto" >
     <App />
   </div>
 );

@@ -28,6 +28,8 @@ public class SecurityConfig {
       .csrf(csrf -> csrf.disable())
       .authorizeHttpRequests(auth -> auth
           .requestMatchers("/auth/**").permitAll()
+          .requestMatchers("/admin/contact-us","/admin/about-us").permitAll()
+          .requestMatchers("/user/contact-us","/user/about-us").permitAll()
           .anyRequest().authenticated()
       )
       .sessionManagement(session -> session

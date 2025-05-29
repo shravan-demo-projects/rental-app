@@ -8,6 +8,4 @@ COPY apps/backend/target/rentalapplication-0.0.1-SNAPSHOT.jar rental-app.jar
 EXPOSE 8080
 
 # Run the jar file
-ENTRYPOINT ["java", "-jar", "app.jar"]
-
-#adding waste line to push the code
+ENTRYPOINT ["java", "-jar", "rental-app.jar"]

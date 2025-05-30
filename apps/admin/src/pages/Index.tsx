@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 
 const Index = () => {
+
+  
   return (
     <div className="min-h-screen w-full flex flex-col justify-center">
-      <main className="flex-1 max-w-5xl container w-full px-6 py-16 md:py-24">
+      <main className="flex-1 max-w-5xl container w-full mt-[80px] px-6 py-16 md:py-24">
         <div className=" mx-auto text-center ">
           <h1 className="text-2xl md:text-6xl font-bold text-chair-primary mb-6">
             Mobility Solutions for Everyone
@@ -28,6 +30,66 @@ const Index = () => {
             </Link>
           </div>
         </div>
+
+        {/* Responsive Scrollable Banner Section */}
+        <div className="mt-12 overflow-x-auto scroll-smooth scrollbar-hide snap-x snap-mandatory">
+          <div className="flex gap-2 px-2 md:px-4 lg:px-6">
+            {/* Banner 1 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/70/20180719121448/ultra-light-standard-wheelchair-rental-70-1000w-1.webp"
+                alt="Banner 1"
+                className="rounded-xl shadow-md w-full object-cover "
+              />
+            </div>
+
+            {/* Banner 2 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/28/20231204064723/standard-wheelchair-rental-28-1000w-1.webp"
+                alt="Banner 2"
+                className="rounded-xl shadow-md w-full object-cover "
+              />
+            </div>
+
+            {/* Banner 3 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/27/20231129065316/lightweight-transport-wheelchair-rental-27-1000w-2.webp"
+                alt="Banner 3"
+                className="rounded-xl shadow-md w-full object-cover"
+              />
+            </div>
+
+            {/* Banner 4 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/69/20240801083538/pediatric-wheelchair-rental-69-1000w-1.webp"
+                alt="Banner 3"
+                className="rounded-xl shadow-md w-full object-cover"
+              />
+            </div>
+
+            {/* Banner 5 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/140/20231129055733/bariatric-wheelchair-rental-140-1000w-1.webp"
+                alt="Banner 3"
+                className="rounded-xl shadow-md w-full object-cover"
+              />
+            </div>
+
+            {/* Banner 6 */}
+            <div className="min-w-[90%] sm:min-w-[70%] md:min-w-[50%] lg:min-w-[33%] snap-start">
+              <img
+                src="https://images.cloudofgoods.com/items/455/20241203090307/whill-model-ci-rental-455-1000w-1.webp"
+                alt="Banner 3"
+                className="rounded-xl shadow-md w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
 
         <div className="mt-16 md:mt-24 grid md:grid-cols-3 gap-6">
           {/* Section 1 */}

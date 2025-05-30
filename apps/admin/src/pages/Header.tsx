@@ -133,7 +133,7 @@ const Header = () => {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-3 w-40 px-4">
+          <div className="flex flex-col gap-3 w-60 px-2">
             {user ? (
               <>
                 {isAdmin && location.pathname !== '/admin/dashboard' && (

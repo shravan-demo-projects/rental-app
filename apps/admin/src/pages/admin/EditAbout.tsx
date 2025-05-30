@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Pencil } from "lucide-react";
 import useAboutStore from "@/store/aboutStore";
-
+ 
 const EditAbout = () => {
   const { aboutData, loading, error, fetchAboutData, updateAboutData } = useAboutStore();
   const [title, setTitle] = useState("");
@@ -13,11 +13,11 @@ const EditAbout = () => {
   const [isError, setIsError] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [initialData, setInitialData] = useState({ title: "", description: "", imageUrl: "" });
-
+ 
   useEffect(() => {
     fetchAboutData();
   }, [fetchAboutData]);
-
+ 
   useEffect(() => {
     if (aboutData) {
       setTitle(aboutData.title || "");
@@ -30,7 +30,7 @@ const EditAbout = () => {
       });
     }
   }, [aboutData]);
-
+ 
   // Auto-clear message after 3 seconds
   useEffect(() => {
     if (message) {
@@ -40,17 +40,17 @@ const EditAbout = () => {
       return () => clearTimeout(timer);
     }
   }, [message]);
-
+ 
   const handleSaveAbout = async () => {
     setMessage("");
     setIsError(false);
-
+ 
     const data = {
       title,
       description: aboutText,
       imageUrl,
     };
-
+ 
     try {
       await updateAboutData(data);
       setInitialData({ title, description: aboutText, imageUrl });
@@ -63,7 +63,7 @@ const EditAbout = () => {
       console.error("Error updating About Us:", error);
     }
   };
-
+ 
   if (loading) {
     return (
       <Card className="shadow-md">
@@ -73,7 +73,7 @@ const EditAbout = () => {
       </Card>
     );
   }
-
+ 
   if (error) {
     return (
       <Card className="shadow-md">
@@ -83,7 +83,7 @@ const EditAbout = () => {
       </Card>
     );
   }
-
+ 
   return (
     <Card className="shadow-md relative">
       <CardHeader className="flex flex-row justify-between items-start">
@@ -99,7 +99,7 @@ const EditAbout = () => {
           </Button>
         )}
       </CardHeader>
-
+ 
       {!isEditing ? (
         <CardContent className="space-y-6">
           {aboutData?.title && (
@@ -173,7 +173,7 @@ const EditAbout = () => {
           </div>
         </>
       )}
-
+ 
       {message && (
         <div className={`p-4 text-center ${isError ? "text-red-600" : "text-green-600"}`}>
           {message}
@@ -182,5 +182,5 @@ const EditAbout = () => {
     </Card>
   );
 };
-
+ 
 export default EditAbout;

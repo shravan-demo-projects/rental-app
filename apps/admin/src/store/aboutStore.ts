@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-
+ 
 interface AboutStore {
   aboutData: {
     title: string;
@@ -15,14 +15,14 @@ interface AboutStore {
     imageUrl: string;
   }) => Promise<void>;
 }
-
+ 
 const API_BASE_URL = 'http://localhost:8080';
-
+ 
 const useAboutStore = create<AboutStore>((set) => ({
   aboutData: null,
   loading: false,
   error: null,
-
+ 
   fetchAboutData: async () => {
     set({ loading: true, error: null });
     try {
@@ -38,7 +38,7 @@ const useAboutStore = create<AboutStore>((set) => ({
       set({ error: "Failed to fetch about data", loading: false });
     }
   },
-
+ 
   updateAboutData: async (data) => {
     set({ loading: true, error: null });
     try {
@@ -49,15 +49,13 @@ const useAboutStore = create<AboutStore>((set) => ({
         },
         body: JSON.stringify(data),
       });
-    
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-
+ 
       // Check if response is JSON or text
       const contentType = response.headers.get("content-type");
       let responseData;
-      
       if (contentType && contentType.includes("application/json")) {
         responseData = await response.json();
         set({ aboutData: responseData, loading: false });

@@ -1,12 +1,12 @@
-
 import React, { useState } from 'react';
+import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { useToast } from '@/components/ui/use-toast';
+import { Loader2 } from 'lucide-react';
 import Logo from '@/components/Logo';
-import Footer from './Footer';
+import { useToast } from '@/components/ui/use-toast';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -153,7 +153,6 @@ const ForgotPassword = () => {
           </div>
         </div>
       </div>
-      <Footer/>
     </div>
   );
 };

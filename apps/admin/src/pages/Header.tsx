@@ -1,10 +1,11 @@
 // src/components/Header.tsx
 import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LayoutDashboard } from "lucide-react";
 import Logo from "@/components/Logo";
 import { Button } from '@/components/ui/button';
+import { useAuth } from "@/contexts/AuthContext";
 
 const menuItems = {
   "/": "Home",
@@ -15,9 +16,16 @@ const menuItems = {
 
 const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, isAdmin, logout } = useAuth();
 
   const toggleMenu = () => setMenuOpen(!menuOpen);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <motion.nav
@@ -60,16 +68,40 @@ const Header = () => {
 
         {/* Desktop Buttons */}
         <div className="hidden lg:flex gap-3">
-          <Link to="/signin">
-            <Button variant="outline" className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white w-[65px] h-[30px] md:w-full md:h-full">
-              Sign In
-            </Button>
-          </Link>
-          <Link to="/signup">
-            <Button className="bg-chair-primary w-[65px] h-[30px] md:w-full md:h-full text-white hover:bg-chair-dark">
-              Register
-            </Button>
-          </Link>
+          {user ? (
+            <>
+              {isAdmin && location.pathname !== '/admin/dashboard' && (
+                <Button 
+                  onClick={() => navigate('/admin/dashboard')}
+                  variant="outline" 
+                  className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white"
+                >
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  Switch to Admin Dashboard
+                </Button>
+              )}
+              <Button 
+                onClick={handleLogout}
+                variant="outline" 
+                className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white"
+              >
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/signin">
+                <Button variant="outline" className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/signup">
+                <Button className="bg-chair-primary text-white hover:bg-chair-dark">
+                  Register
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile & Tablet Menu Toggle */}
@@ -101,17 +133,47 @@ const Header = () => {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col gap-3 w-40 px-4">
-            <Link to="/signin" onClick={() => setMenuOpen(false)}>
-              <Button variant="outline" className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white w-[90px] h-[30px] md:w-full md:h-full">
-                Sign In
-              </Button>
-            </Link>
-            <Link to="/signup" onClick={() => setMenuOpen(false)}>
-              <Button className="bg-chair-primary w-[90px] h-[30px] md:w-full md:h-full text-white hover:bg-chair-dark">
-                Register
-              </Button>
-            </Link>
+          <div className="flex flex-col gap-3 w-60 px-2">
+            {user ? (
+              <>
+                {isAdmin && location.pathname !== '/admin/dashboard' && (
+                  <Button 
+                    onClick={() => {
+                      navigate('/admin/dashboard');
+                      setMenuOpen(false);
+                    }}
+                    variant="outline" 
+                    className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white"
+                  >
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Switch to Admin Dashboard
+                  </Button>
+                )}
+                <Button 
+                  onClick={() => {
+                    handleLogout();
+                    setMenuOpen(false);
+                  }}
+                  variant="outline" 
+                  className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white"
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/signin" onClick={() => setMenuOpen(false)}>
+                  <Button variant="outline" className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/signup" onClick={() => setMenuOpen(false)}>
+                  <Button className="bg-chair-primary text-white hover:bg-chair-dark">
+                    Register
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </motion.div>
       )}

@@ -1,32 +1,15 @@
-import React, { useEffect, useState } from "react";
-import Header from "./Header";
-import Footer from "./Footer";
+import React, { useEffect } from "react";
+import useAboutStore from "@/store/aboutStore";
 
 const AboutUs = () => {
-  const [aboutData, setAboutData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { aboutData, loading, error, fetchAboutData, updateAboutData } = useAboutStore();
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/user/about-us`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch About Us data");
-        return res.json();
-      })
-      .then((data) => {
-        setAboutData(data[0]); // backend sends array, take first object
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []);
+    fetchAboutData();
+  }, [fetchAboutData]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white mt-[80px] text-gray-800">
-      <Header />
-
+    <div className="flex flex-col min-h-screen bg-white text-gray-800">
       <main className="flex-grow px-6 md:px-20 py-16">
         <div className="max-w-5xl mx-auto space-y-12">
           {/* Static About Us heading */}
@@ -41,7 +24,7 @@ const AboutUs = () => {
             <p className="text-center text-red-600">{error}</p>
           ) : (
             <div className="flex flex-col md:flex-row items-start justify-center gap-10 md:gap-20 max-w-5xl mx-auto">
-              <div className=" flex flex-col gap-2 ">
+              <div className="flex flex-col gap-2">
                 {aboutData?.title && (
                   <h2 className="md:text-3xl text-2xl font-semibold text-teal-700 mb-2">
                     {aboutData.title}
@@ -95,8 +78,6 @@ const AboutUs = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };

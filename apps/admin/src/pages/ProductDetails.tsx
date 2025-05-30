@@ -1,8 +1,6 @@
 // src/pages/ProductDetails.tsx
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import Header from "./Header";
-import Footer from "./Footer";
 
 interface Product {
   id: number;
@@ -72,57 +70,49 @@ const ProductDetails = () => {
 
   if (!product) {
     return (
-      <>
-        <Header />
-        <div className="p-10 text-center">Product not found.</div>
-        <Footer />
-      </>
+      <div className="p-10 text-center">Product not found.</div>
     );
   }
 
   return (
-    <>
-      <Header />
-      <main className="max-w-6xl mx-auto mt-[80px] px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="flex justify-center items-start">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="w-full max-w-md rounded-lg shadow-lg"
-          />
-        </div>
-        <div className="flex flex-col justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold mb-2">{product.name}</h1>
-            <p className="text-lg text-gray-700 mb-4">{product.description}</p>
-            <p className="text-xl font-bold text-chair-secondary mb-4">₹{product.pricePerDay}/day</p>
+    <main className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="flex justify-center items-start">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full max-w-md rounded-lg shadow-lg"
+        />
+      </div>
+      <div className="flex flex-col justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold mb-2">{product.name}</h1>
+          <p className="text-lg text-gray-700 mb-4">{product.description}</p>
+          <p className="text-xl font-bold text-chair-secondary mb-4">₹{product.pricePerDay}/day</p>
 
-            <h2 className="text-lg font-semibold mb-2">Specifications:</h2>
-            <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-6">
-              {product.specifications.map((spec, idx) => (
-                <li key={idx}>{spec}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex gap-4">
-            <button
-              onClick={() => alert("Proceed to Rent")}
-              className="rounded-sm px-6 py-3 bg-chair-primary text-white hover:bg-chair-dark"
-            >
-              Rent Now
-            </button>
-            <button
-              onClick={() => navigate(-1)}
-              className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white rounded-sm px-6 py-3 border"
-            >
-              Back
-            </button>
-          </div>
+          <h2 className="text-lg font-semibold mb-2">Specifications:</h2>
+          <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-6">
+            {product.specifications.map((spec, idx) => (
+              <li key={idx}>{spec}</li>
+            ))}
+          </ul>
         </div>
-      </main>
-      <Footer />
-    </>
+
+        <div className="flex gap-4">
+          <button
+            onClick={() => alert("Proceed to Rent")}
+            className="rounded-sm px-6 py-3 bg-chair-primary text-white hover:bg-chair-dark"
+          >
+            Rent Now
+          </button>
+          <button
+            onClick={() => navigate(-1)}
+            className="border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white rounded-sm px-6 py-3 border"
+          >
+            Back
+          </button>
+        </div>
+      </div>
+    </main>
   );
 };
 

@@ -87,7 +87,7 @@ const ProductDetails = () => {
         <div>
           <h1 className="text-3xl font-semibold mb-2">{product.name}</h1>
           <p className="text-lg text-gray-700 mb-4">{product.description}</p>
-          <p className="text-xl font-bold text-chair-secondary mb-4">₹{product.pricePerDay}/day</p>
+          <p className="text-xl font-bold text-chair-secondary mb-4">${product.pricePerDay}/day</p>
 
           <h2 className="text-lg font-semibold mb-2">Specifications:</h2>
           <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-6">

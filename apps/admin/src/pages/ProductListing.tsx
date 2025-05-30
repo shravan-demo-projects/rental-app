@@ -1,7 +1,7 @@
-// src/pages/ProductListing.tsx
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ProductFilter from "./ProductsFilter";
+import SortDropdown from "@/components/SortDropdown";
 
 interface Product {
   id: number;
@@ -16,6 +16,7 @@ const ProductListing = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [sortOption, setSortOption] = useState<string>("priceLowToHigh");
 
   const [filters, setFilters] = useState({
     selectedCategory: "All",
@@ -88,43 +89,84 @@ const ProductListing = () => {
     setFilteredProducts(result);
   }, [filters, products]);
 
+  const getSortedProducts = () => {
+    const sorted = [...filteredProducts];
+    switch (sortOption) {
+      case "priceLowToHigh":
+        return sorted.sort((a, b) => a.pricePerDay - b.pricePerDay);
+      case "priceHighToLow":
+        return sorted.sort((a, b) => b.pricePerDay - a.pricePerDay);
+      case "nameAZ":
+        return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      case "nameZA":
+        return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      default:
+        return sorted;
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900">
       <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-2xl md:text-4xl font-bold text-start mb-10 text-chair-primary">
+        <h1 className="text-2xl md:text-4xl font-bold text-start mb-8 text-chair-primary">
           Wheelchair Rentals
         </h1>
 
-        <div className="flex flex-col md:flex-row gap-8">
-          {/* Left: Filters */}
-          <ProductFilter
-            categories={categories}
-            selectedCategory={filters.selectedCategory}
-            maxPrice={filters.maxPrice}
-            onCategoryChange={(category) =>
-              setFilters((prev) => ({ ...prev, selectedCategory: category }))
-            }
-            onPriceChange={(price) =>
-              setFilters((prev) => ({ ...prev, maxPrice: price }))
-            }
-          />
+        <div className="hidden lg:block">
+          <SortDropdown value={sortOption} onChange={setSortOption} />
+        </div>
 
-          {/* Right: Product Grid */}
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
+          <div className="flex flex-row md:px-10 lg:px-0 justify-between items-center lg:flex-col items-center">
+            <ProductFilter
+              categories={categories}
+              selectedCategory={filters.selectedCategory}
+              maxPrice={filters.maxPrice}
+              onCategoryChange={(category) =>
+                setFilters((prev) => ({ ...prev, selectedCategory: category }))
+              }
+              onPriceChange={(price) =>
+                setFilters((prev) => ({ ...prev, maxPrice: price }))
+              }
+            />
+
+            <div className="lg:hidden flex justify-center">
+              <SortDropdown value={sortOption} onChange={setSortOption} />
+            </div>
+          </div>
+
           <section className="flex-grow min-h-[300px]">
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map(({ id, name, description, pricePerDay, imageUrl }) => (
-                  <div key={id} className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col">
-                    <img src={imageUrl} alt={name} className="h-50 w-full object-cover" />
-                    <div className="p-4 flex flex-col flex-grow">
-                      <h2 className="text-xl font-semibold mb-2">{name}</h2>
-                      <p className="text-gray-700 flex-grow">{description}</p>
-                      <p className="mt-4 font-semibold text-teal-700">${pricePerDay} / day</p>
-                      <Link to={`/products/${id}`}>
-                        <button className="mt-6 rounded-sm px-6 py-3 bg-chair-primary text-white hover:bg-chair-dark transition">
-                          Details
-                        </button>
-                      </Link>
+                {getSortedProducts().map(({ id, name, description, pricePerDay, imageUrl, category }) => (
+                  <div
+                    key={id}
+                    className="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+                  >
+                    <div className="relative w-full h-56 overflow-hidden">
+                      <img
+                        src={imageUrl}
+                        alt={name}
+                        className=" object-cover object-center transition-transform duration-300 hover:scale-105"
+                      />
+                      <span className="absolute top-2 right-2 bg-teal-600 text-white text-xs font-medium px-3 py-1 rounded-full shadow">
+                        ${pricePerDay}/day
+                      </span>
+                    </div>
+
+                    <div className="p-5 flex flex-col flex-grow">
+                      <h2 className="text-lg font-semibold text-gray-800 mb-1">{name}</h2>
+                      <p className="text-sm text-gray-600 flex-grow">{description}</p>
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-xs text-white bg-chair-primary px-2 py-1 rounded-full">
+                          {category}
+                        </span>
+                        <Link to={`/products/${id}`}>
+                          <button className="text-sm font-medium px-4 py-2 rounded-md border border-chair-secondary bg-white text-chair-secondary hover:bg-chair-secondary hover:text-white transition">
+                            View Details
+                          </button>
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -135,7 +177,6 @@ const ProductListing = () => {
               </div>
             )}
           </section>
-
         </div>
       </main>
     </div>

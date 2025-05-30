@@ -24,7 +24,7 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
   };
 
   const FilterContent = () => (
-    <div className="space-y-6 p-5">
+    <div className="space-y-6 p-5 w-[250px]">
       <div>
         <h3 className="text-xl font-semibold text-gray-800 mb-3 border-b pb-2">Category</h3>
         <ul className="space-y-3">
@@ -69,12 +69,12 @@ const ProductFilter: React.FC<ProductFilterProps> = ({
   return (
     <>
       {/* Desktop Filter Sidebar */}
-      <aside className="hidden md:block w-64 bg-white border border-gray-200 rounded-lg shadow-md sticky top-24 self-start">
+      <aside className="hidden lg:block w-64 bg-white border border-gray-200 rounded-lg shadow-md sticky top-24 self-start">
         {FilterContent()}
       </aside>
 
       {/* Mobile Filter Button */}
-      <div className="block md:hidden px-4 py-2">
+      <div className="block lg:hidden">
         <button
           onClick={() => setIsMobileOpen(true)}
           className="w-20 border border-chair-secondary text-chair-secondary hover:bg-chair-secondary hover:text-white font-semibold py-2 px-4 rounded-lg"

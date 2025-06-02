@@ -207,8 +207,5 @@ public class ProductSpecificationDto {
 	public void setCountryOfOrigin(String countryOfOrigin) {
 		this.countryOfOrigin = countryOfOrigin;
 	}
-
-
-    
     
 }

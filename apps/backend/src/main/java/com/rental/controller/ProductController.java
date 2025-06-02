@@ -1,91 +1,92 @@
 package com.rental.controller;
 
+import com.rental.dto.ProductDto;
+import com.rental.dto.ProductSpecificationDto;
+import com.rental.service.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import com.rental.dto.ProductDto;
-import com.rental.dto.ProductSpecificationDto;
-import com.rental.serviceimpl.ProductServiceImpl;
-
-import jakarta.validation.Valid;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/products")
 public class ProductController {
 
     @Autowired
-    private ProductServiceImpl productService;
+    private ProductService productService;
 
     @PostMapping("/specifications")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> addProductSpecifications(@Valid @RequestBody ProductSpecificationDto productSpecificationDto) {
-        return productService.addProductSpecifications(productSpecificationDto);
+    public ResponseEntity<Long> addSpecification(@Valid @RequestBody ProductSpecificationDto dto) {
+        return productService.addSpecification(dto);
     }
 
     @PutMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> updateProductSpecifications(@PathVariable Long id,@Valid @RequestBody ProductSpecificationDto productSpecificationDto) {
-        return productService.updateProductSpecifications(id, productSpecificationDto);
+    public ResponseEntity<String> updateSpecification(@PathVariable Long id, @Valid @RequestBody ProductSpecificationDto dto) {
+        return productService.updateSpecification(id, dto);
     }
 
     @DeleteMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> deleteProductSpecifications(@PathVariable Long id) {
-        return productService.deleteProductSpecifications(id);
+    public ResponseEntity<String> deleteSpecification(@PathVariable Long id) {
+        return productService.deleteSpecification(id);
     }
 
     @GetMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<ProductSpecificationDto> getProductSpecifications(@PathVariable Long id) {
-        return productService.getProductSpecifications(id);
+    public ResponseEntity<ProductSpecificationDto> getSpecification(@PathVariable Long id) {
+        return productService.getSpecification(id);
     }
 
-    //---------------------------
-
-    @PostMapping("/product")
+    @PostMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> addProduct(@Valid @RequestBody ProductDto productDto) {
-        return productService.addProduct(productDto);
+    public ResponseEntity<String> addProduct(@Valid @RequestBody ProductDto dto) {
+        return productService.addProduct(dto);
     }
 
-    @PutMapping("/product/{id}")
+    @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDto productDto) {
-        return productService.updateProduct(id, productDto);
+    public ResponseEntity<String> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDto dto) {
+        return productService.updateProduct(id, dto);
     }
 
-    @DeleteMapping("/product/{id}")
+    @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
-        return productService.deleteProduct(id);
+    public ResponseEntity<String> softDeleteProduct(@PathVariable Long id) {
+        return productService.softDeleteProduct(id);
     }
-    
-    @PutMapping("/reactivate/{id}")
+
+    @PutMapping("/{id}/reactivate")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> reactivateProduct(@PathVariable Long id) {
         return productService.reactivateProduct(id);
     }
 
-    @GetMapping("/product/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ProductDto> getProduct(@PathVariable Long id) {
         return productService.getProduct(id);
     }
-    
-    @GetMapping("/getallproducts")
+
+    @GetMapping
     public ResponseEntity<Page<ProductDto>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir,
-            @RequestParam(required = false) String keyword
-    ) {
-        Page<ProductDto> products = productService.getAllProducts(page, size, sortBy, sortDir, keyword);
-        return ResponseEntity.ok(products);
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, sortDir, keyword));
     }
-   
     
+    @PostMapping("/{productId}/uploadImages")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<?> uploadProductImages(
+            @PathVariable Long productId,
+            @RequestParam("files") MultipartFile[] files) {
+        return productService.uploadProductImages(productId, files);
+    }
+
 }

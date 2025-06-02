@@ -1,19 +1,5 @@
 package com.rental.serviceimpl;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-
 import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.entity.Product;
@@ -21,258 +7,220 @@ import com.rental.entity.ProductSpecification;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.ProductSpecificationRepository;
 import com.rental.service.ProductService;
-
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 @Service
 public class ProductServiceImpl implements ProductService {
 
     private static final Logger logger = LoggerFactory.getLogger(ProductServiceImpl.class);
 
-    @Autowired
-    private ProductSpecificationRepository productSpecificationRepo;
-
-    @Autowired
+    @Autowired 
     private ProductRepository productRepo;
     
+    @Autowired 
+    private ProductSpecificationRepository specRepo;
+
+
     @Override
-    public ResponseEntity<Long> addProductSpecifications(ProductSpecificationDto dto) {
-        ProductSpecification specification = mapDtoToEntity(dto);
-        productSpecificationRepo.save(specification);
-        logger.info("Product Specifications added successfully.");
-        return new ResponseEntity<>(specification.getId(), HttpStatus.CREATED);
+    public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto) {
+    	ProductSpecification specification=mapToEntity(dto);
+        specRepo.save(specification);
+        logger.info("Specification added.");
+        return ResponseEntity.status(HttpStatus.CREATED).body(specification.getId());
     }
 
     @Override
-    public ResponseEntity<String> updateProductSpecifications(Long id, ProductSpecificationDto dto) {
-        Optional<ProductSpecification> optionalSpec = productSpecificationRepo.findById(id);
-        if (optionalSpec.isEmpty()) {
-            logger.warn("Product Specifications with ID {} not found for update.", id);
-            return new ResponseEntity<>("Product Specifications not found", HttpStatus.NOT_FOUND);
+    public ResponseEntity<String> updateSpecification(Long id, ProductSpecificationDto dto) {
+        return specRepo.findById(id)
+                .map(spec -> {
+                    updateSpec(spec, dto);
+                    specRepo.save(spec);
+                    logger.info("Specification {} updated.", id);
+                    return ResponseEntity.ok("Specification updated successfully.");
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Specification not found."));
+    }
+
+    @Override
+    public ResponseEntity<String> deleteSpecification(Long id) {
+        if (!specRepo.existsById(id)) {
+            logger.warn("Specification {} not found.", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Specification not found.");
         }
-
-        ProductSpecification spec = optionalSpec.get();
-        updateEntityWithDto(spec, dto);
-        productSpecificationRepo.save(spec);
-        logger.info("Product Specifications with ID {} updated.", id);
-        return new ResponseEntity<>("Product Specifications updated successfully", HttpStatus.OK);
+        specRepo.deleteById(id);
+        logger.info("Specification {} deleted.", id);
+        return ResponseEntity.ok("Specification deleted successfully.");
     }
 
     @Override
-    public ResponseEntity<String> deleteProductSpecifications(Long id) {
-        if (!productSpecificationRepo.existsById(id)) {
-            logger.warn("Product Specifications with ID {} not found for deletion.", id);
-            return new ResponseEntity<>("Product Specifications not found", HttpStatus.NOT_FOUND);
-        }
-
-        productSpecificationRepo.deleteById(id);
-        logger.info("Product Specifications with ID {} deleted.", id);
-        return new ResponseEntity<>("Product Specifications deleted successfully", HttpStatus.OK);
+    public ResponseEntity<ProductSpecificationDto> getSpecification(Long id) {
+        return specRepo.findById(id)
+                .map(spec -> ResponseEntity.ok(mapToDto(spec)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
-
-    @Override
-    public ResponseEntity<ProductSpecificationDto> getProductSpecifications(Long id) {
-        Optional<ProductSpecification> optionalSpec = productSpecificationRepo.findById(id);
-        if (optionalSpec.isEmpty()) {
-            logger.warn("Product Specifications with ID {} not found.", id);
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-
-        ProductSpecificationDto dto = mapEntityToDto(optionalSpec.get());
-        logger.info("Product Specifications with ID {} retrieved.", id);
-        return new ResponseEntity<>(dto, HttpStatus.OK);
-    }
-
 
     @Override
     public ResponseEntity<String> addProduct(ProductDto dto) {
-        if (dto.getSpecificationId() == null) {
-            logger.warn("Specification ID is required for product.");
-            return new ResponseEntity<>("Specification ID is required", HttpStatus.BAD_REQUEST);
-        }
-
-        Optional<ProductSpecification> specOpt = productSpecificationRepo.findById(dto.getSpecificationId());
-        if (specOpt.isEmpty()) {
-            logger.warn("Specification ID {} not found.", dto.getSpecificationId());
-            return new ResponseEntity<>("Specification not found", HttpStatus.BAD_REQUEST);
-        }
-
-        Product product = mapDtoToEntity(dto);
-        
-        ProductSpecification specification = specOpt.get();
-        product.setSpecification(specification);
-        
-        product.setCreatedAt(LocalDateTime.now());
-        product.setUpdatedAt(LocalDateTime.now());
-
-        productRepo.save(product);
-        logger.info("Product added with ID {}", product.getId());
-        return new ResponseEntity<>("Product added successfully", HttpStatus.CREATED);
+        return specRepo.findById(dto.getSpecificationId())
+                .map(spec -> {
+                    Product product = mapToEntity(dto);
+                    product.setSpecification(spec);
+                    product.setCreatedAt(LocalDateTime.now());
+                    product.setUpdatedAt(LocalDateTime.now());
+                    product.setIsActive(true);
+                    productRepo.save(product);
+                    logger.info("Product {} added.", product.getId());
+                    return ResponseEntity.status(HttpStatus.CREATED).body("Product added successfully.");
+                })
+                .orElseGet(() -> ResponseEntity.badRequest().body("Specification not found."));
     }
 
     @Override
     public ResponseEntity<String> updateProduct(Long id, ProductDto dto) {
-        Optional<Product> productOpt = productRepo.findById(id);
+        return productRepo.findById(id)
+                .map(product -> {
+                    updateProduct(product, dto);
+                    if (dto.getSpecificationId() != null) {
+                        specRepo.findById(dto.getSpecificationId())
+                                .ifPresent(product::setSpecification);
+                    }
+                    product.setUpdatedAt(LocalDateTime.now());
+                    productRepo.save(product);
+                    logger.info("Product {} updated.", id);
+                    return ResponseEntity.ok("Product updated successfully.");
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<String> softDeleteProduct(Long id) {
+        return productRepo.findById(id)
+                .map(product -> {
+                    if (!Boolean.TRUE.equals(product.getIsActive())) {
+                        return ResponseEntity.badRequest().body("Product is already inactive.");
+                    }
+                    product.setIsActive(false);
+                    productRepo.save(product);
+                    logger.info("Product {} soft-deleted.", id);
+                    return ResponseEntity.ok("Product marked as inactive.");
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<String> reactivateProduct(Long id) {
+        return productRepo.findById(id)
+                .map(product -> {
+                    if (Boolean.TRUE.equals(product.getIsActive())) {
+                        return ResponseEntity.badRequest().body("Product is already active.");
+                    }
+                    product.setIsActive(true);
+                    productRepo.save(product);
+                    logger.info("Product {} reactivated.", id);
+                    return ResponseEntity.ok("Product reactivated successfully.");
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
+    }
+
+    @Override
+    public ResponseEntity<ProductDto> getProduct(Long id) {
+        return productRepo.findById(id)
+                .map(product -> ResponseEntity.ok(mapToDto(product)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    }
+
+    @Override
+    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
+        Page<Product> products = (keyword != null && !keyword.isBlank()) ? productRepo.search(keyword, pageable) : productRepo.findAll(pageable);
+        return products.map(this::mapToDto);
+    }
+
+    @Override
+    public ResponseEntity<?> uploadProductImages(Long productId, MultipartFile[] files) {
+        Optional<Product> productOpt = productRepo.findById(productId);
         if (productOpt.isEmpty()) {
-            logger.warn("Product with ID {} not found.", id);
-            return new ResponseEntity<>("Product not found", HttpStatus.NOT_FOUND);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found.");
         }
 
         Product product = productOpt.get();
-        updateEntityWithDto(product, dto);
 
-        if (dto.getSpecificationId() != null) {
-            Optional<ProductSpecification> specOpt = productSpecificationRepo.findById(dto.getSpecificationId());
-            if (specOpt.isEmpty()) {
-                logger.warn("Specification ID {} not found.", dto.getSpecificationId());
-                return new ResponseEntity<>("Specification not found", HttpStatus.BAD_REQUEST);
+        if (files == null || files.length == 0) {
+            return ResponseEntity.badRequest().body("No files uploaded.");
+        }
+
+        List<String> imageUrls = new ArrayList<>();
+
+        for (MultipartFile file : files) {
+            if (file.isEmpty()) {
+                continue;
             }
-            product.setSpecification(specOpt.get());
+
+            String originalFilename = file.getOriginalFilename();
+            String fileExtension = getFileExtension(originalFilename).toLowerCase();
+
+            if (!fileExtension.equals("jpg") && !fileExtension.equals("jpeg") && !fileExtension.equals("png")) {
+                return ResponseEntity.badRequest().body("Invalid file format. Only JPG and PNG are allowed.");
+            }
+
+            try {
+                String newFilename = UUID.randomUUID().toString() + "." + fileExtension;
+                String uploadDir = "uploads/product-images/";
+
+                File dir = new File(uploadDir);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+
+                File destination = new File(uploadDir + newFilename);
+                file.transferTo(destination);
+
+                String imageUrl = "/images/" + newFilename;
+                imageUrls.add(imageUrl);
+
+            } catch (IOException e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Error uploading files: " + e.getMessage());
+            }
         }
 
-        product.setUpdatedAt(LocalDateTime.now());
-        productRepo.save(product);
-        logger.info("Product with ID {} updated.", id);
-        return new ResponseEntity<>("Product updated successfully", HttpStatus.OK);
-    }
-    
-    @Override
-    public ResponseEntity<ProductDto> getProduct(Long id) {
-        Optional<Product> productOpt = productRepo.findById(id);
-        if (productOpt.isEmpty()) {
-            logger.warn("Product with ID {} not found.", id);
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        if (!imageUrls.isEmpty()) {
+            Set<String> existingImages = product.getImages() != null ? product.getImages() : new HashSet<>();
+            existingImages.addAll(imageUrls);
+            product.setImages(existingImages);
+            product.setUpdatedAt(LocalDateTime.now());
+            productRepo.save(product);
         }
 
-        ProductDto dto = mapEntityToDto(productOpt.get());
-        logger.info("Product with ID {} retrieved.", id);
-        return new ResponseEntity<>(dto, HttpStatus.OK);
-    }
-
-    
-    @Transactional
-    @Override
-    public ResponseEntity<String> deleteProduct(Long id) {
-        Optional<Product> optionalProduct = productRepo.findById(id);
-
-        if (optionalProduct.isEmpty()) {
-            logger.warn("Product with ID {} not found.", id);
-            return new ResponseEntity<>("Product not found", HttpStatus.NOT_FOUND);
-        }
-
-        Product product = optionalProduct.get();
-
-        if (Boolean.FALSE.equals(product.getIsActive())) {
-            logger.info("Product with ID {} is already inactive.", id);
-            return new ResponseEntity<>("Product is already inactive", HttpStatus.BAD_REQUEST);
-        }
-
-        product.setIsActive(false);
-        productRepo.save(product); 
-
-        logger.info("Product with ID {} marked as inactive (soft deleted).", id);
-        return new ResponseEntity<>("Product deleted (marked as inactive) successfully", HttpStatus.OK);
+        return ResponseEntity.ok(Map.of("images", imageUrls));
     }
 
-    
-    @Transactional
-    public ResponseEntity<String> reactivateProduct(Long id) {
-        Optional<Product> productOptional = productRepo.findById(id);
-        if (productOptional.isEmpty()) {
-            return new ResponseEntity<>("Product not found", HttpStatus.NOT_FOUND);
-        }
-
-        Product product = productOptional.get();
-
-        if (Boolean.TRUE.equals(product.getIsActive())) {
-            return new ResponseEntity<>("Product is already active", HttpStatus.BAD_REQUEST);
-        }
-
-        product.setIsActive(true);
-        productRepo.save(product);
-        
-        return new ResponseEntity<>("Product reactivated successfully", HttpStatus.OK);
-    }
-    
-    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword) {
-        Sort sort = sortDir.equalsIgnoreCase("desc") ?
-                Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        Page<Product> productPage;
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            productPage = productRepo.search(keyword.trim(), pageable);
-        } else {
-            productPage = productRepo.findAll(pageable);
-        }
-
-        return productPage.map(this::mapEntityToDto1);
-    }
-    
-    private ProductDto mapEntityToDto1(Product product) {
-        ProductDto dto = new ProductDto();
-
-      
-        dto.setName(product.getName());
-        dto.setDescription(product.getDescription());
-        dto.setBrand(product.getBrand());
-        dto.setCategory(product.getCategory());
-        dto.setSku(product.getSku());
-
-        
-        dto.setTags(product.getTags());  
-        dto.setImages(product.getImages());  
-
-       
-        dto.setPriceOriginal(product.getPriceOriginal());
-        dto.setPriceDiscounted(product.getPriceDiscounted());
-
-       
-        dto.setStockQuantity(product.getStockQuantity());
-        dto.setAvailableQuantity(product.getAvailableQuantity());
-
-       
-        dto.setSpecificationId(product.getSpecification().getId());
-
-       
-        if (product.getSpecification() != null) {
-            ProductSpecification spec = product.getSpecification();
-            ProductSpecificationDto specDto = new ProductSpecificationDto();
-
-            specDto.setWeightCapacity(spec.getWeightCapacity());
-            specDto.setColor(spec.getColor());
-            specDto.setFrameMaterial(spec.getFrameMaterial());
-            specDto.setUpholsteryMaterial(spec.getUpholsteryMaterial());
-            specDto.setArmType(spec.getArmType());
-            specDto.setSeatDimensions(spec.getSeatDimensions());
-            specDto.setSeatHeight(spec.getSeatHeight());
-            specDto.setBackDimensions(spec.getBackDimensions());
-            specDto.setFoldedDimensions(spec.getFoldedDimensions());
-            specDto.setRearWheelSize(spec.getRearWheelSize());
-            specDto.setFrontWheelSize(spec.getFrontWheelSize());
-            specDto.setLockType(spec.getLockType());
-            specDto.setFootrestAdjustable(spec.getFootrestAdjustable());
-            specDto.setSeatBeltIncluded(spec.getSeatBeltIncluded());
-            specDto.setStoragePouchSize(spec.getStoragePouchSize());
-            specDto.setWarranty(spec.getWarranty());
-            specDto.setCountryOfOrigin(spec.getCountryOfOrigin());
-
-            dto.setProductSpecificationDto(specDto);
-        }
-
-     
-        dto.setIsActive(product.getIsActive());
-        dto.setCreatedAt(product.getCreatedAt());
-        dto.setUpdatedAt(product.getUpdatedAt());
-
-        return dto;
+    private String getFileExtension(String filename) {
+        return filename.substring(filename.lastIndexOf(".") + 1);
     }
 
 
-    
-    
-
-    private ProductSpecification mapDtoToEntity(ProductSpecificationDto dto) {
+    private ProductSpecification mapToEntity(ProductSpecificationDto dto) {
         ProductSpecification spec = new ProductSpecification();
         spec.setWeightCapacity(dto.getWeightCapacity());
         spec.setColor(dto.getColor());
@@ -294,7 +242,7 @@ public class ProductServiceImpl implements ProductService {
         return spec;
     }
 
-    private ProductSpecificationDto mapEntityToDto(ProductSpecification spec) {
+    private ProductSpecificationDto mapToDto(ProductSpecification spec) {
         ProductSpecificationDto dto = new ProductSpecificationDto();
         dto.setWeightCapacity(spec.getWeightCapacity());
         dto.setColor(spec.getColor());
@@ -316,7 +264,7 @@ public class ProductServiceImpl implements ProductService {
         return dto;
     }
 
-    private Product mapDtoToEntity(ProductDto dto) {
+    private Product mapToEntity(ProductDto dto) {
         Product product = new Product();
         product.setName(dto.getName());
         product.setDescription(dto.getDescription());
@@ -325,18 +273,19 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(dto.getSku());
         product.setTags(dto.getTags());
         product.setImages(dto.getImages());
-        product.setPriceOriginal(dto.getPriceOriginal());
-        product.setPriceDiscounted(dto.getPriceDiscounted());
+        
+        
+        product.setPrice(dto.getPrice());
+        product.setDiscountPercentage(dto.getDiscountPercentage());
+        
         product.setStockQuantity(dto.getStockQuantity());
         product.setAvailableQuantity(dto.getAvailableQuantity());
         product.setIsActive(dto.getIsActive());
         return product;
     }
 
-    private ProductDto mapEntityToDto(Product product) {
+    private ProductDto mapToDto(Product product) {
         ProductDto dto = new ProductDto();
-        
-   
         dto.setName(product.getName());
         dto.setDescription(product.getDescription());
         dto.setBrand(product.getBrand());
@@ -344,20 +293,26 @@ public class ProductServiceImpl implements ProductService {
         dto.setSku(product.getSku());
         dto.setTags(product.getTags());
         dto.setImages(product.getImages());
-        dto.setPriceOriginal(product.getPriceOriginal());
-        dto.setPriceDiscounted(product.getPriceDiscounted());
+        
+        
+        dto.setPrice(product.getPrice());
+        dto.setDiscountPercentage(product.getDiscountPercentage());
+        dto.setFinalPrice(product.getFinalPrice());
+        
+        
         dto.setStockQuantity(product.getStockQuantity());
         dto.setAvailableQuantity(product.getAvailableQuantity());
         dto.setIsActive(product.getIsActive());
-        dto.setSpecificationId(product.getSpecification() != null ? product.getSpecification().getId() : null);
         if (product.getSpecification() != null) {
-            dto.setProductSpecificationDto(mapEntityToDto(product.getSpecification()));
+            dto.setSpecificationId(product.getSpecification().getId());
+            dto.setProductSpecificationDto(mapToDto(product.getSpecification()));
         }
-       
+        dto.setCreatedAt(product.getCreatedAt());
+        dto.setUpdatedAt(product.getUpdatedAt());
         return dto;
     }
 
-    private void updateEntityWithDto(ProductSpecification spec, ProductSpecificationDto dto) {
+    private void updateSpec(ProductSpecification spec, ProductSpecificationDto dto) {
         spec.setWeightCapacity(dto.getWeightCapacity());
         spec.setColor(dto.getColor());
         spec.setFrameMaterial(dto.getFrameMaterial());
@@ -377,7 +332,8 @@ public class ProductServiceImpl implements ProductService {
         spec.setCountryOfOrigin(dto.getCountryOfOrigin());
     }
 
-    private void updateEntityWithDto(Product product, ProductDto dto) {
+
+    private void updateProduct(Product product, ProductDto dto) {
         product.setName(dto.getName());
         product.setDescription(dto.getDescription());
         product.setBrand(dto.getBrand());
@@ -385,14 +341,15 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(dto.getSku());
         product.setTags(dto.getTags());
         product.setImages(dto.getImages());
-        product.setPriceOriginal(dto.getPriceOriginal());
-        product.setPriceDiscounted(dto.getPriceDiscounted());
+        
+        product.setPrice(dto.getPrice());
+        product.setDiscountPercentage(dto.getDiscountPercentage());
+        
         product.setStockQuantity(dto.getStockQuantity());
         product.setAvailableQuantity(dto.getAvailableQuantity());
-        product.setIsActive(dto.getIsActive());
-        
-        
-       
     }
+
+	
+	
 }
 

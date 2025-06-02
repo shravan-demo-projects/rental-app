@@ -25,7 +25,7 @@ import ProductDetails from "./pages/ProductDetails";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import Products from './pages/admin/Products';
+import EditProducts from "./pages/admin/EditProducts"
 import Drivers from './pages/admin/Drivers';
 import Pincodes from './pages/admin/Pincodes';
 import EditAbout from './pages/admin/EditAbout';
@@ -86,7 +86,7 @@ const App = () => {
                   <Route index element={<Navigate to="dashboard" replace />} />
                   <Route path="dashboard" element={<DashboardContent />} />
                   <Route path="about" element={<EditAbout />} />
-                  <Route path="products" element={<Products />} />
+                  <Route path="products" element={<EditProducts />} />
                   <Route path="drivers" element={<Drivers />} />
                   <Route path="pincode" element={<Pincodes />} />
                   <Route path="contact" element={<EditContact />} />

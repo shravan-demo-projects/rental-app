@@ -1,16 +1,8 @@
 package com.rental.serviceimpl;
 
-import com.rental.dto.ProductDto;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
-
-import com.rental.dto.ProductSpecificationDto;
-import com.rental.entity.Product;
-import com.rental.entity.ProductSpecification;
-import com.rental.repository.ProductRepository;
-import com.rental.repository.ProductSpecificationRepository;
-import com.rental.service.ProductService;
-
-import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,8 +13,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
-import java.util.Optional;
+
+import com.rental.dto.ProductDto;
+import com.rental.dto.ProductSpecificationDto;
+import com.rental.entity.Product;
+import com.rental.entity.ProductSpecification;
+import com.rental.repository.ProductRepository;
+import com.rental.repository.ProductSpecificationRepository;
+import com.rental.service.ProductService;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -36,11 +36,11 @@ public class ProductServiceImpl implements ProductService {
     private ProductRepository productRepo;
     
     @Override
-    public ResponseEntity<String> addProductSpecifications(ProductSpecificationDto dto) {
+    public ResponseEntity<Long> addProductSpecifications(ProductSpecificationDto dto) {
         ProductSpecification specification = mapDtoToEntity(dto);
         productSpecificationRepo.save(specification);
         logger.info("Product Specifications added successfully.");
-        return new ResponseEntity<>("Product Specifications added successfully", HttpStatus.CREATED);
+        return new ResponseEntity<>(specification.getId(), HttpStatus.CREATED);
     }
 
     @Override

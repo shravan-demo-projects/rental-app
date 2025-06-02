@@ -1,9 +1,6 @@
 package com.rental.service;
 
-import java.util.Map;
-
 import org.springframework.data.domain.Page;
-
 import org.springframework.http.ResponseEntity;
 
 import com.rental.dto.ProductDto;
@@ -12,7 +9,7 @@ import com.rental.dto.ProductSpecificationDto;
 
 public interface ProductService {
 
-	    public ResponseEntity<String> addProductSpecifications(ProductSpecificationDto productSpecificationDto);
+	    public ResponseEntity<Long> addProductSpecifications(ProductSpecificationDto productSpecificationDto);
 	
 	    public ResponseEntity<String> updateProductSpecifications(Long id,ProductSpecificationDto productSpecificationDto);
 	

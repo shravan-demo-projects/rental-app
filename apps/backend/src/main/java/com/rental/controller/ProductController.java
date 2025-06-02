@@ -22,7 +22,7 @@ public class ProductController {
 
     @PostMapping("/specifications")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> addProductSpecifications(@Valid @RequestBody ProductSpecificationDto productSpecificationDto) {
+    public ResponseEntity<Long> addProductSpecifications(@Valid @RequestBody ProductSpecificationDto productSpecificationDto) {
         return productService.addProductSpecifications(productSpecificationDto);
     }
 

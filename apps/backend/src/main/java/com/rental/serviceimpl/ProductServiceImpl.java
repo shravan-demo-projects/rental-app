@@ -1,22 +1,5 @@
 package com.rental.serviceimpl;
 
-import com.rental.dto.ProductDto;
-import com.rental.dto.ProductSpecificationDto;
-import com.rental.entity.Product;
-import com.rental.entity.ProductSpecification;
-import com.rental.repository.ProductRepository;
-import com.rental.repository.ProductSpecificationRepository;
-import com.rental.service.ProductService;
-import jakarta.transaction.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -27,6 +10,29 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.rental.dto.ProductDto;
+import com.rental.dto.ProductSpecificationDto;
+import com.rental.entity.Product;
+import com.rental.entity.ProductSpecification;
+import com.rental.repository.ProductRepository;
+import com.rental.repository.ProductSpecificationRepository;
+import com.rental.service.ProductService;
+
+import jakarta.transaction.Transactional;
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -37,6 +43,9 @@ public class ProductServiceImpl implements ProductService {
     
     @Autowired 
     private ProductSpecificationRepository specRepo;
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
 
     @Override
@@ -185,7 +194,7 @@ public class ProductServiceImpl implements ProductService {
 
             try {
                 String newFilename = UUID.randomUUID().toString() + "." + fileExtension;
-                String uploadDir = "uploads/product-images/";
+                
 
                 File dir = new File(uploadDir);
                 if (!dir.exists()) {

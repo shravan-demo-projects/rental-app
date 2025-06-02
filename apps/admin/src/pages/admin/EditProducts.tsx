@@ -41,7 +41,7 @@ const AddProduct = () => {
     category: "",
     sku: "",
     tags: "",
-    images: [""],
+    images: [],
     priceOriginal: "",
     priceDiscounted: "",
     stockQuantity: "",
@@ -97,85 +97,88 @@ const AddProduct = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    toast("Submitting product...");
+  e.preventDefault();
+  toast("Submitting product...");
 
-    const token = localStorage.getItem("token");
-    if (!token) {
-      toast.error("Authentication token not found.");
-      return;
+  const token = localStorage.getItem("token");
+  if (!token) {
+    toast.error("Authentication token not found.");
+    return;
+  }
+
+  try {
+    const specificationsObj = Object.fromEntries(
+      formData.specifications
+        .filter(({ key }) => key.trim() !== "")
+        .map(({ key, value }) => [key, value])
+    );
+
+    const specResponse = await fetch("http://localhost:8080/products/specifications", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(specificationsObj),
+    });
+
+    if (!specResponse.ok) {
+      throw new Error("Failed to create specifications");
     }
 
-    try {
-      const specificationsObj = Object.fromEntries(
-        formData.specifications
-          .filter(({ key }) => key.trim() !== "")
-          .map(({ key, value }) => [key, value])
-      );
+    const specText = await specResponse.text();
+    const specificationId = parseInt(specText);
 
-      const specResponse = await fetch("http://localhost:8080/products/specifications", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(specificationsObj),
-      });
-
-      if (!specResponse.ok) {
-        throw new Error("Failed to create specifications");
-      }
-
-      const specText = await specResponse.text();
-      const specificationId = parseInt(specText);
-
-      if (!specificationId || isNaN(specificationId)) {
-        throw new Error("Invalid specification ID received");
-      }
-
-
-      const tagsArray = formData.tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter((tag) => tag !== "");
-
-      const imagesFiltered = formData.images.filter((url) => url.trim() !== "");
-
-      const productPayload = {
-        name: formData.name,
-        description: formData.description.Overview + " " + formData.description.Usage,
-        brand: formData.brand,
-        category: formData.category,
-        sku: formData.sku,
-        tags: tagsArray,
-        images: imagesFiltered,
-        priceOriginal: Number(formData.priceOriginal),
-        priceDiscounted: Number(formData.priceDiscounted),
-        stockQuantity: Number(formData.stockQuantity),
-        availableQuantity: Number(formData.availableQuantity),
-        specificationId: specificationId, // from backend
-        isActive: formData.inStock,
-      };
-
-      const productResponse = await fetch("http://localhost:8080/products/product", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(productPayload),
-      });
-
-      if (!productResponse.ok) {
-        throw new Error("Failed to create product");
-      }
-
-      toast.success("Product and specifications added successfully!");
-    } catch (error) {
-      console.error(error);
-      toast.error(`Submission failed: ${error.message}`);
+    if (!specificationId || isNaN(specificationId)) {
+      throw new Error("Invalid specification ID received");
     }
-  };
+
+    const tagsArray = formData.tags
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter((tag) => tag !== "");
+
+    const form = new FormData();
+    form.append("name", formData.name);
+    form.append("description", `${formData.description.Overview} ${formData.description.Usage}`);
+    form.append("brand", formData.brand);
+    form.append("category", formData.category);
+    form.append("sku", formData.sku);
+    form.append("priceOriginal", formData.priceOriginal);
+    form.append("priceDiscounted", formData.priceDiscounted);
+    form.append("stockQuantity", formData.stockQuantity);
+    form.append("availableQuantity", formData.availableQuantity);
+    form.append("specificationId", specificationId.toString());
+    form.append("isActive", formData.inStock.toString());
+
+
+    tagsArray.forEach((tag) => form.append("tags", tag));
+
+    formData.images.forEach((img) => {
+      if (img instanceof File) {
+        form.append("images", img);
+      }
+    });
+
+    const productResponse = await fetch("http://localhost:8080/products", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: form,
+    });
+
+    if (!productResponse.ok) {
+      throw new Error("Failed to create product");
+    }
+
+    toast.success("Product and specifications added successfully!");
+  } catch (error) {
+    console.error(error);
+    toast.error(`Submission failed: ${error.message}`);
+  }
+};
+
 
 
 
@@ -186,14 +189,25 @@ const AddProduct = () => {
       className="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6"
     >
       {/* Image URLs */}
+      {/* Image Uploads */}
       <div className="w-full flex flex-col border p-4 rounded-2xl shadow-sm">
-        <Label className="mb-2">Product Images (URLs)</Label>
+        <Label className="mb-2">Product Images (Upload)</Label>
         {formData.images.map((img, idx) => (
-          <div key={idx} className="flex gap-2 mb-2">
-            <Input
-              placeholder="Image URL"
-              value={img}
-              onChange={(e) => handleImageUrlChange(idx, e.target.value)}
+          <div
+            key={idx}
+            className="flex flex-wrap gap-2 mb-2 items-center"
+          >
+            <input
+              type="file"
+              accept="image/*"
+              className="flex-grow max-w-[calc(100%-40px)]"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const updatedImages = [...formData.images];
+                updatedImages[idx] = file;
+                setFormData((prev) => ({ ...prev, images: updatedImages }));
+              }}
               required={idx === 0}
             />
             {formData.images.length > 1 && (
@@ -209,9 +223,10 @@ const AddProduct = () => {
           </div>
         ))}
         <Button variant="outline" type="button" onClick={() => addField("images")}>
-          <Plus className="w-4 h-4 mr-1" /> Add Image URL
+          <Plus className="w-4 h-4 mr-1" /> Add Image
         </Button>
       </div>
+
 
       {/* Basic Inputs */}
       <div className="space-y-4">

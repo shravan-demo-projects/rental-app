@@ -26,7 +26,7 @@ const useAboutStore = create<AboutStore>((set) => ({
   fetchAboutData: async () => {
     set({ loading: true, error: null });
     try {
-      const response = await fetch(`${API_BASE_URL}/user/about-us`);
+      const response = await fetch(`${API_BASE_URL}/about-us`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

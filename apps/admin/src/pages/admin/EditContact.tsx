@@ -52,7 +52,7 @@ const ContactManager = () => {
   useEffect(() => {
     const fetchContactData = async () => {
       const token = localStorage.getItem("token");
-      const url = `${import.meta.env.VITE_API_BASE_URL}/user/contact-us`;
+      const url = `${import.meta.env.VITE_API_BASE_URL}/contact-us`;
 
       try {
         const response = await fetch(url, {

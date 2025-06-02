@@ -2,6 +2,7 @@ package com.rental.config;
 
 import java.io.IOException;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -22,53 +23,42 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
-  @Autowired
-  private JwtService jwtService;
+    @Autowired
+    private JwtService jwtService;
 
-  @Autowired
-  private UserRepository userRepo;
+    @Autowired
+    private UserRepository userRepo;
 
-  @Override
-  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
-      throws ServletException, IOException {
-	  
-	  String requestPath = req.getRequestURI();
+    private static final String AUTH_HEADER = "Authorization";
+    private static final String TOKEN_PREFIX = "Bearer ";
 
-	    // Skip JWT check for public endpoints
-	    if (requestPath.startsWith("/auth") ||
-	        requestPath.equals("/admin/about-us") ||
-	        requestPath.equals("/admin/contact-us") ||
-	        requestPath.equals("/user/about-us") ||
-	        requestPath.equals("/user/contact-us")) {
-	        
-	        chain.doFilter(req, res); // Let it pass through
-	        return;
-	    }
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+            throws ServletException, IOException {
 
+        String authHeader = req.getHeader(AUTH_HEADER);
+        if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
+            String token = authHeader.substring(TOKEN_PREFIX.length());
+            String email = jwtService.extractEmail(token);
 
-    String auth = req.getHeader("Authorization");
+            User user = userRepo.findByEmail(email)
+                    .orElseThrow(() -> new UsernameNotFoundException("Email not found"));
 
-    if (auth != null && auth.startsWith("Bearer ")) {
-      String token = auth.substring(7);
-      String email = jwtService.extractEmail(token);
+            if (jwtService.validateToken(token,
+                    new org.springframework.security.core.userdetails.User(
+                            user.getEmail(),
+                            user.getPassword(),
+                            user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList()))) {
 
-      User user = userRepo.findByEmail(email).orElseThrow(()->new UsernameNotFoundException("Email Not Found"));
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        email,
+                        null,
+                        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList());
 
-      if (user != null
-          && jwtService.validateToken(token,
-              new org.springframework.security.core.userdetails.User(
-                  user.getEmail(),
-                  user.getPassword(),
-                  user.getRoles().stream().map(r -> new SimpleGrantedAuthority(r.name())).toList()))) {
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            }
+        }
 
-        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-            email,
-            null,
-            user.getRoles().stream().map(r -> new SimpleGrantedAuthority(r.name())).toList());
-        SecurityContextHolder.getContext().setAuthentication(authToken);
-      }
+        chain.doFilter(req, res);
     }
-
-    chain.doFilter(req, res);
-  }
 }

@@ -44,8 +44,10 @@ public class ProductController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> addProduct(@Valid @RequestBody ProductDto dto) {
-        return productService.addProduct(dto);
+    public ResponseEntity<String> addProduct(
+            @RequestPart("productDto") ProductDto dto,
+            @RequestPart(value = "files", required = false) MultipartFile[] files) {
+        return productService.addProduct(dto, files);
     }
 
     @PutMapping("/{id}")
@@ -80,13 +82,5 @@ public class ProductController {
             @RequestParam(required = false) String keyword) {
         return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, sortDir, keyword));
     }
-    
-    @PostMapping("/{productId}/uploadImages")
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> uploadProductImages(
-            @PathVariable Long productId,
-            @RequestParam("files") MultipartFile[] files) {
-        return productService.uploadProductImages(productId, files);
-    }
-
 }
+

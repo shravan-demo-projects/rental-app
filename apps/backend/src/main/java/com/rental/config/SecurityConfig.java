@@ -33,7 +33,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-            		
+
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
@@ -41,22 +41,21 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/contact-us/**").hasAuthority("ADMIN")
-                
+
+               
                 .requestMatchers(HttpMethod.POST, "/products/specifications").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/products/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/products/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/products/specifications/**").hasAuthority("ADMIN")
 
-                .requestMatchers(HttpMethod.POST, "/products/product").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/product/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/products/product/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/reactivate/**").hasAuthority("ADMIN")
-
               
-                .requestMatchers(HttpMethod.GET, "/products/product/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/products/getallproducts").permitAll()
+                .requestMatchers(HttpMethod.POST, "/products").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
 
-                
+                .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
+
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

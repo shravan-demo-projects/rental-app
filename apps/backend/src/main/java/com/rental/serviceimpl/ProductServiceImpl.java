@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,13 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -34,14 +30,16 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired 
     private ProductRepository productRepo;
-    
+
     @Autowired 
     private ProductSpecificationRepository specRepo;
 
+    @Value("${file.upload-dir}")
+    private String uploadDir;
 
     @Override
     public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto) {
-    	ProductSpecification specification=mapToEntity(dto);
+        ProductSpecification specification = mapToEntity(dto);
         specRepo.save(specification);
         logger.info("Specification added.");
         return ResponseEntity.status(HttpStatus.CREATED).body(specification.getId());
@@ -78,7 +76,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ResponseEntity<String> addProduct(ProductDto dto) {
+    @Transactional
+    public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files) {
         return specRepo.findById(dto.getSpecificationId())
                 .map(spec -> {
                     Product product = mapToEntity(dto);
@@ -86,11 +85,43 @@ public class ProductServiceImpl implements ProductService {
                     product.setCreatedAt(LocalDateTime.now());
                     product.setUpdatedAt(LocalDateTime.now());
                     product.setIsActive(true);
+
+                    Set<String> allImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
+
+                    if (files != null && files.length > 0) {
+                        for (MultipartFile file : files) {
+                            if (!file.isEmpty()) {
+                                String originalFilename = file.getOriginalFilename();
+                                String extension = getFileExtension(originalFilename).toLowerCase();
+                                if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+                                    return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+                                }
+                                try {
+                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
+                                    File dir = new File(uploadDir);
+                                    if (!dir.exists()) dir.mkdirs();
+                                    File destination = new File(uploadDir + newFileName);
+                                    file.transferTo(destination);
+                                    String imageUrl = "/images/" + newFileName;
+                                    allImages.add(imageUrl);
+                                } catch (IOException e) {
+                                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                            .body("File upload error: " + e.getMessage());
+                                }
+                            }
+                        }
+                    }
+
+                    product.setImages(allImages);
                     productRepo.save(product);
-                    logger.info("Product {} added.", product.getId());
+                    logger.info("Product '{}' added with images.", product.getName());
                     return ResponseEntity.status(HttpStatus.CREATED).body("Product added successfully.");
                 })
-                .orElseGet(() -> ResponseEntity.badRequest().body("Specification not found."));
+                .orElseGet(() -> ResponseEntity.badRequest().body("Specification not found"));
+    }
+
+    private String getFileExtension(String filename) {
+        return filename.substring(filename.lastIndexOf('.') + 1);
     }
 
     @Override
@@ -156,89 +187,9 @@ public class ProductServiceImpl implements ProductService {
         return products.map(this::mapToDto);
     }
 
-    @Override
-    public ResponseEntity<?> uploadProductImages(Long productId, MultipartFile[] files) {
-        Optional<Product> productOpt = productRepo.findById(productId);
-        if (productOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found.");
-        }
-
-        Product product = productOpt.get();
-
-        if (files == null || files.length == 0) {
-            return ResponseEntity.badRequest().body("No files uploaded.");
-        }
-
-        List<String> imageUrls = new ArrayList<>();
-
-        for (MultipartFile file : files) {
-            if (file.isEmpty()) {
-                continue;
-            }
-
-            String originalFilename = file.getOriginalFilename();
-            String fileExtension = getFileExtension(originalFilename).toLowerCase();
-
-            if (!fileExtension.equals("jpg") && !fileExtension.equals("jpeg") && !fileExtension.equals("png")) {
-                return ResponseEntity.badRequest().body("Invalid file format. Only JPG and PNG are allowed.");
-            }
-
-            try {
-                String newFilename = UUID.randomUUID().toString() + "." + fileExtension;
-                String uploadDir = "uploads/product-images/";
-
-                File dir = new File(uploadDir);
-                if (!dir.exists()) {
-                    dir.mkdirs();
-                }
-
-                File destination = new File(uploadDir + newFilename);
-                file.transferTo(destination);
-
-                String imageUrl = "/images/" + newFilename;
-                imageUrls.add(imageUrl);
-
-            } catch (IOException e) {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("Error uploading files: " + e.getMessage());
-            }
-        }
-
-        if (!imageUrls.isEmpty()) {
-            Set<String> existingImages = product.getImages() != null ? product.getImages() : new HashSet<>();
-            existingImages.addAll(imageUrls);
-            product.setImages(existingImages);
-            product.setUpdatedAt(LocalDateTime.now());
-            productRepo.save(product);
-        }
-
-        return ResponseEntity.ok(Map.of("images", imageUrls));
-    }
-
-    private String getFileExtension(String filename) {
-        return filename.substring(filename.lastIndexOf(".") + 1);
-    }
-
-
     private ProductSpecification mapToEntity(ProductSpecificationDto dto) {
         ProductSpecification spec = new ProductSpecification();
-        spec.setWeightCapacity(dto.getWeightCapacity());
-        spec.setColor(dto.getColor());
-        spec.setFrameMaterial(dto.getFrameMaterial());
-        spec.setUpholsteryMaterial(dto.getUpholsteryMaterial());
-        spec.setArmType(dto.getArmType());
-        spec.setSeatDimensions(dto.getSeatDimensions());
-        spec.setSeatHeight(dto.getSeatHeight());
-        spec.setBackDimensions(dto.getBackDimensions());
-        spec.setFoldedDimensions(dto.getFoldedDimensions());
-        spec.setRearWheelSize(dto.getRearWheelSize());
-        spec.setFrontWheelSize(dto.getFrontWheelSize());
-        spec.setLockType(dto.getLockType());
-        spec.setFootrestAdjustable(dto.getFootrestAdjustable());
-        spec.setSeatBeltIncluded(dto.getSeatBeltIncluded());
-        spec.setStoragePouchSize(dto.getStoragePouchSize());
-        spec.setWarranty(dto.getWarranty());
-        spec.setCountryOfOrigin(dto.getCountryOfOrigin());
+        updateSpec(spec, dto);
         return spec;
     }
 
@@ -266,21 +217,7 @@ public class ProductServiceImpl implements ProductService {
 
     private Product mapToEntity(ProductDto dto) {
         Product product = new Product();
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setBrand(dto.getBrand());
-        product.setCategory(dto.getCategory());
-        product.setSku(dto.getSku());
-        product.setTags(dto.getTags());
-        product.setImages(dto.getImages());
-        
-        
-        product.setPrice(dto.getPrice());
-        product.setDiscountPercentage(dto.getDiscountPercentage());
-        
-        product.setStockQuantity(dto.getStockQuantity());
-        product.setAvailableQuantity(dto.getAvailableQuantity());
-        product.setIsActive(dto.getIsActive());
+        updateProduct(product, dto);
         return product;
     }
 
@@ -293,13 +230,9 @@ public class ProductServiceImpl implements ProductService {
         dto.setSku(product.getSku());
         dto.setTags(product.getTags());
         dto.setImages(product.getImages());
-        
-        
         dto.setPrice(product.getPrice());
         dto.setDiscountPercentage(product.getDiscountPercentage());
         dto.setFinalPrice(product.getFinalPrice());
-        
-        
         dto.setStockQuantity(product.getStockQuantity());
         dto.setAvailableQuantity(product.getAvailableQuantity());
         dto.setIsActive(product.getIsActive());
@@ -332,7 +265,6 @@ public class ProductServiceImpl implements ProductService {
         spec.setCountryOfOrigin(dto.getCountryOfOrigin());
     }
 
-
     private void updateProduct(Product product, ProductDto dto) {
         product.setName(dto.getName());
         product.setDescription(dto.getDescription());
@@ -341,15 +273,9 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(dto.getSku());
         product.setTags(dto.getTags());
         product.setImages(dto.getImages());
-        
         product.setPrice(dto.getPrice());
         product.setDiscountPercentage(dto.getDiscountPercentage());
-        
         product.setStockQuantity(dto.getStockQuantity());
         product.setAvailableQuantity(dto.getAvailableQuantity());
     }
-
-	
-	
 }
-

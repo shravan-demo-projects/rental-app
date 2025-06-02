@@ -1,6 +1,7 @@
 package com.rental.service;
 import org.springframework.data.domain.Page;
 
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -9,8 +10,6 @@ import com.rental.dto.ProductSpecificationDto;
 
 
 public interface ProductService {
-	    public ResponseEntity<String> addProduct(ProductDto productDto);
-	    
 	    public ResponseEntity<String> updateProduct(Long id, ProductDto productDto);
 	    
 	    public ResponseEntity<ProductDto> getProduct(Long id);
@@ -29,6 +28,6 @@ public interface ProductService {
 	    
 	    public ResponseEntity<String> softDeleteProduct(Long id);
 	    
-	    public ResponseEntity<?> uploadProductImages(Long productId, MultipartFile[] files);
+	    public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files);
 	    
 	   }

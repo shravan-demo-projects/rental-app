@@ -1,7 +1,6 @@
 package com.rental.serviceimpl;
 
 import java.util.List;
-
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -78,16 +77,13 @@ public class AdminServiceImpl implements AdminService {
         }
 
         ContactUs contactUs = optionalContactUs.get();
-
         contactUs.setTitle(contactUsDto.getTitle());
         contactUs.setSubtitle(contactUsDto.getSubtitle());
         contactUs.setEmail(contactUsDto.getEmail());
         contactUs.setPhone(contactUsDto.getPhone());
         contactUs.setAddress(contactUsDto.getAddress());
 
-        contactUs.getFormFields().clear();  
-
-        List<ContactFormField> newFields = contactUsDto.getFormFields().stream().map(fieldDto -> {
+        List<ContactFormField> fields = contactUsDto.getFormFields().stream().map(fieldDto -> {
             ContactFormField field = new ContactFormField();
             field.setLabel(fieldDto.getLabel());
             field.setFieldName(fieldDto.getFieldName());
@@ -98,14 +94,13 @@ public class AdminServiceImpl implements AdminService {
             return field;
         }).collect(Collectors.toList());
 
-        contactUs.getFormFields().addAll(newFields);
+        contactUs.setFormFields(fields);
 
         contactUsRepo.save(contactUs);
         logger.info("Contact Us successfully updated");
 
         return new ResponseEntity<>("Successfully Updated Contact Us", HttpStatus.OK);
     }
-
 
     public ResponseEntity<String> createAboutUs(AboutUsDto aboutUsDto) {
         logger.info("Attempting to create About Us");

@@ -140,8 +140,9 @@ const ContactManager = () => {
     const url = `${import.meta.env.VITE_API_BASE_URL}/contact-us`;
 
     try {
-      const response = await fetch(url, {
-        method: "PUT",
+      // Try POST first
+      let response = await fetch(url, {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -149,14 +150,26 @@ const ContactManager = () => {
         body: JSON.stringify(data),
       });
 
+      // If POST returns 404, try PUT
+      if (response.status === 404) {
+        response = await fetch(url, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(data),
+        });
+      }
+
       if (response.ok) {
         setMessage({ type: "success", text: "Updated successfully!" });
         setEditMode(false);
       } else {
         const errorData = await response.json().catch(() => null);
-        setMessage({ 
-          type: "error", 
-          text: errorData?.message || `Update failed. Status: ${response.status}` 
+        setMessage({
+          type: "error",
+          text: errorData?.message || `Update failed. Status: ${response.status}`,
         });
       }
     } catch (error) {
@@ -168,7 +181,7 @@ const ContactManager = () => {
   };
 
   return (
-    <Card className="shadow-md max-w-2xl mx-auto p-4 relative h-[520px] overflow-y-auto scrollbar-hide">
+    <Card className="shadow-md max-w-2xl mx-auto p-4 relative">
       <button
         onClick={() => {
           setEditMode((prev) => !prev);

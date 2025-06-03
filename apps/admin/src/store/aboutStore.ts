@@ -17,6 +17,7 @@ interface AboutStore {
 }
  
 const API_BASE_URL = 'http://localhost:8080';
+const token = localStorage.getItem("token");
  
 const useAboutStore = create<AboutStore>((set) => ({
   aboutData: null,
@@ -41,36 +42,52 @@ const useAboutStore = create<AboutStore>((set) => ({
  
   updateAboutData: async (data) => {
     set({ loading: true, error: null });
+
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+
     try {
-      const response = await fetch(`${API_BASE_URL}/about-us`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
+      // Try POST first
+      let response = await fetch(`${API_BASE_URL}/about-us`, {
+        method: "POST",
+        headers,
         body: JSON.stringify(data),
       });
+
+      // If POST fails (e.g., 404), try PUT
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        console.warn(`POST failed with status ${response.status}, trying PUT...`);
+        response = await fetch(`${API_BASE_URL}/about-us`, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(data),
+        });
+
+        if (!response.ok) {
+          throw new Error(`PUT also failed! status: ${response.status}`);
+        }
       }
- 
-      // Check if response is JSON or text
+
+      // Handle response
       const contentType = response.headers.get("content-type");
       let responseData;
       if (contentType && contentType.includes("application/json")) {
         responseData = await response.json();
         set({ aboutData: responseData, loading: false });
       } else {
-        // Handle text response
         const textResponse = await response.text();
         console.log("response text ------->", textResponse);
-        // Update the store with the new data since backend doesn't return updated object
         set({ aboutData: data, loading: false });
       }
+
     } catch (error) {
       console.error('Error updating about data:', error);
       set({ error: "Failed to update about data", loading: false });
       throw error;
     }
   },
+
 }));
 export default useAboutStore;

@@ -30,6 +30,7 @@ const Register = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true); // ✅ Start submitting
+    setIsLoading(true);
     setIsSubmitted(false);
 
     if (!isStrongPassword(password)) {

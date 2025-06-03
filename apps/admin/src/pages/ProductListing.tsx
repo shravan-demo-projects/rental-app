@@ -2,12 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ProductFilter from "./ProductsFilter";
 import SortDropdown from "@/components/SortDropdown";
+import axios from "axios";
 
 interface Product {
-  id: number;
+  productId: number;
   name: string;
   description: string;
-  pricePerDay: number;
+  price: number;
   imageUrl: string;
   category: string;
 }
@@ -16,7 +17,8 @@ const ProductListing = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [sortOption, setSortOption] = useState<string>("priceLowToHigh");
+  const [sortOption, setSortOption] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
 
   const [filters, setFilters] = useState({
     selectedCategory: "All",
@@ -24,78 +26,47 @@ const ProductListing = () => {
   });
 
   useEffect(() => {
-    const mockData: Product[] = [
-      {
-        id: 1,
-        name: "Standard Wheelchair",
-        description: "A reliable manual wheelchair suitable for everyday use.",
-        pricePerDay: 15,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1065280_left-1-768x768.jpg",
-        category: "Manual",
-      },
-      {
-        id: 2,
-        name: "Electric Wheelchair",
-        description: "A comfortable electric wheelchair with rechargeable battery.",
-        pricePerDay: 40,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/03/Essential-knee-walkers-280x280-1-247x280.jpg",
-        category: "Electric",
-      },
-      {
-        id: 3,
-        name: "Folding Wheelchair",
-        description: "A compact folding wheelchair for easy transport.",
-        pricePerDay: 20,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/picture-1-247x296.png",
-        category: "Manual",
-      },
-      {
-        id: 4,
-        name: "Heavy Duty Wheelchair",
-        description: "Designed for bariatric patients requiring extra support.",
-        pricePerDay: 50,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/03/Essential-knee-walkers-280x280-1-247x280.jpg",
-        category: "Heavy Duty",
-      },
-      {
-        id: 5,
-        name: "Pediatric Wheelchair",
-        description: "A wheelchair tailored for children with mobility needs.",
-        pricePerDay: 25,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1073638_left-1-247x296.jpg",
-        category: "Pediatric",
-      },
-      {
-        id: 6,
-        name: "Transport Chair",
-        description: "A lightweight transport chair for short-distance use.",
-        pricePerDay: 10,
-        imageUrl: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1065270_right-1-247x296.jpg",
-        category: "Transport",
-      },
-    ];
+    axios
+      .get("http://localhost:8080/products")
+      .then((res) => {
+        const data: Product[] = res.data.content || []; // Adjust according to your API response shape
 
-    setProducts(mockData);
-    setCategories(["All", ...new Set(mockData.map((p) => p.category))]);
+        setProducts(data);
+
+        // Extract unique categories and add "All" at start
+        const uniqueCategories = Array.from(new Set(data.map((p) => p.category)));
+        setCategories(["All", ...uniqueCategories]);
+
+        // Optional: set maxPrice filter to highest price dynamically
+        if (data.length > 0) {
+          const maxPrice = Math.max(...data.map((p) => p.price));
+          setFilters((prev) => ({ ...prev, maxPrice }));
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch products:", err);
+        // Optionally, fallback to mock data or show error message
+      });
   }, []);
 
   useEffect(() => {
     const result = products.filter((product) => {
       return (
         (filters.selectedCategory === "All" || product.category === filters.selectedCategory) &&
-        product.pricePerDay <= filters.maxPrice
+        product.price <= filters.maxPrice &&
+        product.name.toLowerCase().includes(search.toLowerCase())
       );
     });
     setFilteredProducts(result);
-  }, [filters, products]);
+  }, [filters, products, search]);
 
   const getSortedProducts = () => {
     const sorted = [...filteredProducts];
     switch (sortOption) {
       case "priceLowToHigh":
-        return sorted.sort((a, b) => a.pricePerDay - b.pricePerDay);
+        return sorted.sort((a, b) => a.price - b.price);
       case "priceHighToLow":
-        return sorted.sort((a, b) => b.pricePerDay - a.pricePerDay);
+        return sorted.sort((a, b) => b.price - a.price);
       case "nameAZ":
         return sorted.sort((a, b) => a.name.localeCompare(b.name));
       case "nameZA":
@@ -107,10 +78,20 @@ const ProductListing = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900">
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-2xl md:text-4xl font-bold text-start mb-8 text-chair-primary">
-          Wheelchair Rentals
-        </h1>
+      <main className="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-col md:flex-row justify-between items-start mb-8">
+          <h1 className="text-2xl md:text-4xl font-bold text-start mb-8 text-chair-primary">
+            Wheelchair Rentals
+          </h1>
+
+          <input
+            type="text"
+            placeholder="Search products..."
+            className="border p-2 rounded w-full md:w-1/3"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
 
         <div className="hidden lg:block">
           <SortDropdown value={sortOption} onChange={setSortOption} />
@@ -138,30 +119,30 @@ const ProductListing = () => {
           <section className="flex-grow min-h-[300px]">
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {getSortedProducts().map(({ id, name, description, pricePerDay, imageUrl, category }) => (
+                {getSortedProducts().map(({ productId, name, description, price, imageUrl, category }) => (
                   <div
-                    key={id}
+                    key={productId}
                     className="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
                   >
-                    <div className="relative w-full h-56 overflow-hidden">
+                    <div className="relative w-full min-h-56 overflow-hidden">
                       <img
                         src={imageUrl}
                         alt={name}
                         className=" object-cover object-center transition-transform duration-300 hover:scale-105"
                       />
-                      <span className="absolute top-2 right-2 bg-teal-600 text-white text-xs font-medium px-3 py-1 rounded-full shadow">
-                        ${pricePerDay}/day
+                      <span className="absolute top-2 right-2 bg-chair-primary text-white text-xs font-medium px-3 py-1 rounded-full shadow">
+                        ${price}/day
                       </span>
                     </div>
 
                     <div className="p-5 flex flex-col flex-grow">
                       <h2 className="text-lg font-semibold text-gray-800 mb-1">{name}</h2>
-                      <p className="text-sm text-gray-600 flex-grow">{description}</p>
+                      <p className="text-sm text-gray-600 flex-grow break-words">{description}</p>
                       <div className="mt-4 flex items-center justify-between">
                         <span className="text-xs text-white bg-chair-primary px-2 py-1 rounded-full">
                           {category}
                         </span>
-                        <Link to={`/products/${id}`}>
+                        <Link to={`/products/${productId}`}>
                           <button className="text-sm font-medium px-4 py-2 rounded-md border border-chair-secondary bg-white text-chair-secondary hover:bg-chair-secondary hover:text-white transition">
                             View Details
                           </button>

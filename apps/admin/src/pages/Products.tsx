@@ -5,60 +5,60 @@ import Header from "./Header";
 import Footer from "./Footer";
 
 interface Product {
-  id: number;
+  productId: number;
   name: string;
   description: string;
-  pricePerDay: number;
+  price: number;
   image: string;
   specifications: string[];
 }
 
 const products: Product[] = [
   {
-    id: 1,
+    productId: 1,
     name: "Standard Wheelchair",
     description: "A reliable manual wheelchair suitable for everyday use.",
-    pricePerDay: 15,
+    price: 15,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1065280_left-1-768x768.jpg",
     specifications: ["Manual operation", "Foldable", "Comfortable seat"]
   },
   {
-    id: 2,
+    productId: 2,
     name: "Electric Wheelchair",
     description: "A comfortable electric wheelchair with rechargeable battery.",
-    pricePerDay: 40,
+    price: 40,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/03/Essential-knee-walkers-280x280-1-247x280.jpg",
     specifications: ["Electric powered", "Rechargeable battery", "Joystick control"]
   },
   {
-    id: 3,
+    productId: 3,
     name: "Folding Wheelchair",
     description: "A compact folding wheelchair for easy transport.",
-    pricePerDay: 20,
+    price: 20,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/picture-1-247x296.png",
     specifications: ["Portable", "Lightweight", "Compact design"]
   },
   {
-    id: 4,
+    productId: 4,
     name: "Heavy Duty Wheelchair",
     description: "Designed for bariatric patients requiring extra support.",
-    pricePerDay: 50,
+    price: 50,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/03/Essential-knee-walkers-280x280-1-247x280.jpg",
     specifications: ["Extra wide seat", "High weight capacity", "Durable frame"]
   },
   {
-    id: 5,
+    productId: 5,
     name: "Pediatric Wheelchair",
     description: "A wheelchair tailored for children with mobility needs.",
-    pricePerDay: 25,
+    price: 25,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1073638_left-1-247x296.jpg",
     specifications: ["Child-sized", "Adjustable footrest", "Bright colors"]
   },
   {
-    id: 6,
+    productId: 6,
     name: "Transport Chair",
     description: "A lightweight transport chair for short-distance use.",
-    pricePerDay: 10,
+    price: 10,
     image: "https://rental.ritewaymed.com/wp-content/uploads/2025/02/1065270_right-1-247x296.jpg",
     specifications: ["Light frame", "Easy to carry", "Ideal for travel"]
   }
@@ -68,7 +68,7 @@ const ProductDetails = () => {
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
 
-  const product = products.find(p => p.id === Number(productId));
+  const product = products.find(p => p.productId === Number(productId));
 
   if (!product) {
     return (
@@ -95,7 +95,7 @@ const ProductDetails = () => {
           <div>
             <h1 className="text-3xl font-semibold mb-2">{product.name}</h1>
             <p className="text-lg text-gray-700 mb-4">{product.description}</p>
-            <p className="text-xl font-bold text-chair-secondary mb-4">₹{product.pricePerDay}/day</p>
+            <p className="text-xl font-bold text-chair-secondary mb-4">₹{product.price}/day</p>
 
             <h2 className="text-lg font-semibold mb-2">Specifications:</h2>
             <ul className="list-disc list-inside text-sm text-gray-600 space-y-1 mb-6">

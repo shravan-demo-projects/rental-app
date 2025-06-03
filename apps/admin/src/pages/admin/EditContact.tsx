@@ -181,7 +181,7 @@ const ContactManager = () => {
   };
 
   return (
-    <Card className="shadow-md max-w-2xl mx-auto p-4 relative">
+    <Card className="shadow-md max-w-4xl mx-auto p-4 relative">
       <button
         onClick={() => {
           setEditMode((prev) => !prev);

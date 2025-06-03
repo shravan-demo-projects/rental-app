@@ -223,6 +223,8 @@ public class ProductServiceImpl implements ProductService {
 
     private ProductDto mapToDto(Product product) {
         ProductDto dto = new ProductDto();
+
+        dto.setProductId(product.getId());
         dto.setName(product.getName());
         dto.setDescription(product.getDescription());
         dto.setBrand(product.getBrand());
@@ -266,6 +268,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void updateProduct(Product product, ProductDto dto) {
+        dto.setProductId(product.getId());
         product.setName(dto.getName());
         product.setDescription(dto.getDescription());
         product.setBrand(dto.getBrand());

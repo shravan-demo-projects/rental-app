@@ -30,6 +30,7 @@ import Drivers from './pages/admin/Drivers';
 import Pincodes from './pages/admin/Pincodes';
 import EditAbout from './pages/admin/EditAbout';
 import EditContact from './pages/admin/EditContact';
+import ProductList from "./pages/admin/ProductList";
 
 const queryClient = new QueryClient();
 
@@ -86,7 +87,8 @@ const App = () => {
                   <Route index element={<Navigate to="dashboard" replace />} />
                   <Route path="dashboard" element={<DashboardContent />} />
                   <Route path="about" element={<EditAbout />} />
-                  <Route path="products" element={<EditProducts />} />
+                  <Route path="products" element={<ProductList />} />
+                  <Route path="products/addproducts" element={<EditProducts />} />
                   <Route path="drivers" element={<Drivers />} />
                   <Route path="pincode" element={<Pincodes />} />
                   <Route path="contact" element={<EditContact />} />

@@ -404,6 +404,13 @@ const AddProduct = () => {
     }
   };
 
+  const finalPrice = formData.price && formData.discountPercentage
+    ? (
+        parseFloat(formData.price) -
+        (parseFloat(formData.price) * parseFloat(formData.discountPercentage)) / 100
+      ).toFixed(2)
+    : "";
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     toast("Submitting product...");
@@ -490,10 +497,10 @@ const AddProduct = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6"
+      className="max-w-4xl shadow-md p-4 relative mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 rounded-2xl"
     >
       {/* Image Upload */}
-      <div className="w-full flex flex-col border p-4 rounded-2xl shadow-sm">
+      <div className="w-full flex flex-col border p-4 shadow-sm">
         <Label className="mb-2">Product Images (Upload)</Label>
         {formData.images.map((img, idx) => (
           <div key={idx} className="flex flex-wrap gap-2 mb-2 items-center">
@@ -553,6 +560,11 @@ const AddProduct = () => {
         <Input name="tags" placeholder="Tags (comma separated)" value={formData.tags} onChange={handleInputChange} />
         <Input name="price" placeholder="Original Price" type="number" value={formData.price} onChange={handleInputChange} required />
         <Input name="discountPercentage" placeholder="Discount %" type="number" value={formData.discountPercentage} onChange={handleInputChange} />
+        {finalPrice && (
+          <div className="text-sm text-chair-secondary font-semibold">
+            Final Price after Discount: ₹{finalPrice}
+          </div>
+        )}
         <Input name="stockQuantity" placeholder="Stock Quantity" type="number" value={formData.stockQuantity} onChange={handleInputChange} required />
         <Textarea name="description" placeholder="Description" value={formData.description} onChange={handleInputChange} required />
         <div className="flex items-center justify-between">

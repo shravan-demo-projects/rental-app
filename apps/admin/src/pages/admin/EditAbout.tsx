@@ -85,7 +85,7 @@ const EditAbout = () => {
   }
  
   return (
-    <Card className="shadow-md relative">
+    <Card className="shadow-md max-w-4xl mx-auto p-4 relative">
       <CardHeader className="flex flex-row justify-between items-start">
         <CardTitle>About Us</CardTitle>
         {!isEditing && (

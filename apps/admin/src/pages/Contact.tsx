@@ -29,7 +29,7 @@ const Contact = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
-    fetch("http://localhost:8080/user/contact-us")
+    fetch("http://localhost:8080/contact-us")
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch contact data");
         return res.json();
@@ -79,7 +79,7 @@ const Contact = () => {
     setIsLoading(true);
     setSubmitStatus(null);
 
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/user/contact-us`, {
+    fetch(`${import.meta.env.VITE_API_BASE_URL}/contact-us`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

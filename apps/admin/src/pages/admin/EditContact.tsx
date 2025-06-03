@@ -137,7 +137,7 @@ const ContactManager = () => {
       formFields: allFields,
     };
 
-    const url = `${import.meta.env.VITE_API_BASE_URL}/admin/contact-us`;
+    const url = `${import.meta.env.VITE_API_BASE_URL}/contact-us`;
 
     try {
       const response = await fetch(url, {

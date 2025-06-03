@@ -42,7 +42,7 @@ const useAboutStore = create<AboutStore>((set) => ({
   updateAboutData: async (data) => {
     set({ loading: true, error: null });
     try {
-      const response = await fetch(`${API_BASE_URL}/admin/about-us`, {
+      const response = await fetch(`${API_BASE_URL}/about-us`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

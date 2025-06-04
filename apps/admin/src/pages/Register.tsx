@@ -30,6 +30,7 @@ const Register = () => {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true); // ✅ Start submitting
+    setIsLoading(true);
     setIsSubmitted(false);
 
     if (!isStrongPassword(password)) {
@@ -247,9 +248,16 @@ const Register = () => {
                   <Button
                     type="submit"
                     className="w-full bg-chair-primary hover:bg-chair-dark text-white"
-                    disabled={isSubmitting}
+                    disabled={isLoading}
                   >
-                    {isSubmitting ? "Creating..." : isSubmitted ? "Account Created!" : "Create Account"}
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating Account...
+                      </>
+                    ) : (
+                      "Create Account"
+                    )}
                   </Button>
                 </form>
               </CardContent>

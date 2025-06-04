@@ -8,7 +8,7 @@ const UserPortal = () => {
     <div className="w-full flex-1 justify-center items-center bg-gray-50 py-12 px-6 md:px-20">
       <div className='flex-1 items-center justify-center'>
         <h1 className="text-3xl font-bold text-chair-primary mb-8 text-center">
-          Welcome, John Doe
+          Welcome, Niharika
         </h1>
 
         <div className="grid gap-8 md:grid-cols-2">

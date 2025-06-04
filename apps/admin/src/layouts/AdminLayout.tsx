@@ -4,9 +4,9 @@ import AdminSidebar from '../components/AdminSidebar';
 
 const AdminLayout = () => {
   return (
-    <div className="min-h-screen w-full flex">
+    <div className="min-h-screen w-full md:flex">
       <AdminSidebar />
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-8 overflow-auto h-screen overflow-y-auto scrollbar-hide">
         <Outlet />
       </main>
     </div>

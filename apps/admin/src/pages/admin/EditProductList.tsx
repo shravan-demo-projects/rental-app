@@ -76,7 +76,7 @@ const ProductList: React.FC = () => {
                   {new Date(p.createdAt).toLocaleDateString()}
                 </td>
                 <td className="p-3 border whitespace-nowrap">
-                  <button className="text-blue-600 mr-3">Edit</button>
+                  <button className="text-chair-primary mr-3">Edit</button>
                   <button className="text-red-600">Delete</button>
                 </td>
               </tr>

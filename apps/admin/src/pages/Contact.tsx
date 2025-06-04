@@ -152,7 +152,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen mt-[80px] bg-white text-gray-800">
+    <div className="flex flex-col min-h-screen mt-[40px] bg-white text-gray-800">
       <main className="flex-grow px-6 md:px-20 py-16">
         <div className="max-w-3xl mx-auto space-y-12">
           <h1 className="text-4xl font-bold text-center text-teal-800">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import ProductFilter from "./ProductsFilter";
+import ProductFilter from "../ProductsFilter";
 import SortDropdown from "@/components/SortDropdown";
 import axios from "axios";
 
@@ -9,7 +9,8 @@ interface Product {
   name: string;
   description: string;
   price: number;
-  imageUrl: string;
+  finalPrice: number; // Assuming this is the price after any discounts
+  images: string;
   category: string;
 }
 
@@ -119,25 +120,26 @@ const ProductListing = () => {
           <section className="flex-grow min-h-[300px]">
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {getSortedProducts().map(({ productId, name, description, price, imageUrl, category }) => (
+                {getSortedProducts().map(({ productId, name, description, price, finalPrice, images, category }) => (
                   <div
                     key={productId}
                     className="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
                   >
                     <div className="relative w-full min-h-56 overflow-hidden">
                       <img
-                        src={imageUrl}
+                        src={images}
                         alt={name}
                         className=" object-cover object-center transition-transform duration-300 hover:scale-105"
                       />
-                      <span className="absolute top-2 right-2 bg-chair-primary text-white text-xs font-medium px-3 py-1 rounded-full shadow">
-                        ${price}/day
+                      <span className="absolute top-2 right-2 bg-chair-primary text-white text-xs font-medium px-3 py-1 rounded-full shadow space-x-1">
+                        <span className="line-through opacity-70">${price}</span>
+                        <span className="font-bold">${finalPrice}</span>
                       </span>
                     </div>
 
                     <div className="p-5 flex flex-col flex-grow">
                       <h2 className="text-lg font-semibold text-gray-800 mb-1">{name}</h2>
-                      <p className="text-sm text-gray-600 flex-grow break-words">{description}</p>
+                      <p className="text-sm text-gray-600 flex-grow break-words line-clamp-2">{description}</p>
                       <div className="mt-4 flex items-center justify-between">
                         <span className="text-xs text-white bg-chair-primary px-2 py-1 rounded-full">
                           {category}

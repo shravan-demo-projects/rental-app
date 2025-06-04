@@ -9,7 +9,7 @@ const AboutUs = () => {
   }, [fetchAboutData]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white text-gray-800">
+    <div className="flex flex-col mt-[40px] min-h-screen bg-white text-gray-800">
       <main className="flex-grow px-6 md:px-20 py-16">
         <div className="max-w-5xl mx-auto space-y-12">
           {/* Static About Us heading */}

@@ -11,9 +11,10 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/images/**")
-                .addResourceLocations("file:C:/uploads/product-images");
+                .addResourceLocations("file:C:/uploads/product-images/");
+        
+        registry.addResourceHandler("/about-us-images/**")
+        .addResourceLocations("file:C:/uploads/about-us-images/");
+        
     }
 }
-
-
-

@@ -14,7 +14,14 @@ public class SignupDto {
     @NotBlank(message = "Last name is required")
     @Size(min = 2, max = 50, message = "Last name must be between 2 to 50 characters")
     private String lastName;
-
+    
+    
+    @NotBlank(message = "Phone number is required")
+    @Size(min = 10, max = 15, message = "Phone number must be between 10 and 15 digits")
+    @Pattern(regexp = "^[+]?[0-9]*$", message = "Phone number must contain only digits and optional leading +")
+    private String phoneNumber;
+    
+    
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
     private String email;
@@ -42,6 +49,14 @@ public class SignupDto {
 		this.lastName = lastName;
 	}
 
+	public String getPhoneNumber() {
+		return phoneNumber;
+	}
+
+	public void setPhoneNumber(String phoneNumber) {
+		this.phoneNumber = phoneNumber;
+	}
+
 	public String getEmail() {
 		return email;
 	}
@@ -57,7 +72,5 @@ public class SignupDto {
 	public void setPassword(String password) {
 		this.password = password;
 	}
-    
-    
 
 }

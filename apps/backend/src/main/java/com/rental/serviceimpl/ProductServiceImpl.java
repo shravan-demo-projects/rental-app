@@ -14,12 +14,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -39,6 +41,9 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto) {
+    	
+    
+    	
         ProductSpecification specification = mapToEntity(dto);
         specRepo.save(specification);
         logger.info("Specification added.");
@@ -159,6 +164,18 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
+	public ResponseEntity<String> deleteProduct(Long id) {
+		
+    	Product product =productRepo.findById(id).orElseThrow(()-> new RuntimeException("Product Not Found"));
+    	
+    	productRepo.delete(product);
+    	
+    	return new ResponseEntity<String>("Product Deleted Successfully",HttpStatus.OK);
+    	
+	}
+    
+    @Override
+    @Transactional
     public ResponseEntity<String> reactivateProduct(Long id) {
         return productRepo.findById(id)
                 .map(product -> {
@@ -223,6 +240,8 @@ public class ProductServiceImpl implements ProductService {
 
     private ProductDto mapToDto(Product product) {
         ProductDto dto = new ProductDto();
+      
+        dto.setProductId(product.getId());
         dto.setName(product.getName());
         dto.setDescription(product.getDescription());
         dto.setBrand(product.getBrand());
@@ -275,7 +294,37 @@ public class ProductServiceImpl implements ProductService {
         product.setImages(dto.getImages());
         product.setPrice(dto.getPrice());
         product.setDiscountPercentage(dto.getDiscountPercentage());
+        
+        BigDecimal finalPrice=calculateFinalPrice(dto.getPrice(),dto.getDiscountPercentage());
+        product.setFinalPrice(finalPrice);
+        
         product.setStockQuantity(dto.getStockQuantity());
-        product.setAvailableQuantity(dto.getAvailableQuantity());
+        
+        Integer availableQuantity=calculateAvailableQuantity(dto.getStockQuantity(),dto.getAvailableQuantity());
+        
+        product.setAvailableQuantity(availableQuantity);
     }
+
+    
+	
+	private Integer calculateAvailableQuantity(Integer stockQuantity, Integer availableQuantity) {
+	    if (availableQuantity == null && stockQuantity != null) {
+	        return stockQuantity;
+	    }
+	    return availableQuantity;
+	}
+
+
+	private BigDecimal calculateFinalPrice(BigDecimal price, BigDecimal discountPercentage) {
+	    if (price != null && discountPercentage != null) {
+	        BigDecimal discountAmount = price.multiply(discountPercentage).divide(BigDecimal.valueOf(100));
+	        return price.subtract(discountAmount);
+	    }
+	    return price != null ? price : BigDecimal.ZERO;
+	}
+
+	
+	
+	
+    
 }

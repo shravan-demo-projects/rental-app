@@ -6,6 +6,7 @@ import com.rental.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +43,7 @@ public class ProductController {
         return productService.getSpecification(id);
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> addProduct(
             @RequestPart("productDto") ProductDto dto,
@@ -56,12 +57,21 @@ public class ProductController {
         return productService.updateProduct(id, dto);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/softdelete/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> softDeleteProduct(@PathVariable Long id) {
         return productService.softDeleteProduct(id);
     }
+    
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
+        return productService.deleteProduct(id);
+    }
 
+    
+    
+    
     @PutMapping("/{id}/reactivate")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> reactivateProduct(@PathVariable Long id) {

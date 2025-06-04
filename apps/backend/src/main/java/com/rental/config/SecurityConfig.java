@@ -1,5 +1,6 @@
 package com.rental.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,8 +16,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
@@ -34,10 +33,12 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
+             
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
 
+                
                 .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/contact-us/**").hasAuthority("ADMIN")
@@ -50,12 +51,24 @@ public class SecurityConfig {
 
               
                 .requestMatchers(HttpMethod.POST, "/products").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
 
-                .requestMatchers(HttpMethod.GET, "/products/**").permitAll()
+           
+                .requestMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
 
+            
+                .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
+                .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/cart/user/add").hasRole("USER")
+                .requestMatchers(HttpMethod.GET, "/cart/user/items").hasRole("USER")
+                .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
+                .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
+                .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
+
+              
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

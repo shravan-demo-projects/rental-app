@@ -29,5 +29,7 @@ public interface ProductService {
 	    public ResponseEntity<String> softDeleteProduct(Long id);
 	    
 	    public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files);
+
+		public ResponseEntity<String> deleteProduct(Long id);
 	    
 	   }

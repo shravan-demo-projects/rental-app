@@ -131,7 +131,10 @@ public class UserServiceImpl implements UserService {
             AboutUsDto aboutUsDto = new AboutUsDto();
             aboutUsDto.setTitle(aboutUs.getTitle());
             aboutUsDto.setDescription(aboutUs.getDescription());
-            aboutUsDto.setImageUrl(aboutUs.getImageUrl());
+            aboutUsDto.setImage(aboutUs.getImage());
+            aboutUsDto.setOurMission(aboutUs.getOurMission());
+            aboutUsDto.setOurVision(aboutUs.getOurVision());
+            aboutUsDto.setOurStroy(aboutUs.getOurStroy());
             listAboutUsDtos.add(aboutUsDto);
         }
 
@@ -146,7 +149,6 @@ public class UserServiceImpl implements UserService {
 		User user=userRepo.findById(id).orElseThrow(()-> new UsernameNotFoundException("User Not Found with the id"));
 		
 		return new ResponseEntity<User>(user,HttpStatus.OK);
-		
 	}
 
 

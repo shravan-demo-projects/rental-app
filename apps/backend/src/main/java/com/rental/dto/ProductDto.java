@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 public class ProductDto {
+	
+	private Long productId;
 
     @NotBlank(message = "Product name is required")
     @Size(max = 100, message = "Product name must not exceed 100 characters")
@@ -62,6 +64,12 @@ public class ProductDto {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+	public Long getProductId() {
+		return productId;
+	}
+	public void setProductId(Long productId) {
+		this.productId = productId;
+	}
 	public String getName() {
 		return name;
 	}
@@ -164,6 +172,5 @@ public class ProductDto {
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
 	}
-    
     
 }

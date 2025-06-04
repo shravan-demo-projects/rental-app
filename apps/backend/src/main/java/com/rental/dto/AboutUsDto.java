@@ -13,8 +13,17 @@ public class AboutUsDto {
     @Size(min = 20, message = "Description should be at least 20 characters long")
     private String description;
 
-    @NotBlank(message = "Image URL is mandatory")
-    private String imageUrl;
+    @NotBlank(message = "Image must be a valid image file (jpg, jpeg, png)")
+    private String image;
+    
+    @NotBlank(message = "Our Mission is mandatory")
+    private String ourMission;
+    
+    @NotBlank(message = "Our Vision is mandatory")
+    private String ourVision;
+    
+    @NotBlank(message = "Our Stroy is mandatory")
+    private String ourStroy;
 
 	public String getTitle() {
 		return title;
@@ -32,14 +41,37 @@ public class AboutUsDto {
 		this.description = description;
 	}
 
-	public String getImageUrl() {
-		return imageUrl;
+	public String getImage() {
+		return image;
 	}
 
-	public void setImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
+	public void setImage(String image) {
+		this.image = image;
 	}
 
+	public String getOurMission() {
+		return ourMission;
+	}
+
+	public void setOurMission(String ourMission) {
+		this.ourMission = ourMission;
+	}
+
+	public String getOurVision() {
+		return ourVision;
+	}
+
+	public void setOurVision(String ourVision) {
+		this.ourVision = ourVision;
+	}
+
+	public String getOurStroy() {
+		return ourStroy;
+	}
+
+	public void setOurStroy(String ourStroy) {
+		this.ourStroy = ourStroy;
+	}
     
 }
 

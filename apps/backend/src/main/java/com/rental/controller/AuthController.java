@@ -29,7 +29,7 @@ public class AuthController {
 	    @PostMapping("/signup")
 	    public ResponseEntity<String> signup(@Valid @RequestBody SignupDto signupDTO) {
 	    	
-	    return authService.signup(signupDTO.getFirstName(),signupDTO.getLastName(),signupDTO.getEmail(),signupDTO.getPassword());
+	    return authService.signup(signupDTO.getFirstName(),signupDTO.getLastName(),signupDTO.getPhoneNumber(), signupDTO.getEmail(),signupDTO.getPassword());
 	       
 	    }
 

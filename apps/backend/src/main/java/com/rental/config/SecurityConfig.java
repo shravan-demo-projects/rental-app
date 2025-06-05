@@ -32,8 +32,6 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-
-             
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
@@ -51,6 +49,7 @@ public class SecurityConfig {
 
               
                 .requestMatchers(HttpMethod.POST, "/products").hasAuthority("ADMIN")
+
                 .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ADMIN")
@@ -68,7 +67,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
                 .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
 
-              
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import Logo from '@/components/Logo';
-import Footer from './Footer';
 
 const ResetPassword = () => {
   const [token, setToken] = useState('');
@@ -60,7 +59,7 @@ const ResetPassword = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`http://localhost:8080/auth/reset-password`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, newPassword }),
@@ -190,7 +189,6 @@ const ResetPassword = () => {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 };

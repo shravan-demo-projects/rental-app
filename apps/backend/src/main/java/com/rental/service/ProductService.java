@@ -31,5 +31,6 @@ public interface ProductService {
 	    public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files);
 
 		public ResponseEntity<String> deleteProduct(Long id);
+
 	    
 	   }

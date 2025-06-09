@@ -1,79 +1,71 @@
-package com.rental.service;
+ 
+ package com.rental.service;
  
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
  
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+ 
 @Service
-
 public class EmailService {
-
-  @Autowired
-  private JavaMailSender mailSender;
-
-  @Value("${frontend.url}")
-  private String frontendUrl;
-  
-  @Value("${support.email}")
-  private String supportEmail;
-
-
  
+    @Autowired
+    private JavaMailSender mailSender;
  
-  public void sendVerificationEmail(String to, String token) {
-
-	String resetLink = frontendUrl + "/verify?token=" + token;
-
-    SimpleMailMessage message = new SimpleMailMessage();
-
-    message.setTo(to);
-
-    message.setSubject("Email Verification");
-
-    message.setText("Click the link to verify your email: " + resetLink);
-
-    mailSender.send(message);
-
-  }
-
-
-  public void sendResetPasswordEmail(String to, String token) {
-
-      String resetLink = frontendUrl + "/reset-password?token=" + token;
-
-      SimpleMailMessage message = new SimpleMailMessage();
-
-      message.setTo(to);
-
-      message.setSubject("Password Reset Request");
-
-      message.setText("Click the link to reset your password: " + resetLink);
-
-      mailSender.send(message);
-
-  }
-  
-  public void sendContactFormSubmissionToSupport(String name, String email, String phone, String subject, String messageBody) {
-      String fullMessage = "Hello Support Team,\n\n"
-              + "You have received a new contact form submission from the WheelAssist Rental website.\n\n"
-              + "Details are as follows:\n\n"
-              + "Name: " + name + "\n"
-              + "Email: " + email + "\n"
-              + "Phone: " + phone + "\n"
-              + "Subject: " + subject + "\n"
-              + "Message:\n" + messageBody + "\n\n"
-              + "Please address this issue promptly.\n\n"
-              + "Best regards,\n"
-              + "WheelAssist Rental Support Team";
-
-      SimpleMailMessage message = new SimpleMailMessage();
-      message.setTo(supportEmail);
-      message.setSubject("New Contact Form Submission: " + subject);
-      message.setText(fullMessage);
-
-      mailSender.send(message);
-  }
-
+    @Value("${frontend.url}")
+    private String frontendUrl;
+ 
+    @Value("${support.email}")
+    private String supportEmail;
+ 
+    public void sendVerificationEmail(String to, String token) {
+        String link = frontendUrl + "/verify?token=" + token;
+        String subject = "Email Verification";
+        String htmlContent = "<p>Click the button below to verify your email:</p>" +
+                "<a href=\"" + link + "\" style=\"display:inline-block;padding:10px 20px;background-color:#4CAF50;color:white;text-decoration:none;border-radius:5px;\">Verify Email</a>";
+ 
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+ 
+    public void sendResetPasswordEmail(String to, String token) {
+        String link = frontendUrl + "/reset-password?token=" + token;
+        String subject = "Password Reset Request";
+        String htmlContent = "<p>Click the button below to reset your password:</p>" +
+                "<a href=\"" + link + "\" style=\"display:inline-block;padding:10px 20px;background-color:#2196F3;color:white;text-decoration:none;border-radius:5px;\">Reset Password</a>";
+ 
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+ 
+    public void sendContactFormSubmissionToSupport(String name, String email, String phone, String subject, String messageBody) {
+        String fullMessage = "<p><strong>You have received a new contact form submission from the WheelAssist Rental website.</strong></p>" +
+                "<p><strong>Name:</strong> " + name + "<br>" +
+                "<strong>Email:</strong> " + email + "<br>" +
+                "<strong>Phone:</strong> " + phone + "<br>" +
+                "<strong>Subject:</strong> " + subject + "<br>" +
+                "<strong>Message:</strong><br>" + messageBody + "</p>" +
+                "<p>Please address this issue promptly.</p>";
+ 
+        sendHtmlEmail(supportEmail, "New Contact Form Submission: " + subject, fullMessage);
+    }
+ 
+    private void sendHtmlEmail(String to, String subject, String htmlContent) {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+ 
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(htmlContent, true); // true = HTML content
+ 
+            mailSender.send(mimeMessage);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email: " + e.getMessage(), e);
+        }
+    }
 }
+ 
+ 

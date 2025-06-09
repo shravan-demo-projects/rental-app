@@ -37,6 +37,14 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String authHeader = req.getHeader(AUTH_HEADER);
+        
+        String path = req.getRequestURI();
+      
+        if (path.startsWith("/images/") || path.startsWith("/about-us-images/")) {
+            chain.doFilter(req, res);
+            return;
+        }
+        
         if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
             String token = authHeader.substring(TOKEN_PREFIX.length());
             String email = jwtService.extractEmail(token);

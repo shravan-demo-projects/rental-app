@@ -43,6 +43,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
                 .requestMatchers(HttpMethod.GET,"/hello").permitAll()
 
+                .requestMatchers(HttpMethod.GET, "/about-us-images/**", "/images/**").permitAll()
+                
+                .requestMatchers(HttpMethod.GET, "/getuserbyid/**", "/getuserbyemail/**").hasAnyAuthority("ADMIN", "USER")
+               
+
                 
                 .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/about-us/**", "/contact-us").hasAuthority("ADMIN")
@@ -76,6 +81,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
                 .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
                 .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
+                
+                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
 
                 .anyRequest().authenticated()
             )

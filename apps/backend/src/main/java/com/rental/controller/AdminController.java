@@ -42,10 +42,6 @@ public class AdminController {
     	return adminService.updateContactUs(contactUsDto);
     }
     
-    @GetMapping("/contact-us/details")
-    public ResponseEntity<List<ContactUsDto>> getAllContactUs() {
-        return adminService.getAllContactUs();
-    }    
     
     @DeleteMapping("/contact-us/{contactUsId}/field/{fieldId}")
     public ResponseEntity<String> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
@@ -67,10 +63,5 @@ public class AdminController {
       return adminService.updateAboutUs(dto, file);
   }
     
-    
-    @GetMapping("/about-us/details")
-    public ResponseEntity<List<AboutUsDto>> getAllAboutUs(){
-    	return adminService.getAllAboutUs();
-    }
 
 }

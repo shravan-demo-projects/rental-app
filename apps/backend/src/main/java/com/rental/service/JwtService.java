@@ -26,9 +26,6 @@ public class JwtService {
     @Value("${jwt.expirationTime}")
     private long expirationTime;
     
-    
-
-
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }

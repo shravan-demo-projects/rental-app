@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class AboutUsDto {
+	
+	 private Long id;
 
     @NotBlank(message = "Title is mandatory")
     @Size(max = 100, message = "Title should not exceed 100 characters")
@@ -22,8 +24,16 @@ public class AboutUsDto {
     @NotBlank(message = "Our Vision is mandatory")
     private String ourVision;
     
-    @NotBlank(message = "Our Stroy is mandatory")
-    private String ourStroy;
+    @NotBlank(message = "Our Story is mandatory")
+    private String ourStory;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getTitle() {
 		return title;
@@ -65,13 +75,14 @@ public class AboutUsDto {
 		this.ourVision = ourVision;
 	}
 
-	public String getOurStroy() {
-		return ourStroy;
+	public String getOurStory() {
+		return ourStory;
 	}
 
-	public void setOurStroy(String ourStroy) {
-		this.ourStroy = ourStroy;
+	public void setOurStory(String ourStory) {
+		this.ourStory = ourStory;
 	}
+    
     
 }
 

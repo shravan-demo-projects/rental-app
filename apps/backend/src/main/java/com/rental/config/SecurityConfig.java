@@ -33,30 +33,44 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
 
+            	.requestMatchers(
+            			    "/v3/api-docs/**",
+            			    "/swagger-ui/**",
+            			    "/swagger-ui.html"
+            			).permitAll()	
              
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
+                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
 
                 
                 .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/about-us", "/contact-us").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/about-us/**", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/contact-us/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/about-us/details/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/contact-us/details/**").hasAuthority("ADMIN")
 
                
-                .requestMatchers(HttpMethod.POST, "/products/specifications").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/specifications/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/products/specifications/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/product/specifications").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/product/specifications/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/product/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/products/specifications/**").hasAuthority("ADMIN")
 
               
-                .requestMatchers(HttpMethod.POST, "/products").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/products/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/products/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/product").hasAuthority("ADMIN")
+                
+                .requestMatchers(HttpMethod.PUT, "/product/{id}/reactivate").hasAuthority("ADMIN")
+                
+
+//              .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
+              
+                
+                .requestMatchers(HttpMethod.PUT, "/product/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/product/**").hasAuthority("ADMIN")
 
            
-                .requestMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/product/getallproducts", "/product/**").permitAll()
 
             
                 .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()

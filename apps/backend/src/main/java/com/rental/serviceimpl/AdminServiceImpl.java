@@ -2,6 +2,7 @@ package com.rental.serviceimpl;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import java.util.Optional;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.rental.dto.AboutUsDto;
+import com.rental.dto.ContactFormFieldDto;
 import com.rental.dto.ContactUsDto;
 import com.rental.entity.AboutUs;
 import com.rental.entity.ContactFormField;
@@ -116,6 +118,45 @@ public class AdminServiceImpl implements AdminService {
         return new ResponseEntity<>("Successfully Updated Contact Us", HttpStatus.OK);
     }
 
+    @Override
+    public ResponseEntity<List<ContactUsDto>> getAllContactUs() {
+        List<ContactUs> contactUsList = contactUsRepo.findAll();
+        List<ContactUsDto> contactUsDtoList = new ArrayList<>();
+
+        for (ContactUs contactUs : contactUsList) {
+            ContactUsDto dto = new ContactUsDto();
+            dto.setId(contactUs.getId());
+            dto.setTitle(contactUs.getTitle());
+            dto.setSubtitle(contactUs.getSubtitle());
+            dto.setEmail(contactUs.getEmail());
+            dto.setPhone(contactUs.getPhone());
+            dto.setAddress(contactUs.getAddress());
+            
+           List<ContactFormField> listContactFormFields = contactUs.getFormFields();
+           
+           List<ContactFormFieldDto> listContactFormFieldDtos=new ArrayList<>();
+           
+           for(ContactFormField contactFormField:listContactFormFields) {
+        	   
+        	   ContactFormFieldDto contactFormFieldDto=new ContactFormFieldDto();
+        	   contactFormFieldDto.setId(contactFormField.getId());
+        	   contactFormFieldDto.setLabel(contactFormField.getLabel());
+        	   contactFormFieldDto.setFieldName(contactFormField.getFieldName());
+        	   contactFormFieldDto.setInputType(contactFormField.getInputType());
+        	   contactFormFieldDto.setDisplayOrder(contactFormField.getDisplayOrder());
+        	   contactFormFieldDto.setRequired(contactFormField.isRequired());
+        	   listContactFormFieldDtos.add(contactFormFieldDto);
+        	   
+           }
+           dto.setFormFields(listContactFormFieldDtos);
+           
+           contactUsDtoList.add(dto);
+        }   
+           return new ResponseEntity<List<ContactUsDto>>(contactUsDtoList,HttpStatus.OK);
+    }
+
+    
+    
     public ResponseEntity<String> deleteContactFormField(Long contactUsId, Long fieldId) {
         logger.info("Attempting to delete form field with id {} from Contact Us with id {}", fieldId, contactUsId);
 
@@ -144,6 +185,14 @@ public class AdminServiceImpl implements AdminService {
     @Override
     @Transactional
     public ResponseEntity<String> createAboutUs(AboutUsDto dto, MultipartFile file) {
+    	
+    	 logger.info("Attempting to create About Us");
+
+         if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
+             logger.warn("About Us already exists. Cannot create another one.");
+             return new ResponseEntity<>("About Us already exists", HttpStatus.CONFLICT);
+         }
+    	
         AboutUs aboutUs = new AboutUs();
 
         aboutUs.setTitle(dto.getTitle());
@@ -172,7 +221,7 @@ public class AdminServiceImpl implements AdminService {
         
         aboutUs.setOurMission(dto.getOurMission());
         aboutUs.setOurVision(dto.getOurVision());
-        aboutUs.setOurStroy(dto.getOurStroy());
+        aboutUs.setOurStory(dto.getOurStory());
 
         aboutUsRepo.save(aboutUs);
         logger.info("AboutUs added with image.");
@@ -182,16 +231,22 @@ public class AdminServiceImpl implements AdminService {
     private String getFileExtension(String filename) {
         return filename.substring(filename.lastIndexOf('.') + 1);
     }
+    
 
     @Override
     @Transactional
-    public ResponseEntity<String> updateAboutUs(Long id, AboutUsDto dto, MultipartFile file) {
-        Optional<AboutUs> optional = aboutUsRepo.findById(id);
-        if (optional.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("AboutUs not found with ID: " + id);
-        }
+    public ResponseEntity<String> updateAboutUs(AboutUsDto dto, MultipartFile file) {
+    	
+    	 logger.info("Attempting to update About Us");
 
-        AboutUs aboutUs = optional.get();
+         Optional<AboutUs> optionalContactUs = aboutUsRepo.findTopByOrderByIdDesc();
+
+         if (optionalContactUs.isEmpty()) {
+             logger.warn("No existing About Us found to update");
+             return new ResponseEntity<>("No About Us entry found to update", HttpStatus.NOT_FOUND);
+         }
+
+        AboutUs aboutUs = optionalContactUs.get();
 
         aboutUs.setTitle(dto.getTitle());
         aboutUs.setDescription(dto.getDescription());
@@ -219,11 +274,32 @@ public class AdminServiceImpl implements AdminService {
         }
         aboutUs.setOurMission(dto.getOurMission());
         aboutUs.setOurVision(dto.getOurVision());
-        aboutUs.setOurStroy(dto.getOurStroy());
+        aboutUs.setOurStory(dto.getOurStory());
 
         aboutUsRepo.save(aboutUs);
         logger.info("AboutUs updated with image.");
         return ResponseEntity.ok("AboutUs updated successfully.");
+    }
+
+    @Override
+    public ResponseEntity<List<AboutUsDto>> getAllAboutUs() {
+        List<AboutUs> aboutUsList = aboutUsRepo.findAll();
+        List<AboutUsDto> aboutUsDtoList = new ArrayList<>();
+
+        for (AboutUs aboutUs : aboutUsList) {
+            AboutUsDto dto = new AboutUsDto();
+            dto.setId(aboutUs.getId());
+            dto.setTitle(aboutUs.getTitle());
+            dto.setDescription(aboutUs.getDescription());
+            dto.setImage(aboutUs.getImage());
+            dto.setOurMission(aboutUs.getOurMission());
+            dto.setOurVision(aboutUs.getOurVision());
+            dto.setOurStory(aboutUs.getOurStory());
+
+            aboutUsDtoList.add(dto);
+        }
+
+        return ResponseEntity.ok(aboutUsDtoList);
     }
 
     

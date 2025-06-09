@@ -128,23 +128,44 @@ public class ProductServiceImpl implements ProductService {
     private String getFileExtension(String filename) {
         return filename.substring(filename.lastIndexOf('.') + 1);
     }
-
+    
     @Override
-    public ResponseEntity<String> updateProduct(Long id, ProductDto dto) {
+    @Transactional
+    public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files) {
         return productRepo.findById(id)
                 .map(product -> {
                     updateProduct(product, dto);
-                    if (dto.getSpecificationId() != null) {
-                        specRepo.findById(dto.getSpecificationId())
-                                .ifPresent(product::setSpecification);
+
+             
+                    Set<String> updatedImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
+                    if (files != null && files.length > 0) {
+                        for (MultipartFile file : files) {
+                            if (!file.isEmpty()) {
+                                try {
+                                    String extension = getFileExtension(file.getOriginalFilename());
+                                    if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+                                        return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+                                    }
+                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
+                                    File dest = new File(uploadDir + newFileName);
+                                    file.transferTo(dest);
+                                    updatedImages.add("/images/" + newFileName);
+                                } catch (IOException e) {
+                                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                            .body("File upload failed: " + e.getMessage());
+                                }
+                            }
+                        }
                     }
+
+                    product.setImages(updatedImages);
                     product.setUpdatedAt(LocalDateTime.now());
                     productRepo.save(product);
-                    logger.info("Product {} updated.", id);
                     return ResponseEntity.ok("Product updated successfully.");
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
     }
+
 
     @Override
     @Transactional

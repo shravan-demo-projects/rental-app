@@ -10,7 +10,9 @@ import com.rental.dto.ProductSpecificationDto;
 
 
 public interface ProductService {
-	    public ResponseEntity<String> updateProduct(Long id, ProductDto productDto);
+//	    public ResponseEntity<String> updateProduct(Long id, ProductDto productDto);
+	
+	public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files);
 	    
 	    public ResponseEntity<ProductDto> getProduct(Long id);
 	    

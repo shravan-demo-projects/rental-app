@@ -25,7 +25,7 @@ public class AboutUs {
     private String ourVision;
     
     @Column(columnDefinition = "TEXT", nullable = false)
-    private String ourStroy;
+    private String ourStory;
 
 	public Long getId() {
 		return id;
@@ -75,11 +75,13 @@ public class AboutUs {
 		this.ourVision = ourVision;
 	}
 
-	public String getOurStroy() {
-		return ourStroy;
+	public String getOurStory() {
+		return ourStory;
 	}
 
-	public void setOurStroy(String ourStroy) {
-		this.ourStroy = ourStroy;
-	}   
+	public void setOurStory(String ourStory) {
+		this.ourStory = ourStory;
+	}
+
+    
 }

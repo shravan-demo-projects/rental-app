@@ -3,7 +3,12 @@ package com.rental.controller;
 import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.service.ProductService;
+import com.rental.serviceimpl.ProductServiceImpl;
+
 import jakarta.validation.Valid;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -13,8 +18,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/product")
 public class ProductController {
+	
+	  private static final Logger logger = LoggerFactory.getLogger(ProductController.class);
 
     @Autowired
     private ProductService productService;
@@ -48,14 +55,19 @@ public class ProductController {
     public ResponseEntity<String> addProduct(
             @RequestPart("productDto") ProductDto dto,
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
+    	
+    	 logger.info("Received DTO: {}", dto);
         return productService.addProduct(dto, files);
     }
-
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDto dto) {
-        return productService.updateProduct(id, dto);
+    
+    @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> updateProduct(
+            @PathVariable Long id,
+            @RequestPart("productDto") ProductDto dto,
+            @RequestPart(value = "files", required = false) MultipartFile[] files) {
+        return productService.updateProduct(id, dto, files);
     }
+
 
     @DeleteMapping("/softdelete/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -83,7 +95,7 @@ public class ProductController {
         return productService.getProduct(id);
     }
 
-    @GetMapping
+    @GetMapping("/getallproducts")
     public ResponseEntity<Page<ProductDto>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,

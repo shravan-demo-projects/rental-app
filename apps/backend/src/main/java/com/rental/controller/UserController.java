@@ -40,6 +40,14 @@ public class UserController {
 		   return userService.getAboutUs();
 	   }
 	   
+	   @GetMapping("/hello")
+	   public String getHello() {
+		   
+		   return "Hello";
+	   }
+	   
+	   
+	   
 	 
 
 

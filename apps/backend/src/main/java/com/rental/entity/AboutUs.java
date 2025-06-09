@@ -16,9 +16,16 @@ public class AboutUs {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String description;
 
-    @Column(columnDefinition = "TEXT", nullable = false)
-    private String imageUrl;
+    private String image;
 
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String ourMission;
+    
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String ourVision;
+    
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String ourStory;
 
 	public Long getId() {
 		return id;
@@ -44,13 +51,37 @@ public class AboutUs {
 		this.description = description;
 	}
 
-	public String getImageUrl() {
-		return imageUrl;
+	public String getImage() {
+		return image;
 	}
 
-	public void setImageUrl(String imageUrl) {
-		this.imageUrl = imageUrl;
+	public void setImage(String image) {
+		this.image = image;
 	}
 
-   
+	public String getOurMission() {
+		return ourMission;
+	}
+
+	public void setOurMission(String ourMission) {
+		this.ourMission = ourMission;
+	}
+
+	public String getOurVision() {
+		return ourVision;
+	}
+
+	public void setOurVision(String ourVision) {
+		this.ourVision = ourVision;
+	}
+
+	public String getOurStory() {
+		return ourStory;
+	}
+
+	public void setOurStory(String ourStory) {
+		this.ourStory = ourStory;
+	}
+
+    
 }

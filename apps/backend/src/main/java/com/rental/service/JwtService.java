@@ -22,6 +22,11 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secret;
     
+    
+    @Value("${jwt.expirationTime}")
+    private long expirationTime;
+    
+    
 
 
     private SecretKey getSigningKey() {
@@ -36,7 +41,9 @@ public class JwtService {
                 .setClaims(claims)
                 .setSubject(user.getEmail())
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 3600000))
+
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

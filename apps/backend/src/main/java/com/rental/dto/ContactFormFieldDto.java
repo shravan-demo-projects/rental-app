@@ -3,6 +3,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 
 public class ContactFormFieldDto {
+	
+	private Long id;
 
     @NotBlank(message = "Label is required")
     private String label;
@@ -17,6 +19,14 @@ public class ContactFormFieldDto {
 
     @Min(value = 0, message = "Display order must be non-negative")
     private int displayOrder;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getLabel() {
 		return label;
@@ -57,6 +67,7 @@ public class ContactFormFieldDto {
 	public void setDisplayOrder(int displayOrder) {
 		this.displayOrder = displayOrder;
 	}
-
+    
+    
    
 }

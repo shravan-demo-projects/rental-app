@@ -145,10 +145,13 @@ public class User {
 	    private String firstName;
 
 	    private String lastName;
+	    
+	    private String phoneNumber;
 
 	    @Column(unique = true)
 	    private String email;
 
+	    @Column(unique = true)
 	    private String password;
 
 	    private boolean verified;
@@ -179,6 +182,14 @@ public class User {
 
 		public void setLastName(String lastName) {
 			this.lastName = lastName;
+		}
+
+		public String getPhoneNumber() {
+			return phoneNumber;
+		}
+
+		public void setPhoneNumber(String phoneNumber) {
+			this.phoneNumber = phoneNumber;
 		}
 
 		public String getEmail() {
@@ -212,7 +223,6 @@ public class User {
 		public void setRoles(Set<Role> roles) {
 			this.roles = roles;
 		}
-	    
 	    
 	    
 

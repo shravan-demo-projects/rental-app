@@ -6,6 +6,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public class ContactUsDto {
+	
+	 private Long id;
 
     @NotBlank(message = "Title is required")
     private String title;
@@ -25,6 +27,14 @@ public class ContactUsDto {
 
     @Size(min = 1, message = "At least one form field is required")
     private List<ContactFormFieldDto> formFields;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getTitle() {
 		return title;
@@ -73,7 +83,5 @@ public class ContactUsDto {
 	public void setFormFields(List<ContactFormFieldDto> formFields) {
 		this.formFields = formFields;
 	}
-    
-    
-    
+
 }

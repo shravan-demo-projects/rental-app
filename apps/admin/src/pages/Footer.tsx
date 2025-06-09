@@ -38,12 +38,12 @@ const Footer = () => {
             <h3 className="text-[15.38px] text-white/90 font-inter">Company</h3>
             <ul className="space-y-2 text-[13.02px] text-gray-400 font-inter">
               <li>
-                <a href="" className="hover:text-white">
+                <a href="/about" className="hover:text-white">
                   About Us
                 </a>
               </li>
               <li>
-                <a href="" className="hover:text-white">
+                <a href="/contact" className="hover:text-white">
                   Contact
                 </a>
               </li>

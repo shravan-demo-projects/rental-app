@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import Logo from '@/components/Logo';
 import { useToast } from '@/components/ui/use-toast';
-import Footer from './Footer';
+import { useAuth } from "@/contexts/AuthContext";
 
 // Interface for decoded JWT token
 interface DecodedToken {
@@ -24,6 +24,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { login } = useAuth();
   
   // Function to decode JWT token
   const decodeToken = (token: string): DecodedToken => {
@@ -47,10 +48,12 @@ const Login = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    console.log("BAseurl---->",import.meta.env.VITE_API_BASE_URL);
 
     try {
       // POST request to backend login API
-      const response = await axios.post('http://localhost:8080/auth/signin', {
+      console.log("BAseurl---->",`${import.meta.env.VITE_API_BASE_URL}/auth/signin`);
+      const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/signin`, {
         email: email,
         password: password
       });
@@ -71,14 +74,21 @@ const Login = () => {
         description: 'Welcome back!',
       });
 
+      // Check if user has ADMIN role
+      const hasAdminRole = decodedToken.roles.includes('ADMIN');
+
+      // Login with user data including role
+      login({
+        id: decodedToken.sub,
+        email: email,
+        role: hasAdminRole ? 'admin' : 'user'
+      });
+
       // Navigate based on user role
-      if (decodedToken.roles.includes('ADMIN')) {
+      if (hasAdminRole) {
         navigate('/admin/dashboard');
-      } else if (decodedToken.roles.includes('USER')) {
-        navigate('/user-portal');
       } else {
-        // Default fallback if no recognized role
-        navigate('/dashboard');
+        navigate('/user-portal');
       }
 
     } catch (error: any) {
@@ -207,7 +217,6 @@ const Login = () => {
           </div>
         </div>
       </div>
-      <Footer/>
     </div>
   );
 };

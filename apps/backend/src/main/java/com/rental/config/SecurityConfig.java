@@ -32,13 +32,12 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-
             	.requestMatchers(
             			    "/v3/api-docs/**",
             			    "/swagger-ui/**",
             			    "/swagger-ui.html"
             			).permitAll()	
-             
+   
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
@@ -55,16 +54,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/product/specifications").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/product/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/product/specifications/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/products/specifications/**").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/product/specifications/**").hasAuthority("ADMIN")
 
-              
                 .requestMatchers(HttpMethod.POST, "/product").hasAuthority("ADMIN")
                 
                 .requestMatchers(HttpMethod.PUT, "/product/{id}/reactivate").hasAuthority("ADMIN")
                 
-
-//              .requestMatchers(HttpMethod.PUT, "/products/**/reactivate").hasAuthority("ADMIN")
-              
                 
                 .requestMatchers(HttpMethod.PUT, "/product/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/product/**").hasAuthority("ADMIN")
@@ -82,7 +77,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
                 .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
 
-              
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

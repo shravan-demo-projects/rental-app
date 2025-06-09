@@ -41,7 +41,9 @@ public class JwtService {
                 .setClaims(claims)
                 .setSubject(user.getEmail())
                 .setIssuedAt(new Date())
+
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

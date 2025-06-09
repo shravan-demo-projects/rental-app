@@ -36,7 +36,27 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
 
-        String authHeader = req.getHeader(AUTH_HEADER);
+	     String path = req.getRequestURI();
+
+    // 👇 Add paths you want to allow without token
+    if (path.startsWith("/auth/")
+            || path.equals("/hello")
+            || path.startsWith("/v3/api-docs")
+            || path.startsWith("/swagger-ui")
+            || path.equals("/product/getallproducts")
+            || path.startsWith("/product/")
+            || path.equals("/cart/guest/add")
+            || path.equals("/cart/guest/items")
+            || path.equals("/about-us")
+            || path.equals("/contact-us")
+            || path.equals("/contact-us/submit")) {
+
+        chain.doFilter(req, res);
+        return;
+    }
+
+
+	    String authHeader = req.getHeader(AUTH_HEADER);
         if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
             String token = authHeader.substring(TOKEN_PREFIX.length());
             String email = jwtService.extractEmail(token);

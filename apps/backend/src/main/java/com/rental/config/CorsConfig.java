@@ -24,11 +24,6 @@ public class CorsConfig {
     CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration config = new CorsConfiguration();
- 
-//        config.setAllowCredentials(true);
-//        config.addAllowedOrigin("http://localhost:8081"); 
-//        config.addAllowedHeader("*");
-//        config.addAllowedMethod("*");
         
 
         config.setAllowCredentials(true);

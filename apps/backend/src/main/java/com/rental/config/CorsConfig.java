@@ -30,8 +30,11 @@ public class CorsConfig {
 //        config.addAllowedHeader("*");
 //        config.addAllowedMethod("*");
         
+
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(Arrays.asList(frontendUrl));
+        
+        config.setAllowedOrigins(Arrays.asList(frontendUrl.split(",")));
+        
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
  

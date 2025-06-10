@@ -1,8 +1,7 @@
 package com.rental.config;
 
-import java.util.Arrays;
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 
 
@@ -17,19 +16,20 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class CorsConfig {
 	
-	 @Value("${frontend.url}")
-	 private String frontendUrl;
- 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration config = new CorsConfiguration();
         
+        
+        
 
         config.setAllowCredentials(true);
         
-        config.setAllowedOrigins(Arrays.asList(frontendUrl.split(",")));
-        
+        config.setAllowedOrigins(List.of(
+                "https://rental-admin-test.netlify.app",
+                "https://rental-customer-test.netlify.app"
+            ));
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
  

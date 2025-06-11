@@ -52,15 +52,21 @@ public class AuthServiceImpl implements AuthService{
     public ResponseEntity<String> signup(String firstName, String lastName, String phoneNumber, String email, String password) {
         logger.info("Attempting signup for email: {}", email);
 
-        userRepo.findByEmail(email).ifPresent(existingUser -> {
-            if (existingUser.isVerified()) {
-                throw new RuntimeException("Email already exists and is verified");
-            } else {
-                logger.info("Deleting unverified user with email: {}", email);
-                tokenRepo.deleteByUser(existingUser);
+        User existingUser = userRepo.findByEmail(email).orElse(null);
+
+        if (existingUser != null && !existingUser.isVerified()) {
+            VerificationToken token = tokenRepo.findByUser(existingUser)
+                .orElse(null);
+
+            if (token != null && token.getExpiryDate().isBefore(LocalDateTime.now())) {
+                logger.info("Deleting expired token and user: {}", email);
+                tokenRepo.delete(token);
                 userRepo.delete(existingUser);
+            } else {
+                throw new RuntimeException("Email already exists but not verified. Check your mail or wait until token expires.");
             }
-        });
+        }
+
 
         User user = new User();
         user.setFirstName(firstName);
@@ -89,7 +95,8 @@ public class AuthServiceImpl implements AuthService{
         vt.setExpiryDate(LocalDateTime.now().plusHours(1));
         tokenRepo.save(vt);
 
-        emailService.sendVerificationEmail(email, token);
+        emailService.sendVerificationEmail(email, token, roles);
+
 
         logger.info("Verification email sent to: {}", email);
         return new ResponseEntity<>("Verification email sent", HttpStatus.CREATED);
@@ -139,42 +146,53 @@ public class AuthServiceImpl implements AuthService{
 	}
         
 
+     
+      
       public ResponseEntity<String> sendResetLink(String email) {
     	    User user = userRepo.findByEmail(email)
     	            .orElseThrow(() -> new RuntimeException("No user found with that email"));
-    
+
+    	    if (!user.isVerified()) {
+    	        throw new RuntimeException("Email not verified. Cannot reset password.");
+    	    }
+
     	    String token = UUID.randomUUID().toString();
     	    PasswordResetToken prt = new PasswordResetToken();
     	    prt.setToken(token);
     	    prt.setUser(user);
-    	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(30));
+    	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(60));
     	    resetTokenRepo.save(prt);
-    
-    	    emailService.sendResetPasswordEmail(email, token);
-    	    
-    	    return new ResponseEntity<>("Reset password link sent successfully",HttpStatus.OK);
-    	    
-    	    
+
+    	    emailService.sendResetPasswordEmail(email, token, user.getRoles());
+
+    	    return new ResponseEntity<>("Reset password link sent successfully", HttpStatus.OK);
     	}
+
     
       
+     
       public ResponseEntity<String> resetPassword(String token, String newPassword) {
     	    PasswordResetToken prt = resetTokenRepo.findByToken(token)
     	            .orElseThrow(() -> new RuntimeException("Invalid token for Password Reset"));
-    
+
     	    if (prt.getExpiryDate().isBefore(LocalDateTime.now())) {
     	        throw new RuntimeException("Token expired for Password Reset");
     	    }
-    
+
     	    User user = prt.getUser();
+
+    	    if (!user.isVerified()) {
+    	        throw new RuntimeException("Email not verified. Cannot reset password.");
+    	    }
+
     	    user.setPassword(new BCryptPasswordEncoder().encode(newPassword));
     	    userRepo.save(user);
-    
+
     	    resetTokenRepo.delete(prt);
-    	    
-    	    return new ResponseEntity<>("Password reset successfully",HttpStatus.OK);
+
+    	    return new ResponseEntity<>("Password reset successfully", HttpStatus.OK);
     	}
-    
+
     
     
 

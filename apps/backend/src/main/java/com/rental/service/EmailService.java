@@ -1,13 +1,17 @@
  
  package com.rental.service;
  
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
- 
+
+import com.rental.entity.Role;
+
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
  
@@ -17,29 +21,37 @@ public class EmailService {
     @Autowired
     private JavaMailSender mailSender;
  
-    @Value("${frontend.url}")
-    private String frontendUrl;
- 
     @Value("${support.email}")
     private String supportEmail;
- 
-    public void sendVerificationEmail(String to, String token) {
-        String link = frontendUrl + "/verify?token=" + token;
+    
+    @Value("${frontend.url.user}")
+    private String userFrontendUrl;
+
+    @Value("${frontend.url.admin}")
+    private String adminFrontendUrl;
+
+    public void sendVerificationEmail(String to, String token, Set<Role> roles) {
+        String link = generateFrontendLink(roles) + "/verify?token=" + token;
         String subject = "Email Verification";
         String htmlContent = "<p>Click the button below to verify your email:</p>" +
                 "<a href=\"" + link + "\" style=\"display:inline-block;padding:10px 20px;background-color:#4CAF50;color:white;text-decoration:none;border-radius:5px;\">Verify Email</a>";
- 
+
         sendHtmlEmail(to, subject, htmlContent);
     }
- 
-    public void sendResetPasswordEmail(String to, String token) {
-        String link = frontendUrl + "/reset-password?token=" + token;
+
+    public void sendResetPasswordEmail(String to, String token, Set<Role> roles) {
+        String link = generateFrontendLink(roles) + "/reset-password?token=" + token;
         String subject = "Password Reset Request";
         String htmlContent = "<p>Click the button below to reset your password:</p>" +
                 "<a href=\"" + link + "\" style=\"display:inline-block;padding:10px 20px;background-color:#2196F3;color:white;text-decoration:none;border-radius:5px;\">Reset Password</a>";
- 
+
         sendHtmlEmail(to, subject, htmlContent);
     }
+
+    private String generateFrontendLink(Set<Role> roles) {
+        return roles.contains(Role.ADMIN) ? adminFrontendUrl : userFrontendUrl;
+    }
+
  
     public void sendContactFormSubmissionToSupport(String name, String email, String phone, String subject, String messageBody) {
         String fullMessage = "<p><strong>You have received a new contact form submission from the WheelAssist Rental website.</strong></p>" +
@@ -60,7 +72,7 @@ public class EmailService {
  
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(htmlContent, true); // true = HTML content
+            helper.setText(htmlContent, true);
  
             mailSender.send(mimeMessage);
         } catch (MessagingException e) {

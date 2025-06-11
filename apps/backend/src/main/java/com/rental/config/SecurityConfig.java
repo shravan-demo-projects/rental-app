@@ -16,6 +16,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -24,7 +26,7 @@ public class SecurityConfig {
 
     @Autowired
     private JwtFilter jwtFilter;
-
+    
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -42,12 +44,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
                 .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
                 .requestMatchers(HttpMethod.GET,"/hello").permitAll()
-
                 .requestMatchers(HttpMethod.GET, "/about-us-images/**", "/images/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
+                .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
+                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
                 
                 .requestMatchers(HttpMethod.GET, "/getuserbyid/**", "/getuserbyemail/**").hasAnyAuthority("ADMIN", "USER")
-               
-
                 
                 .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/about-us/**", "/contact-us").hasAuthority("ADMIN")
@@ -60,29 +62,17 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/product/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/product/specifications/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/product/specifications/**").hasAuthority("ADMIN")
-
                 .requestMatchers(HttpMethod.POST, "/product").hasAuthority("ADMIN")
-                
-                .requestMatchers(HttpMethod.PUT, "/product/{id}/reactivate").hasAuthority("ADMIN")
-                
-                
+                .requestMatchers(HttpMethod.PUT, "/product/{id}/reactivate").hasAuthority("ADMIN")               
                 .requestMatchers(HttpMethod.PUT, "/product/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/product/**").hasAuthority("ADMIN")
-
-           
                 .requestMatchers(HttpMethod.GET, "/product/getallproducts", "/product/**").permitAll()
-
-            
-                .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
-                .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
 
                 .requestMatchers(HttpMethod.POST, "/cart/user/add").hasRole("USER")
                 .requestMatchers(HttpMethod.GET, "/cart/user/items").hasRole("USER")
                 .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
                 .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
                 .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
-                
-                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
 
                 .anyRequest().authenticated()
             )

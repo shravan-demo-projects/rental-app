@@ -146,12 +146,12 @@ public class User {
 
 	    private String lastName;
 	    
+	    @Column(unique = true)
 	    private String phoneNumber;
 
 	    @Column(unique = true)
 	    private String email;
 
-	    @Column(unique = true)
 	    private String password;
 
 	    private boolean verified;

@@ -58,7 +58,7 @@ public class ProductController {
         return productService.getSpecification(id);
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> addProduct(
             @RequestPart("productDto") ProductDto dto,
@@ -68,7 +68,8 @@ public class ProductController {
         return productService.addProduct(dto, files);
     }
     
-    @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> updateProduct(
             @PathVariable Long id,
             @RequestPart("productDto") ProductDto dto,
@@ -92,7 +93,7 @@ public class ProductController {
     
     
     
-    @PutMapping("/{id}/reactivate")
+    @PutMapping("/reactivate/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> reactivateProduct(@PathVariable Long id) {
         return productService.reactivateProduct(id);

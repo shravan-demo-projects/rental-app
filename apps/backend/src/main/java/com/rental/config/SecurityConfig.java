@@ -39,40 +39,49 @@ public class SecurityConfig {
             			    "/swagger-ui/**",
             			    "/swagger-ui.html"
             			).permitAll()	
-   
-                .requestMatchers("/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/about-us", "/contact-us").permitAll()
-                .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
-                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
-                .requestMatchers(HttpMethod.GET, "/about-us-images/**", "/images/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
-                .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
-                .requestMatchers(HttpMethod.GET,"/hello").permitAll()
-                
-                .requestMatchers(HttpMethod.GET, "/getuserbyid/**", "/getuserbyemail/**").hasAnyAuthority("ADMIN", "USER")
-                
-                .requestMatchers(HttpMethod.POST, "/about-us", "/contact-us").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/about-us/**", "/contact-us").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/contact-us/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/about-us/details/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/contact-us/details/**").hasAuthority("ADMIN")
+                   
+                .requestMatchers(HttpMethod.POST, "/contact-us").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/contact-us").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/contact-us/{contactUsId}/field/{fieldId}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/about-us").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/about-us").hasAuthority("ADMIN")
 
-               
+              
+                .requestMatchers(HttpMethod.POST, "/auth/signup").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/signin").permitAll()
+                .requestMatchers(HttpMethod.GET, "/auth/verify-token").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll()
+
+                
                 .requestMatchers(HttpMethod.POST, "/product/specifications").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/product/specifications/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/product/specifications/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/product/specifications/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/product").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/product/{id}/reactivate").hasAuthority("ADMIN")               
-                .requestMatchers(HttpMethod.PUT, "/product/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/product/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/product/getallproducts", "/product/**").permitAll()
-
+                .requestMatchers(HttpMethod.PUT, "/product/specifications/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/product/specifications/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/product/specifications/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/product/").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/product/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/product/softdelete/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/product/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/product/reactivate/{id}").hasAuthority("ADMIN")
+               
+                .requestMatchers(HttpMethod.GET, "/product/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/product/getallproducts").permitAll()
+                
+                .requestMatchers(HttpMethod.GET, "/contact-us").permitAll()
+                .requestMatchers(HttpMethod.POST, "/contact-us/submit").permitAll()
+                .requestMatchers(HttpMethod.GET, "/about-us").permitAll()
+                .requestMatchers(HttpMethod.GET, "/hello").permitAll()
+                .requestMatchers(HttpMethod.GET, "/getuserbyid/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/getuserbyemail").permitAll()
+               
                 .requestMatchers(HttpMethod.POST, "/cart/user/add").hasRole("USER")
                 .requestMatchers(HttpMethod.GET, "/cart/user/items").hasRole("USER")
                 .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
-                .requestMatchers(HttpMethod.PUT, "/cart/update/**").hasRole("USER")
-                .requestMatchers(HttpMethod.DELETE, "/cart/delete/**").hasRole("USER")
+                .requestMatchers(HttpMethod.PUT, "/cart/update/{cartItemId}").hasRole("USER")
+                .requestMatchers(HttpMethod.DELETE, "/cart/delete/{cartItemId}").hasRole("USER")
+
+                .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
+                .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
 
                 .anyRequest().authenticated()
             )

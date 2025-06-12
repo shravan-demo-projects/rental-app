@@ -1,6 +1,7 @@
 package com.rental.serviceimpl;
 
 import java.io.File;
+
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -57,9 +58,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired 
     private ProductSpecificationRepository specRepo;
+    
+    @Autowired
+    private S3Service s3Service; 
 
-    @Value("${file.upload-dir}")
-    private String uploadDir;
+//    @Value("${file.upload-dir}")
+//    private String uploadDir;
 
     @Override
     public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto) {
@@ -100,6 +104,94 @@ public class ProductServiceImpl implements ProductService {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files) {
+//        return specRepo.findById(dto.getSpecificationId())
+//                .map(spec -> {
+//                    Product product = mapToEntity(dto);
+//                    product.setSpecification(spec);
+//                    product.setCreatedAt(LocalDateTime.now());
+//                    product.setUpdatedAt(LocalDateTime.now());
+//                    product.setIsActive(true);
+//
+//                    Set<String> allImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
+//
+//                    if (files != null && files.length > 0) {
+//                        for (MultipartFile file : files) {
+//                            if (!file.isEmpty()) {
+//                                String originalFilename = file.getOriginalFilename();
+//                                String extension = getFileExtension(originalFilename).toLowerCase();
+//                                if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+//                                    return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+//                                }
+//                                try {
+//                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
+//                                    File dir = new File(uploadDir);
+//                                    if (!dir.exists()) dir.mkdirs();
+//                                    File destination = new File(uploadDir + newFileName);
+//                                    file.transferTo(destination);
+//                                    String imageUrl = "/images/" + newFileName;
+//
+//                                    allImages.add(imageUrl);
+//                                } catch (IOException e) {
+//                                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                                            .body("File upload error: " + e.getMessage());
+//                                }
+//                            }
+//                        }
+//                    }
+//
+//                    product.setImages(allImages);
+//                    productRepo.save(product);
+//                    logger.info("Product '{}' added with images.", product.getName());
+//                    return ResponseEntity.status(HttpStatus.CREATED).body("Product added successfully.");
+//                })
+//                .orElseGet(() -> ResponseEntity.badRequest().body("Specification not found"));
+//    }
+//
+//    private String getFileExtension(String filename) {
+//        return filename.substring(filename.lastIndexOf('.') + 1);
+//    }
+//    
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files) {
+//        return productRepo.findById(id)
+//                .map(product -> {
+//                    updateProduct(product, dto);
+//
+//             
+//                    Set<String> updatedImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
+//                    if (files != null && files.length > 0) {
+//                        for (MultipartFile file : files) {
+//                            if (!file.isEmpty()) {
+//                                try {
+//                                    String extension = getFileExtension(file.getOriginalFilename());
+//                                    if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+//                                        return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+//                                    }
+//                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
+//                                    File dest = new File(uploadDir + newFileName);
+//                                    file.transferTo(dest);
+//                                    updatedImages.add("/images/" + newFileName);
+//                                } catch (IOException e) {
+//                                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                                            .body("File upload failed: " + e.getMessage());
+//                                }
+//                            }
+//                        }
+//                    }
+//
+//                    product.setImages(updatedImages);
+//                    product.setUpdatedAt(LocalDateTime.now());
+//                    productRepo.save(product);
+//                    return ResponseEntity.ok("Product updated successfully.");
+//                })
+//                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
+//    }
+
+    
     @Override
     @Transactional
     public ResponseEntity<String> addProduct(ProductDto dto, MultipartFile[] files) {
@@ -122,13 +214,8 @@ public class ProductServiceImpl implements ProductService {
                                     return ResponseEntity.badRequest().body("Invalid file format: " + extension);
                                 }
                                 try {
-                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
-                                    File dir = new File(uploadDir);
-                                    if (!dir.exists()) dir.mkdirs();
-                                    File destination = new File(uploadDir + newFileName);
-                                    file.transferTo(destination);
-                                    String imageUrl = "/images/" + newFileName;
-
+                                    // Upload to S3 under "product-images" folder
+                                    String imageUrl = s3Service.uploadFile(file, "product-images");
                                     allImages.add(imageUrl);
                                 } catch (IOException e) {
                                     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -149,7 +236,7 @@ public class ProductServiceImpl implements ProductService {
     private String getFileExtension(String filename) {
         return filename.substring(filename.lastIndexOf('.') + 1);
     }
-    
+
     @Override
     @Transactional
     public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files) {
@@ -157,7 +244,6 @@ public class ProductServiceImpl implements ProductService {
                 .map(product -> {
                     updateProduct(product, dto);
 
-             
                     Set<String> updatedImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
                     if (files != null && files.length > 0) {
                         for (MultipartFile file : files) {
@@ -167,10 +253,9 @@ public class ProductServiceImpl implements ProductService {
                                     if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
                                         return ResponseEntity.badRequest().body("Invalid file format: " + extension);
                                     }
-                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
-                                    File dest = new File(uploadDir + newFileName);
-                                    file.transferTo(dest);
-                                    updatedImages.add("/images/" + newFileName);
+                                    // Upload to S3 under "product-images" folder
+                                    String imageUrl = s3Service.uploadFile(file, "product-images");
+                                    updatedImages.add(imageUrl);
                                 } catch (IOException e) {
                                     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                                             .body("File upload failed: " + e.getMessage());
@@ -186,7 +271,27 @@ public class ProductServiceImpl implements ProductService {
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
     }
+    
+    //======
+    
+    @Override
+    @Transactional
+    public ResponseEntity<String> deleteProduct(Long id) {
+        Product product = productRepo.findById(id).orElseThrow(() -> new RuntimeException("Product Not Found"));
 
+        // Delete images from S3 before deleting the product
+        if (product.getImages() != null) {
+            for (String imageUrl : product.getImages()) {
+                s3Service.deleteFile(imageUrl);
+            }
+        }
+
+        productRepo.delete(product);
+
+        return new ResponseEntity<String>("Product Deleted Successfully", HttpStatus.OK);
+    }
+    
+    //=========
 
     @Override
     @Transactional
@@ -204,17 +309,17 @@ public class ProductServiceImpl implements ProductService {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
     }
 
-    @Override
-    @Transactional
-	public ResponseEntity<String> deleteProduct(Long id) {
-		
-    	Product product =productRepo.findById(id).orElseThrow(()-> new RuntimeException("Product Not Found"));
-    	
-    	productRepo.delete(product);
-    	
-    	return new ResponseEntity<String>("Product Deleted Successfully",HttpStatus.OK);
-    	
-	}
+//    @Override
+//    @Transactional
+//	public ResponseEntity<String> deleteProduct(Long id) {
+//		
+//    	Product product =productRepo.findById(id).orElseThrow(()-> new RuntimeException("Product Not Found"));
+//    	
+//    	productRepo.delete(product);
+//    	
+//    	return new ResponseEntity<String>("Product Deleted Successfully",HttpStatus.OK);
+//    	
+//	}
     
     @Override
     @Transactional

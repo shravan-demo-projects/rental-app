@@ -67,7 +67,6 @@ public class AuthServiceImpl implements AuthService{
             }
         }
 
-
         User user = new User();
         user.setFirstName(firstName);
         user.setLastName(lastName);
@@ -93,6 +92,7 @@ public class AuthServiceImpl implements AuthService{
         vt.setToken(token);
         vt.setUser(user);
         vt.setExpiryDate(LocalDateTime.now().plusHours(1));
+        
         tokenRepo.save(vt);
 
         emailService.sendVerificationEmail(email, token, roles);

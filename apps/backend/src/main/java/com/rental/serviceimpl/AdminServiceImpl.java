@@ -42,8 +42,11 @@ public class AdminServiceImpl implements AdminService {
     @Autowired
     private AboutUsRepository aboutUsRepo;
     
-    @Value("${file.upload-dir.about-us}")
-    private String uploadDir;
+    @Autowired
+    private S3Service s3Service; 
+    
+//    @Value("${file.upload-dir.about-us}")
+//    private String uploadDir;
 
     public ResponseEntity<String> createContactUs(ContactUsDto contactUsDto) {
         logger.info("Attempting to create Contact Us");
@@ -182,17 +185,117 @@ public class AdminServiceImpl implements AdminService {
         return new ResponseEntity<>("Form field deleted successfully", HttpStatus.OK);
     }
     
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> createAboutUs(AboutUsDto dto, MultipartFile file) {
+//    	
+//    	 logger.info("Attempting to create About Us");
+//
+//         if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
+//             logger.warn("About Us already exists. Cannot create another one.");
+//             return new ResponseEntity<>("About Us already exists", HttpStatus.CONFLICT);
+//         }
+//    	
+//        AboutUs aboutUs = new AboutUs();
+//
+//        aboutUs.setTitle(dto.getTitle());
+//        aboutUs.setDescription(dto.getDescription());
+//
+//        if (file != null && !file.isEmpty()) {
+//            String originalFilename = file.getOriginalFilename();
+//            String extension = getFileExtension(originalFilename).toLowerCase();
+//            if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+//                return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+//            }
+//            try {
+//                String newFileName = UUID.randomUUID().toString() + "." + extension;
+//                File dir = new File(uploadDir);
+//                if (!dir.exists()) dir.mkdirs();
+//                File destination = new File(uploadDir + newFileName);
+//                file.transferTo(destination);
+//                String image = "/about-us-images/" + newFileName; 
+//                aboutUs.setImage(image);
+//            } catch (IOException e) {
+//                logger.error("Error uploading image", e);
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                        .body("File upload error: " + e.getMessage());
+//            }
+//        }
+//        
+//        aboutUs.setOurMission(dto.getOurMission());
+//        aboutUs.setOurVision(dto.getOurVision());
+//        aboutUs.setOurStory(dto.getOurStory());
+//
+//        aboutUsRepo.save(aboutUs);
+//        logger.info("AboutUs added with image.");
+//        return ResponseEntity.status(HttpStatus.CREATED).body("AboutUs added successfully.");
+//    }
+//    
+//    private String getFileExtension(String filename) {
+//        return filename.substring(filename.lastIndexOf('.') + 1);
+//    }
+//    
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> updateAboutUs(AboutUsDto dto, MultipartFile file) {
+//    	
+//    	 logger.info("Attempting to update About Us");
+//
+//         Optional<AboutUs> optionalContactUs = aboutUsRepo.findTopByOrderByIdDesc();
+//
+//         if (optionalContactUs.isEmpty()) {
+//             logger.warn("No existing About Us found to update");
+//             return new ResponseEntity<>("No About Us entry found to update", HttpStatus.NOT_FOUND);
+//         }
+//
+//        AboutUs aboutUs = optionalContactUs.get();
+//
+//        aboutUs.setTitle(dto.getTitle());
+//        aboutUs.setDescription(dto.getDescription());
+//
+//        if (file != null && !file.isEmpty()) {
+//            String originalFilename = file.getOriginalFilename();
+//            String extension = getFileExtension(originalFilename).toLowerCase();
+//            if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
+//                return ResponseEntity.badRequest().body("Invalid file format: " + extension);
+//            }
+//
+//            try {
+//                String newFileName = UUID.randomUUID().toString() + "." + extension;
+//                File dir = new File(uploadDir);
+//                if (!dir.exists()) dir.mkdirs();
+//                File destination = new File(uploadDir + newFileName);
+//                file.transferTo(destination);
+//                String image = "/about-us-images/" + newFileName;
+//                aboutUs.setImage(image);
+//            } catch (IOException e) {
+//                logger.error("Error updating image", e);
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                        .body("File upload error: " + e.getMessage());
+//            }
+//        }
+//        aboutUs.setOurMission(dto.getOurMission());
+//        aboutUs.setOurVision(dto.getOurVision());
+//        aboutUs.setOurStory(dto.getOurStory());
+//
+//        aboutUsRepo.save(aboutUs);
+//        logger.info("AboutUs updated with image.");
+//        return ResponseEntity.ok("AboutUs updated successfully.");
+//    }
+
+    
     @Override
     @Transactional
     public ResponseEntity<String> createAboutUs(AboutUsDto dto, MultipartFile file) {
-    	
+
     	 logger.info("Attempting to create About Us");
 
          if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
              logger.warn("About Us already exists. Cannot create another one.");
              return new ResponseEntity<>("About Us already exists", HttpStatus.CONFLICT);
          }
-    	
+
         AboutUs aboutUs = new AboutUs();
 
         aboutUs.setTitle(dto.getTitle());
@@ -205,20 +308,16 @@ public class AdminServiceImpl implements AdminService {
                 return ResponseEntity.badRequest().body("Invalid file format: " + extension);
             }
             try {
-                String newFileName = UUID.randomUUID().toString() + "." + extension;
-                File dir = new File(uploadDir);
-                if (!dir.exists()) dir.mkdirs();
-                File destination = new File(uploadDir + newFileName);
-                file.transferTo(destination);
-                String image = "/about-us-images/" + newFileName; 
-                aboutUs.setImage(image);
+                // Upload to S3 under "about-us-images" folder
+                String imageUrl = s3Service.uploadFile(file, "about-us-images");
+                aboutUs.setImage(imageUrl);
             } catch (IOException e) {
                 logger.error("Error uploading image", e);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                         .body("File upload error: " + e.getMessage());
             }
         }
-        
+
         aboutUs.setOurMission(dto.getOurMission());
         aboutUs.setOurVision(dto.getOurVision());
         aboutUs.setOurStory(dto.getOurStory());
@@ -227,26 +326,26 @@ public class AdminServiceImpl implements AdminService {
         logger.info("AboutUs added with image.");
         return ResponseEntity.status(HttpStatus.CREATED).body("AboutUs added successfully.");
     }
-    
+
     private String getFileExtension(String filename) {
         return filename.substring(filename.lastIndexOf('.') + 1);
     }
-    
+
 
     @Override
     @Transactional
     public ResponseEntity<String> updateAboutUs(AboutUsDto dto, MultipartFile file) {
-    	
+
     	 logger.info("Attempting to update About Us");
 
-         Optional<AboutUs> optionalContactUs = aboutUsRepo.findTopByOrderByIdDesc();
+         Optional<AboutUs> optionalAboutUs = aboutUsRepo.findTopByOrderByIdDesc();
 
-         if (optionalContactUs.isEmpty()) {
+         if (optionalAboutUs.isEmpty()) {
              logger.warn("No existing About Us found to update");
              return new ResponseEntity<>("No About Us entry found to update", HttpStatus.NOT_FOUND);
          }
 
-        AboutUs aboutUs = optionalContactUs.get();
+        AboutUs aboutUs = optionalAboutUs.get();
 
         aboutUs.setTitle(dto.getTitle());
         aboutUs.setDescription(dto.getDescription());
@@ -259,13 +358,13 @@ public class AdminServiceImpl implements AdminService {
             }
 
             try {
-                String newFileName = UUID.randomUUID().toString() + "." + extension;
-                File dir = new File(uploadDir);
-                if (!dir.exists()) dir.mkdirs();
-                File destination = new File(uploadDir + newFileName);
-                file.transferTo(destination);
-                String image = "/about-us-images/" + newFileName;
-                aboutUs.setImage(image);
+                // Delete old image from S3 if it exists
+                if (aboutUs.getImage() != null && !aboutUs.getImage().isEmpty()) {
+                    s3Service.deleteFile(aboutUs.getImage());
+                }
+                // Upload new image to S3 under "about-us-images" folder
+                String imageUrl = s3Service.uploadFile(file, "about-us-images");
+                aboutUs.setImage(imageUrl);
             } catch (IOException e) {
                 logger.error("Error updating image", e);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -291,7 +390,7 @@ public class AdminServiceImpl implements AdminService {
             dto.setId(aboutUs.getId());
             dto.setTitle(aboutUs.getTitle());
             dto.setDescription(aboutUs.getDescription());
-            dto.setImage(aboutUs.getImage());
+            dto.setImage(aboutUs.getImage()); // This will now contain the S3 URL
             dto.setOurMission(aboutUs.getOurMission());
             dto.setOurVision(aboutUs.getOurVision());
             dto.setOurStory(aboutUs.getOurStory());
@@ -301,6 +400,27 @@ public class AdminServiceImpl implements AdminService {
 
         return ResponseEntity.ok(aboutUsDtoList);
     }
+    
+//    @Override
+//    public ResponseEntity<List<AboutUsDto>> getAllAboutUs() {
+//        List<AboutUs> aboutUsList = aboutUsRepo.findAll();
+//        List<AboutUsDto> aboutUsDtoList = new ArrayList<>();
+//
+//        for (AboutUs aboutUs : aboutUsList) {
+//            AboutUsDto dto = new AboutUsDto();
+//            dto.setId(aboutUs.getId());
+//            dto.setTitle(aboutUs.getTitle());
+//            dto.setDescription(aboutUs.getDescription());
+//            dto.setImage(aboutUs.getImage());
+//            dto.setOurMission(aboutUs.getOurMission());
+//            dto.setOurVision(aboutUs.getOurVision());
+//            dto.setOurStory(aboutUs.getOurStory());
+//
+//            aboutUsDtoList.add(dto);
+//        }
+//
+//        return ResponseEntity.ok(aboutUsDtoList);
+//    }
 
     
 

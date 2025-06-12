@@ -68,7 +68,7 @@ jobs:
 
       - name: Pull latest code and restart services on EC2
         run: |
-          ssh ${{ secrets.EC2_HOST }} << 'EOF'
+          ssh ubuntu@13.233.167.85 << 'EOF'
             cd /home/ubuntu/rental-app
             git pull origin shivam-shravan-test
             cd apps/backend

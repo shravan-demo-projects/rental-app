@@ -13,19 +13,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # - name: Set up SSH and known_hosts
-      #   run: |
-      #     mkdir -p ~/.ssh
-      #     echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
-      #     chmod 600 ~/.ssh/id_rsa
-
-      #     # Extract hostname from EC2_HOST
-      #     HOST=$(echo "${{ secrets.EC2_HOST }}" | cut -d'@' -f2)
-
-      #     # Add EC2 IP to known_hosts
-      #     ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
-
-      - name: Set up test SSH key
+      - name: Set up SSH with static known_hosts
         run: |
           mkdir -p ~/.ssh
           echo "-----BEGIN RSA PRIVATE KEY-----
@@ -54,17 +42,11 @@ jobs:
           kGFpAoGAPY0/bAKdbEMLOTUYLJQcpfI3s5pREnSNbWbDG8+Bw2hm91FUG/pZsd2G
           WxL2YokOQwU4Y/tp+Q7/cgwnddlUTuSvPGTGlGM6cHgXsskzLUqDlwlXYkSCMRau
           BE+zyB9+GdbBWAjarqZXvSGZG28pNjaVwxM/OFwfb4B1Y+CDPts=
-          -----END RSA PRIVATE KEY-----% " > ~/.ssh/id_rsa
+          -----END RSA PRIVATE KEY-----" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H 13.233.167.85>> ~/.ssh/known_hosts
 
-
-    # - name: Set up SSH
-    #   run: |
-    #     mkdir -p ~/.ssh
-    #     echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
-    #     chmod 600 ~/.ssh/id_rsa
-    #     ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+          # Add known host directly (no ssh-keyscan needed)
+          echo "13.233.167.85 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDcspRXG9iPHSWB1Vas1Pfxnx8BERJpX4MWMePITAbQUHafSDo8yE4sUUbTBRpwM7mpRGskLcQpEL2QTrNft0fOP7ciAva046uGtsTnf0f9/Q83FD3wKdUHTD/RXb/r4R+m5Tq+KqtfSS8XYljNOFShWa9TY6T4yU7O4ozTJHzg++uJbSQcoX82MG9YQhtVd95x5yWA8IDMgBlrtWZLylDhFWVYOZ0Tsrq6Rawq3JrOk1ZHVeTifbKEEBHioq7stNegvuovKCsyeO/j2ssIbZYGYmdHwaCJDQiflrI6j1l976aVxlMWkk5AiIuGb3hqF27Swwc2lBJrm8KVOAvZnprihckt0os/qMYw2KG1aMC8qG5CSZawg8RtMuBC+B7MnvkFJryolRnKNudMUJgy6nybGbmfTTZfi3PnFLjhEwmBtwHJsp2/IjaLWBX91umuBsFtD7YQjkVqMDJld8k/VdCdjnp2IfMDMo7wW4PgQggRNwsribcwLE5y19UKxQ7ifX8=" >> ~/.ssh/known_hosts
 
       - name: Pull latest code and restart services on EC2
         run: |

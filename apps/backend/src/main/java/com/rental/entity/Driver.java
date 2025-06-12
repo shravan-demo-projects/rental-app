@@ -2,6 +2,7 @@ package com.rental.entity;
 
 import java.time.LocalDate;
 
+
 import com.rental.enums.Gender;
 import com.rental.enums.USState;
 

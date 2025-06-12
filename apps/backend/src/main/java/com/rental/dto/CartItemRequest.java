@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class CartItemRequest {
+	
     @NotNull(message = "Product ID cannot be null")
     @Positive(message = "Product ID must be positive")
     private Long productId;

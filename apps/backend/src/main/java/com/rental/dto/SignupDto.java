@@ -25,7 +25,12 @@ public class SignupDto {
     
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
+    @Pattern(
+        regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$",
+        message = "Email must be a valid format like user@example.com"
+    )
     private String email;
+
 
     @NotBlank(message = "Password is required")
     @Pattern(

@@ -10,24 +10,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    - name: Set up SSH
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
-        ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+      - name: Set up SSH and known_hosts
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
 
-    - name: Pull latest code and restart services on EC2
-      run: |
-        ssh ${{ secrets.EC2_HOST }} << 'EOF'
-          cd /home/ubuntu/rental-app
-          git pull origin shivam-shravan-test
-          cd apps/backend
-          mvn clean install -DskipTests
-          cd ../..
-          docker-compose down
-          docker-compose up -d --build
-        EOF
+          # Extract hostname from EC2_HOST (removes 'ubuntu@' if present)
+          HOST=$(echo "${{ secrets.EC2_HOST }}" | cut -d'@' -f2)
+
+          # Add EC2 IP to known_hosts
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+    # - name: Set up SSH
+    #   run: |
+    #     mkdir -p ~/.ssh
+    #     echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+    #     chmod 600 ~/.ssh/id_rsa
+    #     ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Pull latest code and restart services on EC2
+        run: |
+          ssh ${{ secrets.EC2_HOST }} << 'EOF'
+            cd /home/ubuntu/rental-app
+            git pull origin shivam-shravan-test
+            cd apps/backend
+            mvn clean install -DskipTests
+            cd ../..
+            docker-compose down
+            docker-compose up -d --build
+          EOF

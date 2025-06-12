@@ -13,17 +13,51 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Set up SSH and known_hosts
+      # - name: Set up SSH and known_hosts
+      #   run: |
+      #     mkdir -p ~/.ssh
+      #     echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+      #     chmod 600 ~/.ssh/id_rsa
+
+      #     # Extract hostname from EC2_HOST
+      #     HOST=$(echo "${{ secrets.EC2_HOST }}" | cut -d'@' -f2)
+
+      #     # Add EC2 IP to known_hosts
+      #     ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Set up test SSH key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          echo "-----BEGIN RSA PRIVATE KEY-----
+          MIIEogIBAAKCAQEAnoBxNYFR9vcfdVNYKJ6FuZ65mA3uNRYq27sNLeKDpclHmAVu
+          MigOhzqu+QonGRzaAa3D/OSW1s/Rs2IEffLCtfb0QV1Xo1gx7CF5C8PX/twwJIED
+          V9Vqv1jin+gW9ss8Zo9Kkg9n8Ng5XAkDhyxQC/nBMht6l6m+ns1u/w3RiHMRttin
+          mmgHrkQXChoXPOH9Uppd/9uocVK+9x2hJdz2PNUFgu8eM9tvBTStLunHXLA2dgYc
+          UJ3gufFPegDDvgQEai5Zr62Z3jiE8+SvfUF8LtltJOsHLm1OUK5mcVXJPqOosRAN
+          7FdmhZ1TvklcqGApQ5VWjU0KBry67J/s3XJoVwIDAQABAoIBAG46cwC7y83NtMH6
+          UUAGZoddXELjxTqEDRA8uIClm9pK7ZBKjoUxGFFxPUgSiHhNeUtblgYkzsXbR0HS
+          M7+HeWPkt59Rk+YUKrvF15GYBHnIlW59jl6iHBewcAK2/Glrk7jbhAep0SZMqS9Z
+          UWvLJGv/qBz5wTsCIH/97GhSKtsR2u1RjC0a/ZL/IwVbSILNVPOptAL/mhCHualg
+          reBDO+kwG80eeu8ifunpSxw+6D0a6CEXZ8rF6z6YALbByISH0pSw8LL1vpNKqTjR
+          FQ9XisvhdHGFJK6TZpFxnr90UOkG3z+A4BDMGFWpDDPruZ/sc9ITaXcGRmXeQGz1
+          49VVhtECgYEA0PWKv3XAv7JGHf1TyidG/td7EjwyWcA9zXDF26dSId71ggXb33Se
+          oqY8efl0mN3/gE+Zdqh/1Y1hRFY4zI3IjmeHpgTiRDpjHOahUntwubBPXa5qu49w
+          EGYp9rE8BmO4UIoj55OiBpPsusrKs/Opc7qwmOHAgWLR+cStAlGByu8CgYEAwi8B
+          NKh5i3oJRh290JSWPOsHb/SZAcMp549T81haQ+BB4cQ0oxgzXglbJvvFvGv9rCs/
+          DM3Kk679lmq/WQbhBH2Vq1aBS6t6EsM5ubd76/plPAE6mDP4d3qG86mA7JNIcrCL
+          2GuAaw+uh/53BFpK/YGeTWXPtvkZSeLjQe1P2RkCgYAS4o4mnZrM+Gyz2yhOddxJ
+          venGjSAz0lcDkTSglG+s1fy0QplLibuokYOXtn7eLfoge5EwEyxyfXOT/ILnoczF
+          af/tdjWI2woIG6Pq03MtpQyXN+M3jlAfe0xBmmUFYs/On519GW+kTowvmZJWTyg6
+          aF37gzOlveuiOi80rW8giwKBgBKIh/XtqoQcZqwxhH9W3yv7Rp9x2fSoGuTF8j5E
+          jYDy83bH0jpKwgRUokWLPCkqqXB4RDFFpvMHfZ6Qm6i0ll9mWRWcUQTW3fTSezz1
+          fTddk7HxcBU8yJcms6Cn6e0qdXy0yvQh9oTBX2gNanCY6ZVefKxobjXJepdpt0UA
+          kGFpAoGAPY0/bAKdbEMLOTUYLJQcpfI3s5pREnSNbWbDG8+Bw2hm91FUG/pZsd2G
+          WxL2YokOQwU4Y/tp+Q7/cgwnddlUTuSvPGTGlGM6cHgXsskzLUqDlwlXYkSCMRau
+          BE+zyB9+GdbBWAjarqZXvSGZG28pNjaVwxM/OFwfb4B1Y+CDPts=
+          -----END RSA PRIVATE KEY-----% " > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H 13.233.167.85>> ~/.ssh/known_hosts
 
-          # Extract hostname from EC2_HOST (removes 'ubuntu@' if present)
-          HOST=$(echo "${{ secrets.EC2_HOST }}" | cut -d'@' -f2)
-
-          # Add EC2 IP to known_hosts
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
 
     # - name: Set up SSH
     #   run: |

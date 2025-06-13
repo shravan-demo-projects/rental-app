@@ -114,7 +114,9 @@ public class ProductServiceImpl implements ProductService {
 //                    product.setCreatedAt(LocalDateTime.now());
 //                    product.setUpdatedAt(LocalDateTime.now());
 //                    product.setIsActive(true);
-//
+//                    
+//                    
+//                    logger.info("fileName test");
 //                    Set<String> allImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
 //
 //                    if (files != null && files.length > 0) {
@@ -125,6 +127,8 @@ public class ProductServiceImpl implements ProductService {
 //                                if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
 //                                    return ResponseEntity.badRequest().body("Invalid file format: " + extension);
 //                                }
+//                                logger.info("fileName : {}",originalFilename);
+//                                
 //                                try {
 //                                    String newFileName = UUID.randomUUID().toString() + "." + extension;
 //                                    File dir = new File(uploadDir);
@@ -274,22 +278,22 @@ public class ProductServiceImpl implements ProductService {
     
     //======
     
-    @Override
-    @Transactional
-    public ResponseEntity<String> deleteProduct(Long id) {
-        Product product = productRepo.findById(id).orElseThrow(() -> new RuntimeException("Product Not Found"));
-
-        // Delete images from S3 before deleting the product
-        if (product.getImages() != null) {
-            for (String imageUrl : product.getImages()) {
-                s3Service.deleteFile(imageUrl);
-            }
-        }
-
-        productRepo.delete(product);
-
-        return new ResponseEntity<String>("Product Deleted Successfully", HttpStatus.OK);
-    }
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> deleteProduct(Long id) {
+//        Product product = productRepo.findById(id).orElseThrow(() -> new RuntimeException("Product Not Found"));
+//
+//        // Delete images from S3 before deleting the product
+//        if (product.getImages() != null) {
+//            for (String imageUrl : product.getImages()) {
+//                s3Service.deleteFile(imageUrl);
+//            }
+//        }
+//
+//        productRepo.delete(product);
+//
+//        return new ResponseEntity<String>("Product Deleted Successfully", HttpStatus.OK);
+//    }
     
     //=========
 
@@ -309,17 +313,17 @@ public class ProductServiceImpl implements ProductService {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found."));
     }
 
-//    @Override
-//    @Transactional
-//	public ResponseEntity<String> deleteProduct(Long id) {
-//		
-//    	Product product =productRepo.findById(id).orElseThrow(()-> new RuntimeException("Product Not Found"));
-//    	
-//    	productRepo.delete(product);
-//    	
-//    	return new ResponseEntity<String>("Product Deleted Successfully",HttpStatus.OK);
-//    	
-//	}
+    @Override
+    @Transactional
+	public ResponseEntity<String> deleteProduct(Long id) {
+		
+    	Product product =productRepo.findById(id).orElseThrow(()-> new RuntimeException("Product Not Found"));
+    	
+    	productRepo.delete(product);
+    	
+    	return new ResponseEntity<String>("Product Deleted Successfully",HttpStatus.OK);
+    	
+	}
     
     @Override
     @Transactional

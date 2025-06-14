@@ -48,11 +48,10 @@ public class EmailService {
     }
 
  
-    public void sendContactFormSubmissionToSupport(String name, String email, String phone, String subject, String messageBody) {
+    public void sendContactFormSubmissionToSupport(String name, String email, String subject, String messageBody) {
         String fullMessage = "<p><strong>You have received a new contact form submission from the WheelAssist Rental website.</strong></p>" +
                 "<p><strong>Name:</strong> " + name + "<br>" +
                 "<strong>Email:</strong> " + email + "<br>" +
-                "<strong>Phone:</strong> " + phone + "<br>" +
                 "<strong>Subject:</strong> " + subject + "<br>" +
                 "<strong>Message:</strong><br>" + messageBody + "</p>" +
                 "<p>Please address this issue promptly.</p>";

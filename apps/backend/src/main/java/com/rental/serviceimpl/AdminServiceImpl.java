@@ -51,7 +51,6 @@ public class AdminServiceImpl implements AdminService {
         contactUs.setTitle(contactUsDto.getTitle());
         contactUs.setSubtitle(contactUsDto.getSubtitle());
         contactUs.setEmail(contactUsDto.getEmail());
-        contactUs.setPhone(contactUsDto.getPhone());
         contactUs.setAddress(contactUsDto.getAddress());
 
         List<ContactFormField> fields = contactUsDto.getFormFields().stream().map(fieldDto -> {
@@ -89,7 +88,6 @@ public class AdminServiceImpl implements AdminService {
         contactUs.setTitle(contactUsDto.getTitle());
         contactUs.setSubtitle(contactUsDto.getSubtitle());
         contactUs.setEmail(contactUsDto.getEmail());
-        contactUs.setPhone(contactUsDto.getPhone());
         contactUs.setAddress(contactUsDto.getAddress());
 
         contactUs.getFormFields().clear();  
@@ -124,7 +122,6 @@ public class AdminServiceImpl implements AdminService {
             dto.setTitle(contactUs.getTitle());
             dto.setSubtitle(contactUs.getSubtitle());
             dto.setEmail(contactUs.getEmail());
-            dto.setPhone(contactUs.getPhone());
             dto.setAddress(contactUs.getAddress());
             
            List<ContactFormField> listContactFormFields = contactUs.getFormFields();

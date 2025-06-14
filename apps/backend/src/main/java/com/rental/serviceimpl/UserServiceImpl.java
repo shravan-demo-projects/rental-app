@@ -53,7 +53,6 @@ public class UserServiceImpl implements UserService {
         submission.setFirstName(contactFormSubmissionDto.getFirstName());
         submission.setLastName(contactFormSubmissionDto.getLastName());
         submission.setEmail(contactFormSubmissionDto.getEmail());
-        submission.setPhone(contactFormSubmissionDto.getPhone());
         submission.setSubject(contactFormSubmissionDto.getSubject());
         submission.setMessage(contactFormSubmissionDto.getMessage());
 
@@ -65,7 +64,6 @@ public class UserServiceImpl implements UserService {
         emailService.sendContactFormSubmissionToSupport(
                 fullname,
                 contactFormSubmissionDto.getEmail(),
-                contactFormSubmissionDto.getPhone(),
                 contactFormSubmissionDto.getSubject(),
                 contactFormSubmissionDto.getMessage()
             );
@@ -88,7 +86,6 @@ public class UserServiceImpl implements UserService {
             dto.setTitle(contactUs.getTitle());
             dto.setSubtitle(contactUs.getSubtitle()); 
             dto.setEmail(contactUs.getEmail());
-            dto.setPhone(contactUs.getPhone());
             dto.setAddress(contactUs.getAddress());
             
             List<ContactFormFieldDto> fieldDtos = new ArrayList<>();

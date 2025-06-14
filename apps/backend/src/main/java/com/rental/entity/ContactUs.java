@@ -21,8 +21,6 @@ public class ContactUs {
     private String subtitle;
 
     private String email;
-    
-    private String phone;
 
     private String address;
 
@@ -71,16 +69,6 @@ public class ContactUs {
 	}
 
 
-	public String getPhone() {
-		return phone;
-	}
-
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
-
-
 	public String getAddress() {
 		return address;
 	}
@@ -99,6 +87,5 @@ public class ContactUs {
 	public void setFormFields(List<ContactFormField> formFields) {
 		this.formFields = formFields;
 	}
-    
-    
+
 }

@@ -19,8 +19,6 @@ public class ContactUsDto {
     @Email(message = "Invalid email format")
     private String email;
 
-    private String phone;
-
     @NotBlank(message = "Address is required")
     private String address;
 
@@ -59,14 +57,6 @@ public class ContactUsDto {
 		this.email = email;
 	}
 
-	public String getPhone() {
-		return phone;
-	}
-
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
-
 	public String getAddress() {
 		return address;
 	}
@@ -82,5 +72,5 @@ public class ContactUsDto {
 	public void setFormFields(List<ContactFormFieldDto> formFields) {
 		this.formFields = formFields;
 	}
-
+    
 }

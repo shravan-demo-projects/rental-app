@@ -87,7 +87,7 @@ public class AuthServiceImpl implements AuthService{
         VerificationToken vt = new VerificationToken();
         vt.setToken(token);
         vt.setUser(user);
-        vt.setExpiryDate(LocalDateTime.now().plusHours(1));
+        vt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
         
         tokenRepo.save(vt);
 

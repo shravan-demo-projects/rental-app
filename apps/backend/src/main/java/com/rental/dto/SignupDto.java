@@ -15,12 +15,6 @@ public class SignupDto {
     @Size(min = 2, max = 50, message = "Last name must be between 2 to 50 characters")
     private String lastName;
     
-    @NotBlank(message = "Phone number is required")
-    @Size(message = "Phone number must be 10 digits")
-    @Pattern(
-            regexp = "^(\\+1)?\\s*\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}$",
-            message = "Invalid Phone Number"
-        )
     private String phoneNumber;
     
     @NotBlank(message = "Email is required")

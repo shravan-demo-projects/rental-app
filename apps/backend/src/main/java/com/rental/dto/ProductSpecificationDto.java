@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class ProductSpecificationDto {
+	
+	private Long specificationsId;
 
     @NotBlank(message = "Weight capacity is required")
     @Size(max = 50, message = "Weight capacity must not exceed 50 characters")
@@ -71,6 +73,14 @@ public class ProductSpecificationDto {
     @NotBlank(message = "Country of origin is required")
     @Size(max = 50, message = "Country of origin must not exceed 50 characters")
     private String countryOfOrigin;
+
+	public Long getSpecificationsId() {
+		return specificationsId;
+	}
+
+	public void setSpecificationsId(Long specificationsId) {
+		this.specificationsId = specificationsId;
+	}
 
 	public String getWeightCapacity() {
 		return weightCapacity;

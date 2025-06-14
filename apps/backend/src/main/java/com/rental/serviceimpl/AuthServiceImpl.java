@@ -1,11 +1,9 @@
 package com.rental.serviceimpl;
 
 import java.time.LocalDateTime;
-
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import com.rental.entity.PasswordResetToken;
 import com.rental.entity.Role;
 import com.rental.entity.User;
@@ -193,6 +190,7 @@ public class AuthServiceImpl implements AuthService{
     	    return new ResponseEntity<>("Password reset successfully", HttpStatus.OK);
     	}
 
+	
     
     
 

@@ -1,24 +1,17 @@
 package com.rental.serviceimpl;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactFormFieldDto;
 import com.rental.dto.ContactUsDto;
@@ -44,10 +37,8 @@ public class AdminServiceImpl implements AdminService {
     
     @Autowired
     private S3Service s3Service; 
-    
-//    @Value("${file.upload-dir.about-us}")
-//    private String uploadDir;
 
+    @Override
     public ResponseEntity<String> createContactUs(ContactUsDto contactUsDto) {
         logger.info("Attempting to create Contact Us");
 
@@ -82,6 +73,7 @@ public class AdminServiceImpl implements AdminService {
         return new ResponseEntity<>("Successfully Created Contact Us", HttpStatus.CREATED);
     }
 
+    @Override
     public ResponseEntity<String> updateContactUs(ContactUsDto contactUsDto) {
         logger.info("Attempting to update Contact Us");
 
@@ -159,7 +151,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     
-    
+    @Override
     public ResponseEntity<String> deleteContactFormField(Long contactUsId, Long fieldId) {
         logger.info("Attempting to delete form field with id {} from Contact Us with id {}", fieldId, contactUsId);
 
@@ -185,106 +177,6 @@ public class AdminServiceImpl implements AdminService {
         return new ResponseEntity<>("Form field deleted successfully", HttpStatus.OK);
     }
     
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> createAboutUs(AboutUsDto dto, MultipartFile file) {
-//    	
-//    	 logger.info("Attempting to create About Us");
-//
-//         if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
-//             logger.warn("About Us already exists. Cannot create another one.");
-//             return new ResponseEntity<>("About Us already exists", HttpStatus.CONFLICT);
-//         }
-//    	
-//        AboutUs aboutUs = new AboutUs();
-//
-//        aboutUs.setTitle(dto.getTitle());
-//        aboutUs.setDescription(dto.getDescription());
-//
-//        if (file != null && !file.isEmpty()) {
-//            String originalFilename = file.getOriginalFilename();
-//            String extension = getFileExtension(originalFilename).toLowerCase();
-//            if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
-//                return ResponseEntity.badRequest().body("Invalid file format: " + extension);
-//            }
-//            try {
-//                String newFileName = UUID.randomUUID().toString() + "." + extension;
-//                File dir = new File(uploadDir);
-//                if (!dir.exists()) dir.mkdirs();
-//                File destination = new File(uploadDir + newFileName);
-//                file.transferTo(destination);
-//                String image = "/about-us-images/" + newFileName; 
-//                aboutUs.setImage(image);
-//            } catch (IOException e) {
-//                logger.error("Error uploading image", e);
-//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                        .body("File upload error: " + e.getMessage());
-//            }
-//        }
-//        
-//        aboutUs.setOurMission(dto.getOurMission());
-//        aboutUs.setOurVision(dto.getOurVision());
-//        aboutUs.setOurStory(dto.getOurStory());
-//
-//        aboutUsRepo.save(aboutUs);
-//        logger.info("AboutUs added with image.");
-//        return ResponseEntity.status(HttpStatus.CREATED).body("AboutUs added successfully.");
-//    }
-//    
-//    private String getFileExtension(String filename) {
-//        return filename.substring(filename.lastIndexOf('.') + 1);
-//    }
-//    
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> updateAboutUs(AboutUsDto dto, MultipartFile file) {
-//    	
-//    	 logger.info("Attempting to update About Us");
-//
-//         Optional<AboutUs> optionalContactUs = aboutUsRepo.findTopByOrderByIdDesc();
-//
-//         if (optionalContactUs.isEmpty()) {
-//             logger.warn("No existing About Us found to update");
-//             return new ResponseEntity<>("No About Us entry found to update", HttpStatus.NOT_FOUND);
-//         }
-//
-//        AboutUs aboutUs = optionalContactUs.get();
-//
-//        aboutUs.setTitle(dto.getTitle());
-//        aboutUs.setDescription(dto.getDescription());
-//
-//        if (file != null && !file.isEmpty()) {
-//            String originalFilename = file.getOriginalFilename();
-//            String extension = getFileExtension(originalFilename).toLowerCase();
-//            if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
-//                return ResponseEntity.badRequest().body("Invalid file format: " + extension);
-//            }
-//
-//            try {
-//                String newFileName = UUID.randomUUID().toString() + "." + extension;
-//                File dir = new File(uploadDir);
-//                if (!dir.exists()) dir.mkdirs();
-//                File destination = new File(uploadDir + newFileName);
-//                file.transferTo(destination);
-//                String image = "/about-us-images/" + newFileName;
-//                aboutUs.setImage(image);
-//            } catch (IOException e) {
-//                logger.error("Error updating image", e);
-//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                        .body("File upload error: " + e.getMessage());
-//            }
-//        }
-//        aboutUs.setOurMission(dto.getOurMission());
-//        aboutUs.setOurVision(dto.getOurVision());
-//        aboutUs.setOurStory(dto.getOurStory());
-//
-//        aboutUsRepo.save(aboutUs);
-//        logger.info("AboutUs updated with image.");
-//        return ResponseEntity.ok("AboutUs updated successfully.");
-//    }
-
-    
     @Override
     @Transactional
     public ResponseEntity<String> createAboutUs(AboutUsDto dto, MultipartFile file) {
@@ -308,7 +200,6 @@ public class AdminServiceImpl implements AdminService {
                 return ResponseEntity.badRequest().body("Invalid file format: " + extension);
             }
             try {
-                // Upload to S3 under "about-us-images" folder
                 String imageUrl = s3Service.uploadFile(file, "about-us-images");
                 aboutUs.setImage(imageUrl);
             } catch (IOException e) {
@@ -358,11 +249,9 @@ public class AdminServiceImpl implements AdminService {
             }
 
             try {
-                // Delete old image from S3 if it exists
                 if (aboutUs.getImage() != null && !aboutUs.getImage().isEmpty()) {
                     s3Service.deleteFile(aboutUs.getImage());
                 }
-                // Upload new image to S3 under "about-us-images" folder
                 String imageUrl = s3Service.uploadFile(file, "about-us-images");
                 aboutUs.setImage(imageUrl);
             } catch (IOException e) {
@@ -390,39 +279,15 @@ public class AdminServiceImpl implements AdminService {
             dto.setId(aboutUs.getId());
             dto.setTitle(aboutUs.getTitle());
             dto.setDescription(aboutUs.getDescription());
-            dto.setImage(aboutUs.getImage()); // This will now contain the S3 URL
+            dto.setImage(aboutUs.getImage());
             dto.setOurMission(aboutUs.getOurMission());
             dto.setOurVision(aboutUs.getOurVision());
             dto.setOurStory(aboutUs.getOurStory());
 
             aboutUsDtoList.add(dto);
         }
-
         return ResponseEntity.ok(aboutUsDtoList);
     }
-    
-//    @Override
-//    public ResponseEntity<List<AboutUsDto>> getAllAboutUs() {
-//        List<AboutUs> aboutUsList = aboutUsRepo.findAll();
-//        List<AboutUsDto> aboutUsDtoList = new ArrayList<>();
-//
-//        for (AboutUs aboutUs : aboutUsList) {
-//            AboutUsDto dto = new AboutUsDto();
-//            dto.setId(aboutUs.getId());
-//            dto.setTitle(aboutUs.getTitle());
-//            dto.setDescription(aboutUs.getDescription());
-//            dto.setImage(aboutUs.getImage());
-//            dto.setOurMission(aboutUs.getOurMission());
-//            dto.setOurVision(aboutUs.getOurVision());
-//            dto.setOurStory(aboutUs.getOurStory());
-//
-//            aboutUsDtoList.add(dto);
-//        }
-//
-//        return ResponseEntity.ok(aboutUsDtoList);
-//    }
-
-    
-
+ 
 }
 

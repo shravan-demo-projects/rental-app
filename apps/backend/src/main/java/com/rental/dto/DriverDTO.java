@@ -1,11 +1,9 @@
 package com.rental.dto;
 
 import java.time.LocalDate;
-
 import com.rental.enums.Gender;
 import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;

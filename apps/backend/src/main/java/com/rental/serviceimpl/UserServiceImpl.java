@@ -2,17 +2,13 @@ package com.rental.serviceimpl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactFormFieldDto;
 import com.rental.dto.ContactFormSubmissionDto;
@@ -28,8 +24,6 @@ import com.rental.repository.ContactUsRepository;
 import com.rental.repository.UserRepository;
 import com.rental.service.EmailService;
 import com.rental.service.UserService;
-
-import jakarta.validation.Valid;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -50,8 +44,6 @@ public class UserServiceImpl implements UserService {
     
     @Autowired
     private UserRepository userRepo;
-    
-    
     
     
     public ResponseEntity<String> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto) {
@@ -143,14 +135,12 @@ public class UserServiceImpl implements UserService {
         return new ResponseEntity<>(listAboutUsDtos, HttpStatus.OK);
     }
 
-
 	public ResponseEntity<User> getUser(Long id) {
 		
 		User user=userRepo.findById(id).orElseThrow(()-> new UsernameNotFoundException("User Not Found with the id"));
 		
 		return new ResponseEntity<User>(user,HttpStatus.OK);
 	}
-
 
 	public ResponseEntity<User> getUserByEmail(String email) {
 		
@@ -160,9 +150,5 @@ public class UserServiceImpl implements UserService {
 		
 	}
 
-
-
-
-	
 }
 

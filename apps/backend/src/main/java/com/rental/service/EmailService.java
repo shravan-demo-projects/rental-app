@@ -1,17 +1,12 @@
- 
- package com.rental.service;
+package com.rental.service;
  
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-
 import com.rental.entity.Role;
-
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
  

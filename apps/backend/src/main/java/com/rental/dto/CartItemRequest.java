@@ -51,7 +51,5 @@ public class CartItemRequest {
 	public void setUserId(Long userId) {
 		this.userId = userId;
 	}
-    
-    
-
+   
 }

@@ -1,10 +1,8 @@
 package com.rental.dto;
 
 import java.math.BigDecimal;
-
 import java.time.LocalDateTime;
 import java.util.Set;
-
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

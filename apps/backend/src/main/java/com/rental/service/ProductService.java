@@ -1,7 +1,5 @@
 package com.rental.service;
 import org.springframework.data.domain.Page;
-
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,9 +8,8 @@ import com.rental.dto.ProductSpecificationDto;
 
 
 public interface ProductService {
-//	    public ResponseEntity<String> updateProduct(Long id, ProductDto productDto);
 	
-	public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files);
+	   public ResponseEntity<String> updateProduct(Long id, ProductDto dto, MultipartFile[] files);
 	    
 	    public ResponseEntity<ProductDto> getProduct(Long id);
 	    

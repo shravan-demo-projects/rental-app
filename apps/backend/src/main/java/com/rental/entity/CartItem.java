@@ -3,9 +3,6 @@ package com.rental.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-
 @Entity
 @Table(name = "cart_items")
 public class CartItem {

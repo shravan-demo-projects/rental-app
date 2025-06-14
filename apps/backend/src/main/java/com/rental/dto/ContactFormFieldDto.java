@@ -1,4 +1,5 @@
 package com.rental.dto;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 

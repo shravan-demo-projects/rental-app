@@ -1,6 +1,5 @@
 package com.rental.controller;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,11 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactUsDto;
-import com.rental.serviceimpl.AdminServiceImpl;
-
+import com.rental.service.AdminService;
 import jakarta.validation.Valid;
 
 @RestController
@@ -25,8 +22,7 @@ import jakarta.validation.Valid;
 public class AdminController {
 
     @Autowired
-    private AdminServiceImpl adminService;
-    
+    private AdminService adminService;
     
     @PostMapping("/contact-us")
     public ResponseEntity<String> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto){
@@ -38,7 +34,6 @@ public class AdminController {
     	return adminService.updateContactUs(contactUsDto);
     }
     
-    
     @DeleteMapping("/contact-us/{contactUsId}/field/{fieldId}")
     public ResponseEntity<String> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
         return adminService.deleteContactFormField(contactUsId, fieldId);
@@ -46,18 +41,16 @@ public class AdminController {
     
     @PostMapping(value="/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<String> createAboutUs(
-            @RequestPart("aboutUsDto") AboutUsDto dto,
+            @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
             @RequestPart(value = "file", required = false) MultipartFile file) {
         return adminService.createAboutUs(dto, file);
     }
     
-    
-  @PutMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ResponseEntity<String> updateAboutUs(
-          @RequestPart("aboutUsDto") AboutUsDto dto,
+    @PutMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> updateAboutUs(
+          @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
           @RequestPart(value = "file", required = false) MultipartFile file) {
       return adminService.updateAboutUs(dto, file);
-  }
+   }
     
-
 }

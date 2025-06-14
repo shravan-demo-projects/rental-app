@@ -19,7 +19,6 @@ public class ContactUsDto {
     @Email(message = "Invalid email format")
     private String email;
 
-    @NotBlank(message = "Phone is required")
     private String phone;
 
     @NotBlank(message = "Address is required")

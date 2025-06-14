@@ -3,6 +3,7 @@ package com.rental.serviceimpl;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import com.rental.entity.Product;
 import com.rental.entity.ProductSpecification;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.ProductSpecificationRepository;
+import com.rental.service.ProductFilterSpecification;
 import com.rental.service.ProductService;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
@@ -209,12 +212,22 @@ public class ProductServiceImpl implements ProductService {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+//    @Override
+//    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
+//        Page<Product> products = (keyword != null && !keyword.isBlank()) ? productRepo.search(keyword, pageable) : productRepo.findAll(pageable);
+//        return products.map(this::mapToDto);
+//    }
+    
     @Override
-    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword) {
+    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, Map<String, String> filters) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
-        Page<Product> products = (keyword != null && !keyword.isBlank()) ? productRepo.search(keyword, pageable) : productRepo.findAll(pageable);
+        Specification<Product> spec = ProductFilterSpecification.getFilteredProducts(filters);
+        Page<Product> products = productRepo.findAll(spec, pageable);
         return products.map(this::mapToDto);
     }
+
+    
 
     private ProductSpecification mapToEntity(ProductSpecificationDto dto) {
         ProductSpecification spec = new ProductSpecification();

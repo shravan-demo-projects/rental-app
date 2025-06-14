@@ -13,9 +13,9 @@ import com.rental.entity.Product;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long>,JpaSpecificationExecutor<Product>{
 
-	  @Query("SELECT p FROM Product p WHERE " +
-	           "LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-	           "LOWER(p.brand) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-	    Page<Product> search(@Param("keyword") String keyword, Pageable pageable);
+//	  @Query("SELECT p FROM Product p WHERE " +
+//	           "LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+//	           "LOWER(p.brand) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+//	    Page<Product> search(@Param("keyword") String keyword, Pageable pageable);
 	
 }

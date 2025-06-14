@@ -1,4 +1,6 @@
 package com.rental.service;
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,8 +17,10 @@ public interface ProductService {
 	    
 	    public ResponseEntity<String> reactivateProduct(Long id);
 	    
-	    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword);
+//	    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword);
 	
+	    Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, Map<String, String> filters);
+	    
 	    public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto);
 	    
 	    public ResponseEntity<String> updateSpecification(Long id, ProductSpecificationDto dto);

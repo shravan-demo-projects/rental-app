@@ -4,6 +4,9 @@ import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.service.ProductService;
 import jakarta.validation.Valid;
+
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -95,14 +98,31 @@ public class ProductController {
         return productService.getProduct(id);
     }
 
+//    @GetMapping("/getallproducts")
+//    public ResponseEntity<Page<ProductDto>> getAllProducts(
+//            @RequestParam(defaultValue = "0") int page,
+//            @RequestParam(defaultValue = "10") int size,
+//            @RequestParam(defaultValue = "name") String sortBy,
+//            @RequestParam(defaultValue = "asc") String sortDir,
+//            @RequestParam(required = false) String keyword) {
+//        return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, sortDir, keyword));
+//    }
+    
     @GetMapping("/getallproducts")
     public ResponseEntity<Page<ProductDto>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir,
-            @RequestParam(required = false) String keyword) {
-        return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, sortDir, keyword));
+            @RequestParam Map<String, String> filters) {
+
+        filters.remove("page");
+        filters.remove("size");
+        filters.remove("sortBy");
+        filters.remove("sortDir");
+
+        Page<ProductDto> products = productService.getAllProducts(page, size, sortBy, sortDir, filters);
+        return ResponseEntity.ok(products);
     }
 }
 

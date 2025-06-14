@@ -4,7 +4,7 @@ import org.springframework.http.ResponseEntity;
 
 public interface AuthService {
 	
-	public ResponseEntity<String> signup(String firstName, String lastName, String phoneNumber, String email, String password);
+	public ResponseEntity<String> signup(String firstName, String lastName, String email, String password);
 	    ResponseEntity<String> login(String email, String password);
 	    ResponseEntity<String> verifyEmail(String token);
 	    ResponseEntity<String> sendResetLink(String email);

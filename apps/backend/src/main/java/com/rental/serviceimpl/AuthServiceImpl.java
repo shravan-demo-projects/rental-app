@@ -46,7 +46,7 @@ public class AuthServiceImpl implements AuthService{
     @Value("${admin.email.domain}")
     private String adminEmails;
 
-    public ResponseEntity<String> signup(String firstName, String lastName, String phoneNumber, String email, String password) {
+    public ResponseEntity<String> signup(String firstName, String lastName, String email, String password) {
         logger.info("Attempting signup for email: {}", email);
 
         User existingUser = userRepo.findByEmail(email).orElse(null);
@@ -67,7 +67,6 @@ public class AuthServiceImpl implements AuthService{
         User user = new User();
         user.setFirstName(firstName);
         user.setLastName(lastName);
-        user.setPhoneNumber(phoneNumber);
         user.setEmail(email);
         user.setPassword(new BCryptPasswordEncoder().encode(password));
         user.setVerified(false);

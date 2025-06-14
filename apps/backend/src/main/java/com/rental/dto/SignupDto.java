@@ -15,8 +15,6 @@ public class SignupDto {
     @Size(min = 2, max = 50, message = "Last name must be between 2 to 50 characters")
     private String lastName;
     
-    private String phoneNumber;
-    
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
     @Pattern(
@@ -24,7 +22,6 @@ public class SignupDto {
         message = "Email must be a valid format like user@example.com"
     )
     private String email;
-
 
     @NotBlank(message = "Password is required")
     @Pattern(
@@ -47,14 +44,6 @@ public class SignupDto {
 
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
-	}
-
-	public String getPhoneNumber() {
-		return phoneNumber;
-	}
-
-	public void setPhoneNumber(String phoneNumber) {
-		this.phoneNumber = phoneNumber;
 	}
 
 	public String getEmail() {

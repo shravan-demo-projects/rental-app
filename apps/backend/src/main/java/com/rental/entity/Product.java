@@ -5,8 +5,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 @Entity
-@Table(name = "products")
+@Table(name = "product")
 public class Product {
 
     @Id
@@ -33,12 +35,20 @@ public class Product {
     private Integer stockQuantity;
     private Integer availableQuantity;
 
-    @OneToOne(cascade = CascadeType.ALL)
+//    @OneToOne(cascade = CascadeType.ALL)
+//    private ProductSpecification specification;
+    
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "product")
+    @JsonManagedReference
     private ProductSpecification specification;
+
 
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    
+    
+    
 	public Long getId() {
 		return id;
 	}

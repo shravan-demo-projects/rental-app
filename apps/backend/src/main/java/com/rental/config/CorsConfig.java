@@ -24,6 +24,9 @@ public class CorsConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
+        source.registerCorsConfiguration("/v3/api-docs/**", config);
+        source.registerCorsConfiguration("/swagger-ui.html", config);
+        source.registerCorsConfiguration("/swagger-ui/**", config);
 
         return source;
     }

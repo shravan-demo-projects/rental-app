@@ -60,7 +60,7 @@ public class AuthServiceImpl implements AuthService{
                 tokenRepo.delete(token);
                 userRepo.delete(existingUser);
             } else {
-                throw new RuntimeException("Email already exists but not verified. Check your mail or wait until token expires.");
+                throw new RuntimeException("Email already exists but not verified. Check your mail or wait 3 minutes");
             }
         }
 
@@ -101,7 +101,7 @@ public class AuthServiceImpl implements AuthService{
     public ResponseEntity<String> login(String email, String password) {
         logger.info("Attempting login for email: {}", email);
 
-        User user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("Invalid email"));
+        User user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("Email Doesn't Exist Please Register"));
 
         if (!user.isVerified()) {
             logger.warn("Email not verified for: {}", email);
@@ -156,7 +156,7 @@ public class AuthServiceImpl implements AuthService{
     	    PasswordResetToken prt = new PasswordResetToken();
     	    prt.setToken(token);
     	    prt.setUser(user);
-    	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(60));
+    	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
     	    resetTokenRepo.save(prt);
 
     	    emailService.sendResetPasswordEmail(email, token, user.getRoles());

@@ -35,14 +35,9 @@ public class Product {
     private Integer stockQuantity;
     private Integer availableQuantity;
 
-//    @OneToOne(cascade = CascadeType.ALL)
-//    private ProductSpecification specification;
-    
-    @OneToOne(cascade = CascadeType.ALL, mappedBy = "product")
-    @JsonManagedReference
+    @OneToOne(cascade = CascadeType.ALL)
     private ProductSpecification specification;
-
-
+    
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

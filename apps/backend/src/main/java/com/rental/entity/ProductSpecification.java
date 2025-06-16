@@ -38,19 +38,9 @@ public class ProductSpecification {
     private String warranty;
     private String countryOfOrigin;
 
-  
-   
-//    @OneToOne(mappedBy = "specification", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-//    private Product product;
-    
-    @OneToOne
-    @JoinColumn(name = "product_id")
-    @JsonBackReference
+    @OneToOne(mappedBy = "specification", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private Product product;
-
-
-
-
+    
 	public Long getId() {
 		return id;
 	}

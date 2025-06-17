@@ -203,9 +203,4 @@ public class AuthServiceImpl implements AuthService{
 
     	    return new ResponseEntity<>("Password reset successfully", HttpStatus.OK);
     	}
-
-	
-    
-    
-
 }

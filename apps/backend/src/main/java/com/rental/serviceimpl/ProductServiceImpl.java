@@ -103,7 +103,6 @@ public class ProductServiceImpl implements ProductService {
                                     return ResponseEntity.badRequest().body("Invalid file format: " + extension);
                                 }
                                 try {
-                                    // Upload to S3 under "product-images" folder
                                     String imageUrl = s3Service.uploadFile(file, "product-images");
                                     allImages.add(imageUrl);
                                 } catch (IOException e) {
@@ -142,7 +141,7 @@ public class ProductServiceImpl implements ProductService {
                                     if (!extension.equals("jpg") && !extension.equals("jpeg") && !extension.equals("png")) {
                                         return ResponseEntity.badRequest().body("Invalid file format: " + extension);
                                     }
-                                    // Upload to S3 under "product-images" folder
+                                    
                                     String imageUrl = s3Service.uploadFile(file, "product-images");
                                     updatedImages.add(imageUrl);
                                 } catch (IOException e) {
@@ -212,12 +211,6 @@ public class ProductServiceImpl implements ProductService {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-//    @Override
-//    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword) {
-//        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(sortDir), sortBy));
-//        Page<Product> products = (keyword != null && !keyword.isBlank()) ? productRepo.search(keyword, pageable) : productRepo.findAll(pageable);
-//        return products.map(this::mapToDto);
-//    }
     
     @Override
     public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, Map<String, String> filters) {

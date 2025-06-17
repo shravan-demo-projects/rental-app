@@ -60,8 +60,11 @@ public class AuthServiceImpl implements AuthService{
                 tokenRepo.delete(token);
                 userRepo.delete(existingUser);
             } else {
-                throw new RuntimeException("Email already exists but not verified. Check your mail or wait 3 minutes");
+                throw new RuntimeException("Email already exists but not verified. Check your mail or wait 5 minutes and signup again.");
             }
+        }
+        else if (existingUser != null) {
+            throw new RuntimeException("Email is already registered and verified. Please login.");
         }
 
         User user = new User();
@@ -119,30 +122,42 @@ public class AuthServiceImpl implements AuthService{
     }
     
     
+    public ResponseEntity<String> verifyEmail(String token) {
+        VerificationToken vt = tokenRepo.findByToken(token).orElse(null);
 
-        public ResponseEntity<String> verifyEmail(String token) {
-	    VerificationToken vt = tokenRepo.findByToken(token)
-	        .orElseThrow(() -> new RuntimeException("Invalid token for Verification"));
+        if (vt == null) {
+            return new ResponseEntity<>(
+                "This verification link has already been used or is invalid. Please check your email or try logging in.",
+                HttpStatus.BAD_REQUEST
+            );
+        }
 
+        if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
+            tokenRepo.delete(vt);
+            return new ResponseEntity<>(
+                "This verification link has expired. Please sign up again to receive a new link.",
+                HttpStatus.BAD_REQUEST
+            );
+        }
 
-	    if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired for Verification");
-	    }
+        User user = vt.getUser();
 
-	    User user = vt.getUser();
-	    user.setVerified(true);
-	    userRepo.save(user);
-	    
-	    tokenRepo.delete(vt);
-	    
-	    String jwtToken=jwtService.generateToken(user);
-	    
-	    return new ResponseEntity<>(jwtToken,HttpStatus.OK);
+        if (user.isVerified()) {
+            tokenRepo.delete(vt);
+            return new ResponseEntity<>(
+                "Email is already verified. Please log in.",
+                HttpStatus.OK
+            );
+        }
 
-	}
+        user.setVerified(true);
+        userRepo.save(user);
+        tokenRepo.delete(vt);
+
+        String jwtToken = jwtService.generateToken(user);
         
-
-     
+        return new ResponseEntity<>("Email verified successfully! You can now log in. JWT: " + jwtToken, HttpStatus.OK);
+    }
       
       public ResponseEntity<String> sendResetLink(String email) {
     	    User user = userRepo.findByEmail(email)

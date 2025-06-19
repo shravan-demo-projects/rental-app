@@ -45,14 +45,12 @@ public class CartController {
     }
 
     @PutMapping("/update/{cartItemId}")
-    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<String> updateCartItem(@PathVariable Long cartItemId,
                                                  @RequestBody CartItemRequest request) {
         return cartService.updateCartItem(cartItemId, request.getQuantity());
     }
 
     @DeleteMapping("/delete/{cartItemId}")
-    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<String> deleteCartItem(@PathVariable Long cartItemId) {
         return cartService.deleteCartItem(cartItemId);
     }

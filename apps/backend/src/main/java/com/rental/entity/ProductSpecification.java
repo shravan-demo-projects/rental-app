@@ -1,4 +1,6 @@
 package com.rental.entity;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -35,6 +37,7 @@ public class ProductSpecification {
     private String countryOfOrigin;
 
     @OneToOne(mappedBy = "specification", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonBackReference
     private Product product;
     
 	public Long getId() {

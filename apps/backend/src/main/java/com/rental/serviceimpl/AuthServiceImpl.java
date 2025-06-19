@@ -93,8 +93,11 @@ public class AuthServiceImpl implements AuthService{
         vt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
         
         tokenRepo.save(vt);
+        
 
         emailService.sendVerificationEmail(email, token, roles);
+        
+        
 
 
         logger.info("Verification email sent to: {}", email);
@@ -174,6 +177,7 @@ public class AuthServiceImpl implements AuthService{
     	    prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
     	    resetTokenRepo.save(prt);
 
+    	    
     	    emailService.sendResetPasswordEmail(email, token, user.getRoles());
 
     	    return new ResponseEntity<>("Reset password link sent successfully", HttpStatus.OK);

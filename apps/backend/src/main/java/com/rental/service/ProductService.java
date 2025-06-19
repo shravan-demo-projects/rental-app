@@ -17,8 +17,6 @@ public interface ProductService {
 	    
 	    public ResponseEntity<String> reactivateProduct(Long id);
 	    
-//	    public Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, String keyword);
-	
 	    Page<ProductDto> getAllProducts(int page, int size, String sortBy, String sortDir, Map<String, String> filters);
 	    
 	    public ResponseEntity<Long> addSpecification(ProductSpecificationDto dto);

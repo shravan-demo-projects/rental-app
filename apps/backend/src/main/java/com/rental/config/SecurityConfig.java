@@ -16,8 +16,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -77,11 +75,17 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/cart/user/add").hasRole("USER")
                 .requestMatchers(HttpMethod.GET, "/cart/user/items").hasRole("USER")
                 .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
-                .requestMatchers(HttpMethod.PUT, "/cart/update/{cartItemId}").hasRole("USER")
-                .requestMatchers(HttpMethod.DELETE, "/cart/delete/{cartItemId}").hasRole("USER")
+                
+                .requestMatchers(HttpMethod.PUT, "/cart/update/{cartItemId}").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/cart/delete/{cartItemId}").permitAll()
 
                 .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
+                
+                .requestMatchers(HttpMethod.POST, "/drivers/").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/drivers/available-dates").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/driver-status").permitAll()
+                
 
                 .anyRequest().authenticated()
             )

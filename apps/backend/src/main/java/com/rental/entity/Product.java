@@ -36,13 +36,12 @@ public class Product {
     private Integer availableQuantity;
 
     @OneToOne(cascade = CascadeType.ALL)
+    @JsonManagedReference
     private ProductSpecification specification;
     
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    
-    
     
 	public Long getId() {
 		return id;

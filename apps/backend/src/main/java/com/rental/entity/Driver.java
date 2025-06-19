@@ -1,76 +1,37 @@
 package com.rental.entity;
 
-import java.time.LocalDate;
-import com.rental.enums.Gender;
+import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
 
 @Entity
-@Table(name="drivers")
 public class Driver {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 50)
     private String firstName;
-
-    @Column(nullable = false,length = 50)
     private String lastName;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Gender gender;
-
-    @Column(nullable = false)
-    private LocalDate dateOfBirth;
-
-    @Column(unique = true,nullable = false,length = 20)
     private String phoneNumber;
-
-    @Column(unique = true,nullable = false)
     private String email;
-
-    @Column(length = 255,nullable = false)
-    private String address;
-
-    @Column(length = 100,nullable = false)
     private String city;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private USState state;
 
-    @Column(length = 10,nullable = false)
-    private String zipCode;
-
-    @Column(nullable = false, length = 20)
     private String licenseNumber;
 
-    @Column(nullable = false)
-    private LocalDate licenseIssueDate;
-
-    @Column(nullable = false)
     private LocalDate licenseExpiryDate;
 
-    @Column(nullable = false)
-    private String licenseType;
+    @Enumerated(EnumType.STRING)
+    private LicenseType licenseType;
 
     private Long vehicleId;
-
-    @Column(nullable = false)
     private LocalDate joiningDate;
-
     private boolean isActive;
-
     private LocalDate createdAt;
     private LocalDate updatedAt;
 	public Long getId() {
@@ -91,18 +52,6 @@ public class Driver {
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-	public Gender getGender() {
-		return gender;
-	}
-	public void setGender(Gender gender) {
-		this.gender = gender;
-	}
-	public LocalDate getDateOfBirth() {
-		return dateOfBirth;
-	}
-	public void setDateOfBirth(LocalDate dateOfBirth) {
-		this.dateOfBirth = dateOfBirth;
-	}
 	public String getPhoneNumber() {
 		return phoneNumber;
 	}
@@ -114,12 +63,6 @@ public class Driver {
 	}
 	public void setEmail(String email) {
 		this.email = email;
-	}
-	public String getAddress() {
-		return address;
-	}
-	public void setAddress(String address) {
-		this.address = address;
 	}
 	public String getCity() {
 		return city;
@@ -133,23 +76,11 @@ public class Driver {
 	public void setState(USState state) {
 		this.state = state;
 	}
-	public String getZipCode() {
-		return zipCode;
-	}
-	public void setZipCode(String zipCode) {
-		this.zipCode = zipCode;
-	}
 	public String getLicenseNumber() {
 		return licenseNumber;
 	}
 	public void setLicenseNumber(String licenseNumber) {
 		this.licenseNumber = licenseNumber;
-	}
-	public LocalDate getLicenseIssueDate() {
-		return licenseIssueDate;
-	}
-	public void setLicenseIssueDate(LocalDate licenseIssueDate) {
-		this.licenseIssueDate = licenseIssueDate;
 	}
 	public LocalDate getLicenseExpiryDate() {
 		return licenseExpiryDate;
@@ -157,10 +88,10 @@ public class Driver {
 	public void setLicenseExpiryDate(LocalDate licenseExpiryDate) {
 		this.licenseExpiryDate = licenseExpiryDate;
 	}
-	public String getLicenseType() {
+	public LicenseType getLicenseType() {
 		return licenseType;
 	}
-	public void setLicenseType(String licenseType) {
+	public void setLicenseType(LicenseType licenseType) {
 		this.licenseType = licenseType;
 	}
 	public Long getVehicleId() {

@@ -14,14 +14,21 @@ public class Driver {
     private Long id;
 
     private String firstName;
+    
     private String lastName;
+    
+    @Column(unique = true)
     private String phoneNumber;
+    
+    @Column(unique = true)
     private String email;
+    
     private String city;
 
     @Enumerated(EnumType.STRING)
     private USState state;
 
+    @Column(unique = true)
     private String licenseNumber;
 
     private LocalDate licenseExpiryDate;
@@ -29,11 +36,17 @@ public class Driver {
     @Enumerated(EnumType.STRING)
     private LicenseType licenseType;
 
+    @Column(unique = true)
     private Long vehicleId;
+    
     private LocalDate joiningDate;
+    
     private boolean isActive;
+    
     private LocalDate createdAt;
+    
     private LocalDate updatedAt;
+    
 	public Long getId() {
 		return id;
 	}

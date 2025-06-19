@@ -15,7 +15,8 @@ public class DriverDTO {
     @NotBlank @Size(max = 50)
     private String firstName;
 
-    @NotBlank @Size(max = 50)
+    @NotBlank
+    @Size(max = 50)
     private String lastName;
 
     @NotBlank
@@ -32,7 +33,8 @@ public class DriverDTO {
     @NotNull
     private USState state;
 
-    @NotBlank @Size(max = 20)
+    @NotBlank
+    @Size(max = 20)
     private String licenseNumber;
 
     @NotNull 

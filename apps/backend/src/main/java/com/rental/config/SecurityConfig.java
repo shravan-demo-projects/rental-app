@@ -83,11 +83,15 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/cart/guest/add").permitAll()
                 .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
                 
-                .requestMatchers(HttpMethod.POST, "/drivers/").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/drivers/available-dates").permitAll()
-                .requestMatchers(HttpMethod.GET, "/drivers/driver-status").permitAll()
-                
-
+                .requestMatchers(HttpMethod.POST, "/drivers/driver/").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/drivers/driver/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/drivers/driver/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/drivers/driver/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/all").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/search/by-name").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/search/available").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/search/unavailable").permitAll()
+           
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

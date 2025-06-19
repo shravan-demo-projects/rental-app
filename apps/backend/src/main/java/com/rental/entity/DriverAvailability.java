@@ -3,6 +3,8 @@ package com.rental.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 @Entity
 public class DriverAvailability {
 
@@ -12,6 +14,7 @@ public class DriverAvailability {
 
     @ManyToOne
     @JoinColumn(name = "driver_id")
+    @JsonBackReference
     private Driver driver;
 
     private LocalDate availableFrom;

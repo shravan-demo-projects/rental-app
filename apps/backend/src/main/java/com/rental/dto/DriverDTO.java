@@ -2,243 +2,177 @@ package com.rental.dto;
 
 import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import lombok.Data;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public class DriverDTO {
 
-    private Long id;
-
-    @NotBlank @Size(max = 50)
+    @NotBlank(message = "First name is required.")
+    @Size(max = 50, message = "First name must not exceed 50 characters.")
     private String firstName;
 
-    @NotBlank
-    @Size(max = 50)
+    @NotBlank(message = "Last name is required.")
+    @Size(max = 50, message = "Last name must not exceed 50 characters.")
     private String lastName;
 
-    @NotBlank
-    @Pattern(regexp = "^(\\+1)?\\s*\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}$", message = "Invalid phone number")
+    @NotBlank(message = "Phone number is required.")
+    @Pattern(
+        regexp = "^\\+\\d{1,3}\\s?\\d{6,14}$",
+        message = "Phone number must include country code (e.g., +91 9876543210)."
+    )
     private String phoneNumber;
 
-    @NotBlank 
-    @Email(message = "Email is Required")
+    @NotBlank(message = "Email address is required.")
+    @Email(message = "Email address is not valid.")
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "City is required.")
     private String city;
 
-    @NotNull
+    @NotNull(message = "State is required.")
     private USState state;
 
-    @NotBlank
-    @Size(max = 20)
+    @NotBlank(message = "License number is required.")
+    @Size(max = 20, message = "License number must not exceed 20 characters.")
     private String licenseNumber;
 
-    @NotNull 
-    @Future
+    @NotNull(message = "License expiry date is required.")
+    @Future(message = "License expiry date must be a future date.")
     private LocalDate licenseExpiryDate;
 
-    @NotNull
+    @NotNull(message = "License type is required.")
     private LicenseType licenseType;
 
-    @Positive
+    @Positive(message = "Vehicle ID must be a positive number.")
     private Long vehicleId;
 
-    @NotNull
+    @NotNull(message = "Joining date is required.")
     private LocalDate joiningDate;
 
     private boolean isActive;
 
-    private LocalDate createdAt;
-    private LocalDate updatedAt;
-
-    @NotNull
-    private List<AvailabilityRange> availability;
-
+    @NotNull(message = "Availability list is required.")
+    @Size(min = 1, message = "At least one availability date range must be provided.")
+    @Valid
+    private List<AvailabilityDTO> availability;
     
-    public static class AvailabilityRange {
-        @NotNull
-        private LocalDate availableFrom;
-        @NotNull
-        private LocalDate availableTo;
-		public LocalDate getAvailableFrom() {
-			return availableFrom;
-		}
-		public void setAvailableFrom(LocalDate availableFrom) {
-			this.availableFrom = availableFrom;
-		}
-		public LocalDate getAvailableTo() {
-			return availableTo;
-		}
-		public void setAvailableTo(LocalDate availableTo) {
-			this.availableTo = availableTo;
-		}
-        
-        
-    }
-
-
-	public Long getId() {
-		return id;
-	}
-
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
+    private List<UnavailabilityDTO> unavailabilityDTOs;
 
 	public String getFirstName() {
 		return firstName;
 	}
 
-
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
 	}
-
 
 	public String getLastName() {
 		return lastName;
 	}
 
-
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-
 
 	public String getPhoneNumber() {
 		return phoneNumber;
 	}
 
-
 	public void setPhoneNumber(String phoneNumber) {
 		this.phoneNumber = phoneNumber;
 	}
-
 
 	public String getEmail() {
 		return email;
 	}
 
-
 	public void setEmail(String email) {
 		this.email = email;
 	}
-
 
 	public String getCity() {
 		return city;
 	}
 
-
 	public void setCity(String city) {
 		this.city = city;
 	}
-
 
 	public USState getState() {
 		return state;
 	}
 
-
 	public void setState(USState state) {
 		this.state = state;
 	}
-
 
 	public String getLicenseNumber() {
 		return licenseNumber;
 	}
 
-
 	public void setLicenseNumber(String licenseNumber) {
 		this.licenseNumber = licenseNumber;
 	}
-
 
 	public LocalDate getLicenseExpiryDate() {
 		return licenseExpiryDate;
 	}
 
-
 	public void setLicenseExpiryDate(LocalDate licenseExpiryDate) {
 		this.licenseExpiryDate = licenseExpiryDate;
 	}
-
 
 	public LicenseType getLicenseType() {
 		return licenseType;
 	}
 
-
 	public void setLicenseType(LicenseType licenseType) {
 		this.licenseType = licenseType;
 	}
-
 
 	public Long getVehicleId() {
 		return vehicleId;
 	}
 
-
 	public void setVehicleId(Long vehicleId) {
 		this.vehicleId = vehicleId;
 	}
-
 
 	public LocalDate getJoiningDate() {
 		return joiningDate;
 	}
 
-
 	public void setJoiningDate(LocalDate joiningDate) {
 		this.joiningDate = joiningDate;
 	}
-
 
 	public boolean isActive() {
 		return isActive;
 	}
 
-
 	public void setActive(boolean isActive) {
 		this.isActive = isActive;
 	}
 
-
-	public LocalDate getCreatedAt() {
-		return createdAt;
-	}
-
-
-	public void setCreatedAt(LocalDate createdAt) {
-		this.createdAt = createdAt;
-	}
-
-
-	public LocalDate getUpdatedAt() {
-		return updatedAt;
-	}
-
-
-	public void setUpdatedAt(LocalDate updatedAt) {
-		this.updatedAt = updatedAt;
-	}
-
-
-	public List<AvailabilityRange> getAvailability() {
+	public List<AvailabilityDTO> getAvailability() {
 		return availability;
 	}
 
-
-	public void setAvailability(List<AvailabilityRange> availability) {
+	public void setAvailability(List<AvailabilityDTO> availability) {
 		this.availability = availability;
 	}
+
+	public List<UnavailabilityDTO> getUnavailabilityDTOs() {
+		return unavailabilityDTOs;
+	}
+
+	public void setUnavailabilityDTOs(List<UnavailabilityDTO> unavailabilityDTOs) {
+		this.unavailabilityDTOs = unavailabilityDTOs;
+	}
+    
     
     
 }

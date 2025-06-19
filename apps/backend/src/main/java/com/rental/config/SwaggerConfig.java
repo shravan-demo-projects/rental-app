@@ -23,7 +23,7 @@ public class SwaggerConfig {
                 .description("API documentation for Rental app"))
             .servers(List.of(
                 new Server()
-                    .url("http://localhost:8090")
+                    .url("http://localhost:8080")
                     .description("Local Server"),
                 new Server()
                     .url("https://rental-backend.arnsofttech.com")

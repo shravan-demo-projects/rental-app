@@ -91,6 +91,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/drivers/search/by-name").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/search/available").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/search/unavailable").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/search/alldrivers").permitAll()
            
                 .anyRequest().authenticated()
             )

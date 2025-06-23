@@ -6,6 +6,7 @@ import com.rental.service.DriverService;
 import jakarta.validation.Valid;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -64,6 +65,32 @@ public class DriverController {
             @RequestParam String date) {
         return driverService.getDriversUnavailableOn(date);
     }
+    
+    
+    @GetMapping("/search/alldrivers")
+    public ResponseEntity<Map<String, Object>> searchDrivers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String licenseType,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(required = false) String availableOn,
+            @RequestParam(required = false) String unavailableOn,
+            @RequestParam(required = false) String joiningDate,
+            @RequestParam(required = false) String licenseExpiryDate,
+            @RequestParam(required = false) Long vehicleId
+    ) {
+        return driverService.getDrivers(
+                page, size, sortBy, direction,
+                name, city, state, licenseType,
+                active, availableOn, unavailableOn, joiningDate, licenseExpiryDate, vehicleId
+        );
+    }
+
 
   
 }

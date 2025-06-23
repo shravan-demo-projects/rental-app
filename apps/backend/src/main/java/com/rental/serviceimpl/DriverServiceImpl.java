@@ -8,7 +8,17 @@ import com.rental.repository.DriverRepository;
 import com.rental.repository.DriverUnavailabilityRepository;
 import com.rental.repository.DriverAvailabilityRepository;
 import com.rental.service.DriverService;
+
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -173,5 +183,89 @@ public class DriverServiceImpl implements DriverService {
 
         return driver;
     }
+    
+    @Override
+    public ResponseEntity<Map<String, Object>> getDrivers(
+            int page, int size, String sortBy, String direction,
+            String name, String city, String state, String licenseType,
+            Boolean active, String availableOn, String unavailableOn,
+            String joiningDate, String licenseExpiryDate, Long vehicleId
+    ) {
+        Sort sort = direction.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Specification<Driver> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (name != null && !name.isEmpty()) {
+                Predicate firstNameLike = cb.like(cb.lower(root.get("firstName")), "%" + name.toLowerCase() + "%");
+                Predicate lastNameLike = cb.like(cb.lower(root.get("lastName")), "%" + name.toLowerCase() + "%");
+                predicates.add(cb.or(firstNameLike, lastNameLike));
+            }
+
+            if (city != null && !city.isEmpty()) {
+                predicates.add(cb.like(cb.lower(root.get("city")), "%" + city.toLowerCase() + "%"));
+            }
+
+            if (state != null && !state.isEmpty()) {
+                predicates.add(cb.equal(cb.lower(root.get("state")), state.toLowerCase()));
+            }
+
+            if (licenseType != null && !licenseType.isEmpty()) {
+                predicates.add(cb.equal(cb.lower(root.get("licenseType")), licenseType.toLowerCase()));
+            }
+
+            if (active != null) {
+                predicates.add(cb.equal(root.get("isActive"), active));
+            }
+
+            if (vehicleId != null) {
+                predicates.add(cb.equal(root.get("vehicleId"), vehicleId));
+            }
+
+            if (joiningDate != null && !joiningDate.isEmpty()) {
+                LocalDate join = LocalDate.parse(joiningDate);
+                predicates.add(cb.equal(root.get("joiningDate"), join));
+            }
+
+            if (licenseExpiryDate != null && !licenseExpiryDate.isEmpty()) {
+                LocalDate expiry = LocalDate.parse(licenseExpiryDate);
+                predicates.add(cb.equal(root.get("licenseExpiryDate"), expiry));
+            }
+
+            if (availableOn != null && !availableOn.isEmpty()) {
+                LocalDate date = LocalDate.parse(availableOn);
+                Join<Object, Object> availJoin = root.join("driverAvailabilities", JoinType.LEFT);
+                predicates.add(cb.and(
+                        cb.lessThanOrEqualTo(availJoin.get("availableFrom"), date),
+                        cb.greaterThanOrEqualTo(availJoin.get("availableTo"), date)
+                ));
+                query.distinct(true);
+            }
+
+            if (unavailableOn != null && !unavailableOn.isEmpty()) {
+                LocalDate date = LocalDate.parse(unavailableOn);
+                Join<Object, Object> unavailJoin = root.join("driverUnavailabilities", JoinType.LEFT);
+                predicates.add(cb.and(
+                        cb.lessThanOrEqualTo(unavailJoin.get("unavailableFrom"), date),
+                        cb.greaterThanOrEqualTo(unavailJoin.get("unavailableTo"), date)
+                ));
+                query.distinct(true);
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        Page<Driver> driverPage = driverRepo.findAll(spec, pageable);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("drivers", driverPage.getContent());
+        response.put("currentPage", driverPage.getNumber());
+        response.put("totalItems", driverPage.getTotalElements());
+        response.put("totalPages", driverPage.getTotalPages());
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
 }
 

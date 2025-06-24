@@ -1,0 +1,73 @@
+package com.rental.dto;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.util.List;
+
+public class StoreLocationDTO {
+    private Long id;
+
+    @NotBlank(message = "Store name is required")
+    private String name;
+
+    @NotBlank(message = "Address is required")
+    private String address;
+
+    @NotNull(message = "Latitude is required")
+    private Double latitude;
+
+    @NotNull(message = "Longitude is required")
+    private Double longitude;
+
+    @NotEmpty(message = "At least one zip code must be provided")
+    private List<@Valid StoreZipCodeDTO> deliveryZipCodes;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
+	}
+
+	public Double getLatitude() {
+		return latitude;
+	}
+
+	public void setLatitude(Double latitude) {
+		this.latitude = latitude;
+	}
+
+	public Double getLongitude() {
+		return longitude;
+	}
+
+	public void setLongitude(Double longitude) {
+		this.longitude = longitude;
+	}
+
+	public List<StoreZipCodeDTO> getDeliveryZipCodes() {
+		return deliveryZipCodes;
+	}
+
+	public void setDeliveryZipCodes(List<StoreZipCodeDTO> deliveryZipCodes) {
+		this.deliveryZipCodes = deliveryZipCodes;
+	}
+    
+}

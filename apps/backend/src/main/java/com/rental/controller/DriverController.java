@@ -5,6 +5,7 @@ import com.rental.entity.Driver;
 import com.rental.service.DriverService;
 import jakarta.validation.Valid;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -48,26 +49,26 @@ public class DriverController {
         return driverService.getAllDrivers();
     }
 
-    @GetMapping("/search/by-name")
+    @GetMapping("/by-name")
     public ResponseEntity<List<Driver>> getDriverByName(@RequestParam String name) {
         return driverService.getDriverByName(name);
     }
 
-    @GetMapping("/search/available")
+    @GetMapping("/availabledrivers")
     public ResponseEntity<List<Driver>> getDriversByAvailableDateRange(
             @RequestParam String from,
             @RequestParam String to) {
         return driverService.getDriversByAvailableDateRange(from, to);
     }
 
-    @GetMapping("/search/unavailable")
+    @GetMapping("/unavailabledrivers")
     public ResponseEntity<List<Driver>> getDriversUnavailableOn(
             @RequestParam String date) {
         return driverService.getDriversUnavailableOn(date);
     }
     
     
-    @GetMapping("/search/alldrivers")
+    @GetMapping("/alldrivers")
     public ResponseEntity<Map<String, Object>> searchDrivers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -90,7 +91,9 @@ public class DriverController {
                 active, availableOn, unavailableOn, joiningDate, licenseExpiryDate, vehicleId
         );
     }
-
-
-  
+    
+    @GetMapping("/available-dates")
+    public ResponseEntity<List<LocalDate>> getAllUniqueAvailableDates() {
+        return driverService.getAllUniqueAvailableDates();
+    }
 }

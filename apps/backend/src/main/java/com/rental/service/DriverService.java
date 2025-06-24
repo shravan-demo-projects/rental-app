@@ -1,7 +1,10 @@
 package com.rental.service;
 
+import com.rental.dto.AvailabilityDateRangeDTO;
 import com.rental.dto.DriverDTO;
 import com.rental.entity.Driver;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -24,5 +27,9 @@ public interface DriverService {
 	    	    Boolean active, String availableOn, String unavailableOn,
 	    	    String joiningDate, String licenseExpiryDate, Long vehicleId
 	    	);
+
+	    
+	    ResponseEntity<List<LocalDate>> getAllUniqueAvailableDates();
+
 
 }

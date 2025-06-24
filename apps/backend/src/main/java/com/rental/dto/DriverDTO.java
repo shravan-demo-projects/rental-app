@@ -4,7 +4,6 @@ import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -47,6 +46,7 @@ public class DriverDTO {
     private LicenseType licenseType;
 
     @Positive(message = "Vehicle ID must be a positive number.")
+    @NotNull(message = "Vehicle ID is required")
     private Long vehicleId;
 
     @NotNull(message = "Joining date is required.")
@@ -172,7 +172,5 @@ public class DriverDTO {
 	public void setUnavailabilityDTOs(List<UnavailabilityDTO> unavailabilityDTOs) {
 		this.unavailabilityDTOs = unavailabilityDTOs;
 	}
-    
-    
     
 }

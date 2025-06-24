@@ -1,5 +1,6 @@
 package com.rental.serviceimpl;
 
+
 import com.rental.dto.DriverDTO;
 import com.rental.entity.Driver;
 import com.rental.entity.DriverAvailability;
@@ -266,6 +267,32 @@ public class DriverServiceImpl implements DriverService {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+    
+  
+
+    @Override
+    public ResponseEntity<List<LocalDate>> getAllUniqueAvailableDates() {
+        List<Driver> drivers = driverRepo.findAll();
+        Set<LocalDate> uniqueDates = new TreeSet<>();
+
+        for (Driver driver : drivers) {
+            if (driver.getDriverAvailabilities() != null) {
+                for (DriverAvailability availability : driver.getDriverAvailabilities()) {
+                    LocalDate start = availability.getAvailableFrom();
+                    LocalDate end = availability.getAvailableTo();
+
+                    while (!start.isAfter(end)) {
+                        uniqueDates.add(start);
+                        start = start.plusDays(1);
+                    }
+                }
+            }
+        }
+
+        return ResponseEntity.ok(new ArrayList<>(uniqueDates));
+    }
+
+    
 
 }
 

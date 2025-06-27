@@ -17,13 +17,13 @@ public class CartController {
     private CartService cartService;
 
     @PostMapping("/user/add")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<String> addToUserCart(@Valid @RequestBody CartItemRequest request) {
         return cartService.addToCartForUser(request);
     }
 
     @GetMapping("/user/items")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<?> getUserCartItems(@RequestParam Long userId) {
         return cartService.getCartItemsForUser(userId);
     }
@@ -39,7 +39,7 @@ public class CartController {
     }
 
     @PostMapping("/merge")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<String> mergeCart(@RequestBody MergeCartRequest request) {
         return cartService.mergeCart(request);
     }

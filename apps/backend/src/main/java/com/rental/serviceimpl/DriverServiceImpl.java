@@ -1,7 +1,7 @@
 package com.rental.serviceimpl;
 
-
 import com.rental.dto.DriverDTO;
+import com.rental.dto.UnavailabilityDTO;
 import com.rental.entity.Driver;
 import com.rental.entity.DriverAvailability;
 import com.rental.entity.DriverUnavailability;
@@ -9,11 +9,9 @@ import com.rental.repository.DriverRepository;
 import com.rental.repository.DriverUnavailabilityRepository;
 import com.rental.repository.DriverAvailabilityRepository;
 import com.rental.service.DriverService;
-
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -39,23 +37,88 @@ public class DriverServiceImpl implements DriverService {
     @Autowired
     DriverUnavailabilityRepository unavailabilityRepo;
     
-   
-
+    
     @Override
     public ResponseEntity<String> addDriver(DriverDTO dto) {
+        Optional<Driver> existingDriver = driverRepo.findByPhoneNumberOrEmailOrLicenseNumberOrVehicleId(
+                dto.getPhoneNumber(), dto.getEmail(), dto.getLicenseNumber(), dto.getVehicleId());
+
+        if (existingDriver.isPresent()) {
+            Driver existing = existingDriver.get();
+            if (existing.getPhoneNumber().equals(dto.getPhoneNumber())) {
+                return new ResponseEntity<>("Driver with this phone number already exists.", HttpStatus.CONFLICT);
+            }
+            if (existing.getEmail().equalsIgnoreCase(dto.getEmail())) {
+                return new ResponseEntity<>("Driver with this email already exists.", HttpStatus.CONFLICT);
+            }
+            if (existing.getLicenseNumber().equals(dto.getLicenseNumber())) {
+                return new ResponseEntity<>("Driver with this license number already exists.", HttpStatus.CONFLICT);
+            }
+            if (existing.getVehicleId().equals(dto.getVehicleId())) {
+                return new ResponseEntity<>("Driver with this vehicle ID already exists.", HttpStatus.CONFLICT);
+            }
+        }
+
+        if (hasInternalOverlaps(dto.getAvailability().stream()
+                .map(a -> new AbstractMap.SimpleEntry<>(a.getAvailableFrom(), a.getAvailableTo()))
+                .collect(Collectors.toList()))) {
+            return new ResponseEntity<>("New availability dates provided in DTO have internal overlaps.", HttpStatus.BAD_REQUEST);
+        }
+
+        if (hasInternalOverlaps(Optional.ofNullable(dto.getUnavailabilityDTOs()).orElse(Collections.emptyList()).stream()
+                .map(u -> new AbstractMap.SimpleEntry<>(u.getUnavailableFrom(), u.getUnavailableTo()))
+                .collect(Collectors.toList()))) {
+            return new ResponseEntity<>("New unavailability dates provided in DTO have internal overlaps.", HttpStatus.BAD_REQUEST);
+        }
+
+//        if (hasOverlapBetweenAvailabilityAndUnavailability(dto.getAvailability(), Optional.ofNullable(dto.getUnavailabilityDTOs()).orElse(Collections.emptyList()))) {
+//            return new ResponseEntity<>("New availability and unavailability dates provided in DTO overlap.", HttpStatus.BAD_REQUEST);
+//        }
+
         Driver driver = mapDtoToEntity(dto);
         driverRepo.save(driver);
         return new ResponseEntity<>("Driver Added Successfully", HttpStatus.OK);
     }
 
+
+    
     @Override
     public ResponseEntity<String> updateDriver(Long id, DriverDTO dto) {
-        Optional<Driver> optional = driverRepo.findById(id);
-        if (optional.isEmpty()) {
+        Optional<Driver> optionalDriver = driverRepo.findById(id);
+        if (optionalDriver.isEmpty()) {
             return new ResponseEntity<>("Driver not found", HttpStatus.NOT_FOUND);
         }
 
-        Driver driver = optional.get();
+        Driver driver = optionalDriver.get();
+
+        if (dto.getPhoneNumber() != null && !dto.getPhoneNumber().equals(driver.getPhoneNumber())) {
+            Optional<Driver> driverWithSamePhone = driverRepo.findByPhoneNumber(dto.getPhoneNumber());
+            if (driverWithSamePhone.isPresent() && !driverWithSamePhone.get().getId().equals(id)) {
+                return new ResponseEntity<>("Phone number is already used by another driver.", HttpStatus.CONFLICT);
+            }
+        }
+
+        if (dto.getEmail() != null && !dto.getEmail().equalsIgnoreCase(driver.getEmail())) {
+            Optional<Driver> driverWithSameEmail = driverRepo.findByEmail(dto.getEmail());
+            if (driverWithSameEmail.isPresent() && !driverWithSameEmail.get().getId().equals(id)) {
+                return new ResponseEntity<>("Email is already used by another driver.", HttpStatus.CONFLICT);
+            }
+        }
+
+        if (dto.getLicenseNumber() != null && !dto.getLicenseNumber().equals(driver.getLicenseNumber())) {
+            Optional<Driver> driverWithSameLicense = driverRepo.findByLicenseNumber(dto.getLicenseNumber());
+            if (driverWithSameLicense.isPresent() && !driverWithSameLicense.get().getId().equals(id)) {
+                return new ResponseEntity<>("License number is already used by another driver.", HttpStatus.CONFLICT);
+            }
+        }
+
+        if (dto.getVehicleId() != null && !dto.getVehicleId().equals(driver.getVehicleId())) {
+            Optional<Driver> driverWithSameVehicle = driverRepo.findByVehicleId(dto.getVehicleId());
+            if (driverWithSameVehicle.isPresent() && !driverWithSameVehicle.get().getId().equals(id)) {
+                return new ResponseEntity<>("Vehicle ID is already assigned to another driver.", HttpStatus.CONFLICT);
+            }
+        }
+
         driver.setFirstName(dto.getFirstName());
         driver.setLastName(dto.getLastName());
         driver.setPhoneNumber(dto.getPhoneNumber());
@@ -69,16 +132,39 @@ public class DriverServiceImpl implements DriverService {
         driver.setJoiningDate(dto.getJoiningDate());
         driver.setActive(dto.isActive());
 
-        List<DriverAvailability> availabilities = dto.getAvailability().stream().map(range -> {
+        if (hasInternalOverlaps(dto.getAvailability().stream()
+                .map(a -> new AbstractMap.SimpleEntry<>(a.getAvailableFrom(), a.getAvailableTo()))
+                .collect(Collectors.toList()))) {
+            return new ResponseEntity<>("Updated availability dates provided in DTO have internal overlaps.", HttpStatus.BAD_REQUEST);
+        }
+
+        if (hasInternalOverlaps(Optional.ofNullable(dto.getUnavailabilityDTOs()).orElse(Collections.emptyList()).stream()
+                .map(u -> new AbstractMap.SimpleEntry<>(u.getUnavailableFrom(), u.getUnavailableTo()))
+                .collect(Collectors.toList()))) {
+            return new ResponseEntity<>("Updated unavailability dates provided in DTO have internal overlaps.", HttpStatus.BAD_REQUEST);
+        }
+
+//        if (hasOverlapBetweenAvailabilityAndUnavailability(dto.getAvailability(), Optional.ofNullable(dto.getUnavailabilityDTOs()).orElse(Collections.emptyList()))) {
+//            return new ResponseEntity<>("Updated availability and unavailability dates provided in DTO overlap.", HttpStatus.BAD_REQUEST);
+//        }
+        if (driver.getDriverAvailabilities() != null) {
+            availabilityRepo.deleteAll(driver.getDriverAvailabilities());
+        }
+        driver.setDriverAvailabilities(new ArrayList<>());
+        List<DriverAvailability> newAvailabilities = dto.getAvailability().stream().map(range -> {
             DriverAvailability availability = new DriverAvailability();
             availability.setAvailableFrom(range.getAvailableFrom());
             availability.setAvailableTo(range.getAvailableTo());
             availability.setDriver(driver);
             return availability;
         }).collect(Collectors.toList());
-        driver.setDriverAvailabilities(availabilities);
+        driver.getDriverAvailabilities().addAll(newAvailabilities);
 
-        List<DriverUnavailability> unavailabilities = Optional.ofNullable(dto.getUnavailabilityDTOs())
+        if (driver.getDriverUnavailabilities() != null) {
+            unavailabilityRepo.deleteAll(driver.getDriverUnavailabilities());
+        }
+        driver.setDriverUnavailabilities(new ArrayList<>());
+        List<DriverUnavailability> newUnavailabilities = Optional.ofNullable(dto.getUnavailabilityDTOs())
                 .orElse(Collections.emptyList())
                 .stream()
                 .map(u -> {
@@ -88,12 +174,13 @@ public class DriverServiceImpl implements DriverService {
                     du.setDriver(driver);
                     return du;
                 }).collect(Collectors.toList());
-        driver.setDriverUnavailabilities(unavailabilities);
+        driver.getDriverUnavailabilities().addAll(newUnavailabilities);
 
         driverRepo.save(driver);
         return new ResponseEntity<>("Driver Updated Successfully", HttpStatus.OK);
     }
-
+    
+    
     @Override
     public ResponseEntity<String> deleteDriver(Long id) {
         if (!driverRepo.existsById(id)) {
@@ -121,16 +208,21 @@ public class DriverServiceImpl implements DriverService {
         return new ResponseEntity<>(drivers, HttpStatus.OK);
     }
 
+    
     @Override
     public ResponseEntity<List<Driver>> getDriversByAvailableDateRange(String from, String to) {
         LocalDate start = LocalDate.parse(from);
         LocalDate end = LocalDate.parse(to);
 
-        List<Driver> drivers = driverRepo.findAll().stream()
-                .filter(driver -> driver.getDriverAvailabilities().stream()
-                        .anyMatch(a -> !a.getAvailableFrom().isAfter(end) && !a.getAvailableTo().isBefore(start)))
-                .collect(Collectors.toList());
-
+        Specification<Driver> spec = (root, query, cb) -> {
+       
+            Join<Driver, DriverAvailability> availJoin = root.join("driverAvailabilities", JoinType.INNER);
+            return cb.and(
+                cb.lessThanOrEqualTo(availJoin.get("availableFrom"), end), 
+                cb.greaterThanOrEqualTo(availJoin.get("availableTo"), start) 
+            );
+        };
+        List<Driver> drivers = driverRepo.findAll(spec);
         return new ResponseEntity<>(drivers, HttpStatus.OK);
     }
 
@@ -138,14 +230,18 @@ public class DriverServiceImpl implements DriverService {
     public ResponseEntity<List<Driver>> getDriversUnavailableOn(String date) {
         LocalDate target = LocalDate.parse(date);
 
-        List<Driver> drivers = driverRepo.findAll().stream()
-                .filter(driver -> driver.getDriverAvailabilities().stream()
-                        .noneMatch(a -> !a.getAvailableFrom().isAfter(target) && !a.getAvailableTo().isBefore(target)))
-                .collect(Collectors.toList());
-
+        Specification<Driver> spec = (root, query, cb) -> {
+            Join<Driver, DriverUnavailability> unavailJoin = root.join("driverUnavailabilities", JoinType.INNER);
+            return cb.and(
+                cb.lessThanOrEqualTo(unavailJoin.get("unavailableFrom"), target),
+                cb.greaterThanOrEqualTo(unavailJoin.get("unavailableTo"), target)
+            );
+        };
+        List<Driver> drivers = driverRepo.findAll(spec);
         return new ResponseEntity<>(drivers, HttpStatus.OK);
     }
 
+   
     private Driver mapDtoToEntity(DriverDTO dto) {
         Driver driver = new Driver();
         driver.setFirstName(dto.getFirstName());
@@ -161,6 +257,7 @@ public class DriverServiceImpl implements DriverService {
         driver.setJoiningDate(dto.getJoiningDate());
         driver.setActive(dto.isActive());
 
+ 
         List<DriverAvailability> availabilities = dto.getAvailability().stream().map(range -> {
             DriverAvailability availability = new DriverAvailability();
             availability.setAvailableFrom(range.getAvailableFrom());
@@ -234,24 +331,33 @@ public class DriverServiceImpl implements DriverService {
                 predicates.add(cb.equal(root.get("licenseExpiryDate"), expiry));
             }
 
+           
             if (availableOn != null && !availableOn.isEmpty()) {
                 LocalDate date = LocalDate.parse(availableOn);
-                Join<Object, Object> availJoin = root.join("driverAvailabilities", JoinType.LEFT);
-                predicates.add(cb.and(
-                        cb.lessThanOrEqualTo(availJoin.get("availableFrom"), date),
-                        cb.greaterThanOrEqualTo(availJoin.get("availableTo"), date)
-                ));
-                query.distinct(true);
+                jakarta.persistence.criteria.Subquery<Long> subquery = query.subquery(Long.class);
+                jakarta.persistence.criteria.Root<Driver> subRoot = subquery.from(Driver.class);
+                Join<Driver, DriverAvailability> subAvailJoin = subRoot.join("driverAvailabilities");
+                subquery.select(subRoot.get("id"))
+                        .where(cb.and(
+                                cb.equal(subRoot.get("id"), root.get("id")),
+                                cb.lessThanOrEqualTo(subAvailJoin.get("availableFrom"), date),
+                                cb.greaterThanOrEqualTo(subAvailJoin.get("availableTo"), date)
+                        ));
+                predicates.add(cb.exists(subquery));
             }
 
             if (unavailableOn != null && !unavailableOn.isEmpty()) {
                 LocalDate date = LocalDate.parse(unavailableOn);
-                Join<Object, Object> unavailJoin = root.join("driverUnavailabilities", JoinType.LEFT);
-                predicates.add(cb.and(
-                        cb.lessThanOrEqualTo(unavailJoin.get("unavailableFrom"), date),
-                        cb.greaterThanOrEqualTo(unavailJoin.get("unavailableTo"), date)
-                ));
-                query.distinct(true);
+                jakarta.persistence.criteria.Subquery<Long> subquery = query.subquery(Long.class);
+                jakarta.persistence.criteria.Root<Driver> subRoot = subquery.from(Driver.class);
+                Join<Driver, DriverUnavailability> subUnavailJoin = subRoot.join("driverUnavailabilities");
+                subquery.select(subRoot.get("id"))
+                        .where(cb.and(
+                                cb.equal(subRoot.get("id"), root.get("id")),
+                                cb.lessThanOrEqualTo(subUnavailJoin.get("unavailableFrom"), date),
+                                cb.greaterThanOrEqualTo(subUnavailJoin.get("unavailableTo"), date)
+                        ));
+                predicates.add(cb.exists(subquery));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -268,31 +374,138 @@ public class DriverServiceImpl implements DriverService {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
     
-  
-
     @Override
     public ResponseEntity<List<LocalDate>> getAllUniqueAvailableDates() {
-        List<Driver> drivers = driverRepo.findAll();
+       
+        List<DriverAvailability> allAvailabilities = availabilityRepo.findAll();
         Set<LocalDate> uniqueDates = new TreeSet<>();
+        for (DriverAvailability availability : allAvailabilities) {
+            LocalDate start = availability.getAvailableFrom();
+            LocalDate end = availability.getAvailableTo();
 
-        for (Driver driver : drivers) {
-            if (driver.getDriverAvailabilities() != null) {
-                for (DriverAvailability availability : driver.getDriverAvailabilities()) {
-                    LocalDate start = availability.getAvailableFrom();
-                    LocalDate end = availability.getAvailableTo();
-
-                    while (!start.isAfter(end)) {
-                        uniqueDates.add(start);
-                        start = start.plusDays(1);
-                    }
-                }
+            while (!start.isAfter(end)) {
+                uniqueDates.add(start);
+                start = start.plusDays(1);
             }
         }
 
         return ResponseEntity.ok(new ArrayList<>(uniqueDates));
     }
 
+    private boolean hasInternalOverlaps(List<Map.Entry<LocalDate, LocalDate>> ranges) {
+        for (int i = 0; i < ranges.size(); i++) {
+            for (int j = i + 1; j < ranges.size(); j++) {
+                LocalDate from1 = ranges.get(i).getKey();
+                LocalDate to1 = ranges.get(i).getValue();
+                LocalDate from2 = ranges.get(j).getKey();
+                LocalDate to2 = ranges.get(j).getValue();
+                
+                if (!to1.isBefore(from2) && !from1.isAfter(to2)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     
+//    private boolean hasOverlapBetweenAvailabilityAndUnavailability(List<AvailabilityDTO> availabilities, List<UnavailabilityDTO> unavailabilities) {
+//        for (AvailabilityDTO availability : availabilities) {
+//            for (UnavailabilityDTO unavailability : unavailabilities) {
+//                LocalDate availFrom = availability.getAvailableFrom();
+//                LocalDate availTo = availability.getAvailableTo();
+//                LocalDate unavailFrom = unavailability.getUnavailableFrom();
+//                LocalDate unavailTo = unavailability.getUnavailableTo();
+//
+//                if (!unavailTo.isBefore(availFrom) && !unavailFrom.isAfter(availTo)) {
+//                    return true;
+//                }
+//            }
+//        }
+//        return false;
+//    }
+
+//    
+    public ResponseEntity<String> addUnavailability(Long id, UnavailabilityDTO dto) {
+        Optional<Driver> driverOpt = driverRepo.findById(id);
+        if (driverOpt.isEmpty()) {
+            return new ResponseEntity<>("Driver not found", HttpStatus.NOT_FOUND);
+        }
+
+        Driver driver = driverOpt.get();
+
+        for (DriverUnavailability existing : driver.getDriverUnavailabilities()) {
+            if (!existing.getUnavailableTo().isBefore(dto.getUnavailableFrom()) &&
+                !existing.getUnavailableFrom().isAfter(dto.getUnavailableTo())) {
+                return new ResponseEntity<>("Overlap with existing unavailability", HttpStatus.BAD_REQUEST);
+            }
+        }
+
+        DriverUnavailability newUnavail = new DriverUnavailability();
+        newUnavail.setUnavailableFrom(dto.getUnavailableFrom());
+        newUnavail.setUnavailableTo(dto.getUnavailableTo());
+        newUnavail.setDriver(driver);
+        driver.getDriverUnavailabilities().add(newUnavail);
+
+        driverRepo.save(driver); 
+        return new ResponseEntity<>("Unavailability added successfully", HttpStatus.OK);
+    }
+    
+    @Override
+    public ResponseEntity<List<LocalDate>> getAvailableDatesForDriver(Long driverId) {
+        Optional<Driver> driverOpt = driverRepo.findById(driverId);
+        if (driverOpt.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        Driver driver = driverOpt.get();
+        Set<LocalDate> dates = new TreeSet<>();
+
+        for (DriverAvailability availability : driver.getDriverAvailabilities()) {
+            LocalDate start = availability.getAvailableFrom();
+            LocalDate end = availability.getAvailableTo();
+
+            while (!start.isAfter(end)) {
+                dates.add(start);
+                start = start.plusDays(1);
+            }
+        }
+
+        return ResponseEntity.ok(new ArrayList<>(dates));
+    }
+
+    @Override
+    public ResponseEntity<List<LocalDate>> getActualAvailableDatesForDriver(Long driverId) {
+        Optional<Driver> driverOpt = driverRepo.findById(driverId);
+        if (driverOpt.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        Driver driver = driverOpt.get();
+        Set<LocalDate> availableDates = new TreeSet<>();
+
+        // Step 1: Add all dates from availability ranges
+        for (DriverAvailability availability : driver.getDriverAvailabilities()) {
+            LocalDate start = availability.getAvailableFrom();
+            LocalDate end = availability.getAvailableTo();
+            while (!start.isAfter(end)) {
+                availableDates.add(start);
+                start = start.plusDays(1);
+            }
+        }
+
+        for (DriverUnavailability unavailability : driver.getDriverUnavailabilities()) {
+            LocalDate start = unavailability.getUnavailableFrom();
+            LocalDate end = unavailability.getUnavailableTo();
+            while (!start.isAfter(end)) {
+                availableDates.remove(start);
+                start = start.plusDays(1);
+            }
+        }
+
+        return ResponseEntity.ok(new ArrayList<>(availableDates));
+    }
+
 
 }
 

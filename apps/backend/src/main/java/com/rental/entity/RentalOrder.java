@@ -1,129 +1,4 @@
-//package com.rental.entity;
-//
-//import jakarta.persistence.*;
-//import lombok.Data;
-//
-//import java.math.BigDecimal;
-//import java.time.LocalDate;
-//
-//@Entity
-//@Data
-//@Table(name = "rental_orders")
-//public class RentalOrder {
-//
-//    @Id
-//    @GeneratedValue(strategy = GenerationType.IDENTITY)
-//    private Long id;
-//
-//    @ManyToOne
-//    @JoinColumn(name = "user_id")
-//    private User user;
-//
-//    @Column(name = "session_id")
-//    private String sessionId;
-//
-//    @ManyToOne
-//    @JoinColumn(name = "delivery_address_id")
-//    private DeliveryAddress deliveryAddress;
-//
-//    @ManyToOne
-//    @JoinColumn(name = "driver_id")
-//    private Driver driver;
-//
-//    private LocalDate rentalDate;
-//    private LocalDate returnDate;
-//    private LocalDate actualReturnDate;
-//
-//    private BigDecimal totalCost;
-//    private String status;
-//
-//    private String damageReport;
-//    private BigDecimal lateFee;
-//    private String feedback;
-//	public Long getId() {
-//		return id;
-//	}
-//	public void setId(Long id) {
-//		this.id = id;
-//	}
-//	public User getUser() {
-//		return user;
-//	}
-//	public void setUser(User user) {
-//		this.user = user;
-//	}
-//	public String getSessionId() {
-//		return sessionId;
-//	}
-//	public void setSessionId(String sessionId) {
-//		this.sessionId = sessionId;
-//	}
-//	public DeliveryAddress getDeliveryAddress() {
-//		return deliveryAddress;
-//	}
-//	public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
-//		this.deliveryAddress = deliveryAddress;
-//	}
-//	public Driver getDriver() {
-//		return driver;
-//	}
-//	public void setDriver(Driver driver) {
-//		this.driver = driver;
-//	}
-//	public LocalDate getRentalDate() {
-//		return rentalDate;
-//	}
-//	public void setRentalDate(LocalDate rentalDate) {
-//		this.rentalDate = rentalDate;
-//	}
-//	public LocalDate getReturnDate() {
-//		return returnDate;
-//	}
-//	public void setReturnDate(LocalDate returnDate) {
-//		this.returnDate = returnDate;
-//	}
-//	public LocalDate getActualReturnDate() {
-//		return actualReturnDate;
-//	}
-//	public void setActualReturnDate(LocalDate actualReturnDate) {
-//		this.actualReturnDate = actualReturnDate;
-//	}
-//	public BigDecimal getTotalCost() {
-//		return totalCost;
-//	}
-//	public void setTotalCost(BigDecimal totalCost) {
-//		this.totalCost = totalCost;
-//	}
-//	public String getStatus() {
-//		return status;
-//	}
-//	public void setStatus(String status) {
-//		this.status = status;
-//	}
-//	public String getDamageReport() {
-//		return damageReport;
-//	}
-//	public void setDamageReport(String damageReport) {
-//		this.damageReport = damageReport;
-//	}
-//	public BigDecimal getLateFee() {
-//		return lateFee;
-//	}
-//	public void setLateFee(BigDecimal lateFee) {
-//		this.lateFee = lateFee;
-//	}
-//	public String getFeedback() {
-//		return feedback;
-//	}
-//	public void setFeedback(String feedback) {
-//		this.feedback = feedback;
-//	}
-//    
-//}
-
- package com.rental.entity;
-// Ensure this entity also has the @JsonIgnore on relationships to prevent circular serialization if needed
-// And ensure the lists are initialized to avoid NullPointerExceptions
+package com.rental.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -139,18 +14,18 @@ public class RentalOrder {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Use LAZY loading for User
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
     @Column(name = "session_id")
     private String sessionId;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Use LAZY loading for DeliveryAddress
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_address_id")
     private DeliveryAddress deliveryAddress;
 
-    @ManyToOne(fetch = FetchType.LAZY) // Use LAZY loading for Driver
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
@@ -159,6 +34,11 @@ public class RentalOrder {
 
     @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
+    
+
+    // NEW FIELD
+    @Column(name = "delivery_option")
+    private String deliveryOption; // e.g., "HOME_DELIVERY", "STORE_PICKUP"
 
     @Column(name = "actual_return_date")
     private LocalDate actualReturnDate;
@@ -181,120 +61,124 @@ public class RentalOrder {
     @OneToMany(mappedBy = "rentalOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RentalOrderItem> rentalOrderItems = new ArrayList<>(); // Initialize list to avoid NPE
 
-    // Constructors
-    public RentalOrder() {
-    }
+	public Long getId() {
+		return id;
+	}
 
-    // Getters and Setters (provided by user, so just ensuring they are here for completeness)
-    public Long getId() {
-        return id;
-    }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+	public User getUser() {
+		return user;
+	}
 
-    public User getUser() {
-        return user;
-    }
+	public void setUser(User user) {
+		this.user = user;
+	}
 
-    public void setUser(User user) {
-        this.user = user;
-    }
+	public String getSessionId() {
+		return sessionId;
+	}
 
-    public String getSessionId() {
-        return sessionId;
-    }
+	public void setSessionId(String sessionId) {
+		this.sessionId = sessionId;
+	}
 
-    public void setSessionId(String sessionId) {
-        this.sessionId = sessionId;
-    }
+	public DeliveryAddress getDeliveryAddress() {
+		return deliveryAddress;
+	}
 
-    public DeliveryAddress getDeliveryAddress() {
-        return deliveryAddress;
-    }
+	public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
+		this.deliveryAddress = deliveryAddress;
+	}
 
-    public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
-        this.deliveryAddress = deliveryAddress;
-    }
+	public Driver getDriver() {
+		return driver;
+	}
 
-    public Driver getDriver() {
-        return driver;
-    }
+	public void setDriver(Driver driver) {
+		this.driver = driver;
+	}
 
-    public void setDriver(Driver driver) {
-        this.driver = driver;
-    }
+	public LocalDate getRentalDate() {
+		return rentalDate;
+	}
 
-    public LocalDate getRentalDate() {
-        return rentalDate;
-    }
+	public void setRentalDate(LocalDate rentalDate) {
+		this.rentalDate = rentalDate;
+	}
 
-    public void setRentalDate(LocalDate rentalDate) {
-        this.rentalDate = rentalDate;
-    }
+	public LocalDate getReturnDate() {
+		return returnDate;
+	}
 
-    public LocalDate getReturnDate() {
-        return returnDate;
-    }
+	public void setReturnDate(LocalDate returnDate) {
+		this.returnDate = returnDate;
+	}
 
-    public void setReturnDate(LocalDate returnDate) {
-        this.returnDate = returnDate;
-    }
+	public String getDeliveryOption() {
+		return deliveryOption;
+	}
 
-    public LocalDate getActualReturnDate() {
-        return actualReturnDate;
-    }
+	public void setDeliveryOption(String deliveryOption) {
+		this.deliveryOption = deliveryOption;
+	}
 
-    public void setActualReturnDate(LocalDate actualReturnDate) {
-        this.actualReturnDate = actualReturnDate;
-    }
+	public LocalDate getActualReturnDate() {
+		return actualReturnDate;
+	}
 
-    public BigDecimal getTotalCost() {
-        return totalCost;
-    }
+	public void setActualReturnDate(LocalDate actualReturnDate) {
+		this.actualReturnDate = actualReturnDate;
+	}
 
-    public void setTotalCost(BigDecimal totalCost) {
-        this.totalCost = totalCost;
-    }
+	public BigDecimal getTotalCost() {
+		return totalCost;
+	}
 
-    public String getStatus() {
-        return status;
-    }
+	public void setTotalCost(BigDecimal totalCost) {
+		this.totalCost = totalCost;
+	}
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
+	public String getStatus() {
+		return status;
+	}
 
-    public String getDamageReport() {
-        return damageReport;
-    }
+	public void setStatus(String status) {
+		this.status = status;
+	}
 
-    public void setDamageReport(String damageReport) {
-        this.damageReport = damageReport;
-    }
+	public String getDamageReport() {
+		return damageReport;
+	}
 
-    public BigDecimal getLateFee() {
-        return lateFee;
-    }
+	public void setDamageReport(String damageReport) {
+		this.damageReport = damageReport;
+	}
 
-    public void setLateFee(BigDecimal lateFee) {
-        this.lateFee = lateFee;
-    }
+	public BigDecimal getLateFee() {
+		return lateFee;
+	}
 
-    public String getFeedback() {
-        return feedback;
-    }
+	public void setLateFee(BigDecimal lateFee) {
+		this.lateFee = lateFee;
+	}
 
-    public void setFeedback(String feedback) {
-        this.feedback = feedback;
-    }
+	public String getFeedback() {
+		return feedback;
+	}
 
-    public List<RentalOrderItem> getRentalOrderItems() {
-        return rentalOrderItems;
-    }
+	public void setFeedback(String feedback) {
+		this.feedback = feedback;
+	}
 
-    public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
-        this.rentalOrderItems = rentalOrderItems;
-    }
+	public List<RentalOrderItem> getRentalOrderItems() {
+		return rentalOrderItems;
+	}
+
+	public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
+		this.rentalOrderItems = rentalOrderItems;
+	}
+    
 }

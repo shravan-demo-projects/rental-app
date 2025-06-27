@@ -1,5 +1,4 @@
 package com.rental.dto;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
@@ -19,7 +18,6 @@ public class StoreLocationDTO {
     @NotNull(message = "Longitude is required")
     private Double longitude;
 
-    @NotEmpty(message = "At least one zip code must be provided")
     private List<@Valid StoreZipCodeDTO> deliveryZipCodes;
 
 	public Long getId() {

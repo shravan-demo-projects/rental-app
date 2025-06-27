@@ -73,9 +73,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/getuserbyid/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/getuserbyemail").permitAll()
                
-                .requestMatchers(HttpMethod.POST, "/cart/user/add").hasRole("USER")
-                .requestMatchers(HttpMethod.GET, "/cart/user/items").hasRole("USER")
-                .requestMatchers(HttpMethod.POST, "/cart/merge").hasRole("USER")
+                .requestMatchers(HttpMethod.POST, "/cart/user/add").hasAuthority("USER")
+                .requestMatchers(HttpMethod.GET, "/cart/user/items").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/cart/merge").hasAuthority("USER")
                 
                 .requestMatchers(HttpMethod.PUT, "/cart/update/{cartItemId}").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/cart/delete/{cartItemId}").permitAll()
@@ -84,15 +84,35 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/cart/guest/items").permitAll()
                 
                 .requestMatchers(HttpMethod.POST, "/drivers/driver/").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/drivers/driver/{id}").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/drivers/driver/{id}").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/drivers/driver/{id}").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/drivers/driver/{driverId}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/drivers/driver/{driverId}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/drivers/driver/{driverId}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/all").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/by-name").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/availabledrivers").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/unavailabledrivers").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/alldrivers").permitAll()
                 .requestMatchers(HttpMethod.GET, "/drivers/available-dates").permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/drivers/{driverId}/add-unavailability").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/drivers/{driverId}/available-dates").permitAll()
+                .requestMatchers(HttpMethod.GET, "/drivers/{driverId}/actualavailable-dates").permitAll()
+
+                
+                .requestMatchers(HttpMethod.POST, "/stores/addstore").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/stores/getallstores").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/{id}").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/stores/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/stores/{id}").hasAuthority("ADMIN")
+                
+                
+                .requestMatchers(HttpMethod.POST, "/addresses/user/add").permitAll()
+                .requestMatchers(HttpMethod.GET, "/addresses/user/list").permitAll()
+                .requestMatchers(HttpMethod.POST, "/addresses/guest/add").permitAll()
+                .requestMatchers(HttpMethod.GET, "/addresses/guest/list").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/addresses/update/{addressId}").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/addresses/delete/{addressId}").permitAll()
+
            
                 .anyRequest().authenticated()
             )

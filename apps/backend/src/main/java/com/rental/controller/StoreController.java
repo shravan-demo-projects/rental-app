@@ -5,8 +5,8 @@ import com.rental.service.StoreService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -15,13 +15,16 @@ public class StoreController {
 
     @Autowired
     private StoreService storeService;
-
-    @PostMapping("/add")
-    public ResponseEntity<String> addStore(@Valid @RequestBody StoreLocationDTO dto) {
-        return storeService.addStoreWithZipCodes(dto);
+    
+    @PostMapping("/addstore")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<String> addStore(@Valid @RequestBody StoreLocationDTO dto,
+                                           @RequestParam(defaultValue = "20") int radius) {
+        return storeService.addStoreWithZipCodes(dto, radius);
     }
 
-    @GetMapping
+
+    @GetMapping("/getallstores")
     public ResponseEntity<List<StoreLocationDTO>> getAllStores() {
         return storeService.getAllStores();
     }
@@ -32,11 +35,13 @@ public class StoreController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> updateStore(@PathVariable Long id, @Valid @RequestBody StoreLocationDTO dto) {
         return storeService.updateStore(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<String> deleteStore(@PathVariable Long id) {
         return storeService.deleteStore(id);
     }

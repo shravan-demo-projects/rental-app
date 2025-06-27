@@ -1,4 +1,3 @@
-
 package com.rental.entity;
 
 import java.time.LocalDateTime;

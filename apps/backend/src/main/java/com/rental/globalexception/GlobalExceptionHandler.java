@@ -60,12 +60,16 @@ public class GlobalExceptionHandler {
         logger.error("Missing parameter: {}", ex.getParameterName());
         return buildErrorResponse(HttpStatus.BAD_REQUEST, "Missing parameter: " + ex.getParameterName(), request.getRequestURI());
     }
-
-   
+    
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleInvalidBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
         logger.error("Invalid JSON: {}", ex.getMessage());
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid request body", request.getRequestURI());
+
+        String rootCauseMessage = ex.getMostSpecificCause() != null
+                ? ex.getMostSpecificCause().getMessage()
+                : "Invalid request body";
+
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, rootCauseMessage, request.getRequestURI());
     }
 
    

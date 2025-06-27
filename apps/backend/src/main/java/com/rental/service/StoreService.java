@@ -5,7 +5,9 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 public interface StoreService {
-    ResponseEntity<String> addStoreWithZipCodes(StoreLocationDTO dto);
+	
+	ResponseEntity<String> addStoreWithZipCodes(StoreLocationDTO dto, int radius);
+
     ResponseEntity<List<StoreLocationDTO>> getAllStores();
     ResponseEntity<StoreLocationDTO> getStoreById(Long id);
     ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto);

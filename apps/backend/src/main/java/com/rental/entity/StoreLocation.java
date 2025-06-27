@@ -5,7 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "store_locations")
+@Table(name = "store_locations", 
+uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"name", "address"}),
+    @UniqueConstraint(columnNames = {"latitude", "longitude"})
+})
 public class StoreLocation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

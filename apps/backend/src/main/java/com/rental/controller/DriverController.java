@@ -1,6 +1,7 @@
 package com.rental.controller;
 
 import com.rental.dto.DriverDTO;
+import com.rental.dto.UnavailabilityDTO;
 import com.rental.entity.Driver;
 import com.rental.service.DriverService;
 import jakarta.validation.Valid;
@@ -27,21 +28,21 @@ public class DriverController {
     }
     
 
-    @PutMapping("/driver/{id}")
+    @PutMapping("/driver/{driverId}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> updateDriver(@PathVariable Long id, @Valid @RequestBody DriverDTO dto) {
-        return driverService.updateDriver(id, dto);
+    public ResponseEntity<String> updateDriver(@PathVariable Long driverId, @Valid @RequestBody DriverDTO dto) {
+        return driverService.updateDriver(driverId, dto);
     }
 
-    @DeleteMapping("/driver/{id}")
+    @DeleteMapping("/driver/{driverId}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> deleteDriver(@PathVariable Long id) {
-        return driverService.deleteDriver(id);
+    public ResponseEntity<String> deleteDriver(@PathVariable Long driverId) {
+        return driverService.deleteDriver(driverId);
     }
 
-    @GetMapping("/driver/{id}")
-    public ResponseEntity<Driver> getDriverById(@PathVariable Long id) {
-        return driverService.getDriverById(id);
+    @GetMapping("/driver/{driverId}")
+    public ResponseEntity<Driver> getDriverById(@PathVariable Long driverId) {
+        return driverService.getDriverById(driverId);
     }
 
     @GetMapping("/all")
@@ -96,4 +97,25 @@ public class DriverController {
     public ResponseEntity<List<LocalDate>> getAllUniqueAvailableDates() {
         return driverService.getAllUniqueAvailableDates();
     }
+    
+    @PostMapping("/{driverId}/add-unavailability")
+    public ResponseEntity<String> addDriverUnavailability(
+            @PathVariable Long driverId,
+            @RequestBody UnavailabilityDTO dto
+    ) {
+        return driverService.addUnavailability(driverId, dto);
+    }
+    
+    
+    @GetMapping("/{driverId}/available-dates")
+    public ResponseEntity<List<LocalDate>> getAvailableDatesForDriver(@PathVariable Long driverId) {
+        return driverService.getAvailableDatesForDriver(driverId);
+    }
+
+    
+    @GetMapping("/{driverId}/actualavailable-dates")
+    public ResponseEntity<List<LocalDate>> getActualAvailableDates(@PathVariable Long driverId) {
+        return driverService.getActualAvailableDatesForDriver(driverId);
+    }
+
 }

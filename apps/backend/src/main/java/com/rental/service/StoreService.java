@@ -10,6 +10,9 @@ public interface StoreService {
 
     ResponseEntity<List<StoreLocationDTO>> getAllStores();
     ResponseEntity<StoreLocationDTO> getStoreById(Long id);
-    ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto);
+//    ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto);
+    
+    ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto, Integer radius);
+
     ResponseEntity<String> deleteStore(Long id);
 }

@@ -105,13 +105,24 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/stores/{id}").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/stores/{id}").hasAuthority("ADMIN")
                 
-                
-                .requestMatchers(HttpMethod.POST, "/addresses/user/add").permitAll()
-                .requestMatchers(HttpMethod.GET, "/addresses/user/list").permitAll()
-                .requestMatchers(HttpMethod.POST, "/addresses/guest/add").permitAll()
-                .requestMatchers(HttpMethod.GET, "/addresses/guest/list").permitAll()
-                .requestMatchers(HttpMethod.PUT, "/addresses/update/{addressId}").permitAll()
-                .requestMatchers(HttpMethod.DELETE, "/addresses/delete/{addressId}").permitAll()
+              
+                .requestMatchers(HttpMethod.POST, "/delivery-addresses/user").hasAuthority("USER")
+                .requestMatchers(HttpMethod.GET, "/delivery-addresses/user/{userId}").hasAuthority("USER")
+
+                .requestMatchers(HttpMethod.POST, "/delivery-addresses/guest").permitAll()
+                .requestMatchers(HttpMethod.GET, "/delivery-addresses/guest").permitAll()
+
+                	    
+                .requestMatchers(HttpMethod.PUT, "/delivery-addresses/{addressId}").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/{addressId}").permitAll()
+
+//                
+//                .requestMatchers(HttpMethod.POST, "/addresses/user/add").hasAuthority("USER")
+//                .requestMatchers(HttpMethod.GET, "/addresses/user/list").hasAuthority("USER")
+//                .requestMatchers(HttpMethod.POST, "/addresses/guest/add").permitAll()
+//                .requestMatchers(HttpMethod.GET, "/addresses/guest/list").permitAll()
+//                .requestMatchers(HttpMethod.PUT, "/addresses/update/{addressId}").permitAll()
+//                .requestMatchers(HttpMethod.DELETE, "/addresses/delete/{addressId}").permitAll()
 
            
                 .anyRequest().authenticated()

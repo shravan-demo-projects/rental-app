@@ -18,6 +18,9 @@ public class StoreLocationDTO {
     @NotNull(message = "Longitude is required")
     private Double longitude;
 
+    
+    private int radius;
+    
     private List<@Valid StoreZipCodeDTO> deliveryZipCodes;
 
 	public Long getId() {
@@ -60,6 +63,14 @@ public class StoreLocationDTO {
 		this.longitude = longitude;
 	}
 
+	public int getRadius() {
+		return radius;
+	}
+
+	public void setRadius(int radius) {
+		this.radius = radius;
+	}
+
 	public List<StoreZipCodeDTO> getDeliveryZipCodes() {
 		return deliveryZipCodes;
 	}
@@ -68,4 +79,6 @@ public class StoreLocationDTO {
 		this.deliveryZipCodes = deliveryZipCodes;
 	}
     
+    
+
 }

@@ -34,11 +34,20 @@ public class StoreController {
         return storeService.getStoreById(id);
     }
 
+//    @PutMapping("/{id}")
+//    @PreAuthorize("hasAuthority('ADMIN')")
+//    public ResponseEntity<String> updateStore(@PathVariable Long id, @Valid @RequestBody StoreLocationDTO dto) {
+//        return storeService.updateStore(id, dto);
+//    }
+    
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<String> updateStore(@PathVariable Long id, @Valid @RequestBody StoreLocationDTO dto) {
-        return storeService.updateStore(id, dto);
+    public ResponseEntity<String> updateStore(@PathVariable Long id,
+                                              @Valid @RequestBody StoreLocationDTO dto,
+                                              @RequestParam(required = false) Integer radius) {
+        return storeService.updateStore(id, dto, radius);
     }
+
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")

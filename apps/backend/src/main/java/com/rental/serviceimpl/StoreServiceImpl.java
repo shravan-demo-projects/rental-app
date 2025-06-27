@@ -47,6 +47,7 @@ public class StoreServiceImpl implements StoreService {
         store.setAddress(dto.getAddress());
         store.setLatitude(dto.getLatitude());
         store.setLongitude(dto.getLongitude());
+        store.setRadius(radius);
 
         List<StoreZipCode> zipEntities = zipData.stream().map(z -> {
             StoreZipCode zip = new StoreZipCode();
@@ -80,8 +81,37 @@ public class StoreServiceImpl implements StoreService {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+//    @Override
+//    public ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto) {
+//        Optional<StoreLocation> optionalStore = storeRepo.findById(id);
+//        if (optionalStore.isEmpty()) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Store not found");
+//        }
+//
+//        Optional<StoreLocation> duplicateByNameAddr = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress());
+//        if (duplicateByNameAddr.isPresent() && !duplicateByNameAddr.get().getId().equals(id)) {
+//            return ResponseEntity.status(HttpStatus.CONFLICT)
+//                    .body("Duplicate store: Another store with the same name and address already exists.");
+//        }
+//
+//        Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
+//        if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
+//            return ResponseEntity.status(HttpStatus.CONFLICT)
+//                    .body("Duplicate store: Another store with the same location already exists.");
+//        }
+//
+//        StoreLocation existingStore = optionalStore.get();
+//        existingStore.setName(dto.getName());
+//        existingStore.setAddress(dto.getAddress());
+//        existingStore.setLatitude(dto.getLatitude());
+//        existingStore.setLongitude(dto.getLongitude());
+//
+//        storeRepo.save(existingStore);
+//        return ResponseEntity.ok("Store updated successfully");
+//    }
+    
     @Override
-    public ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto) {
+    public ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto, Integer radius) {
         Optional<StoreLocation> optionalStore = storeRepo.findById(id);
         if (optionalStore.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Store not found");
@@ -104,10 +134,33 @@ public class StoreServiceImpl implements StoreService {
         existingStore.setAddress(dto.getAddress());
         existingStore.setLatitude(dto.getLatitude());
         existingStore.setLongitude(dto.getLongitude());
+        existingStore.setRadius(radius);
+
+        // Only update zip codes if radius is provided
+        if (radius != null && radius > 0) {
+            List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
+            if (zipData.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("No ZIP codes found within " + radius + " miles of this store.");
+            }
+
+            List<StoreZipCode> zipEntities = zipData.stream().map(z -> {
+                StoreZipCode zip = new StoreZipCode();
+                zip.setZipCode(z.getZipCode());
+                zip.setCity(z.getCity());
+                zip.setState(z.getState());
+                zip.setStore(existingStore);
+                return zip;
+            }).collect(Collectors.toList());
+
+            existingStore.getDeliveryZipCodes().clear();
+            existingStore.getDeliveryZipCodes().addAll(zipEntities);
+        }
 
         storeRepo.save(existingStore);
-        return ResponseEntity.ok("Store updated successfully");
+        return ResponseEntity.ok("Store updated successfully" + (radius != null ? " with updated ZIP codes." : "."));
     }
+
 
     @Override
     public ResponseEntity<String> deleteStore(Long id) {
@@ -125,7 +178,8 @@ public class StoreServiceImpl implements StoreService {
         dto.setAddress(store.getAddress());
         dto.setLatitude(store.getLatitude());
         dto.setLongitude(store.getLongitude());
-
+        dto.setRadius(store.getRadius());
+       
         List<StoreZipCodeDTO> zipList = store.getDeliveryZipCodes().stream().map(z -> {
             StoreZipCodeDTO zipDto = new StoreZipCodeDTO();
             zipDto.setZipCode(z.getZipCode());

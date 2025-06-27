@@ -26,6 +26,9 @@ public class StoreLocation {
 
     @Column(nullable = false)
     private Double longitude;
+    
+    @Column(nullable = false)
+    private int radius;
 
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<StoreZipCode> deliveryZipCodes = new ArrayList<>();
@@ -70,6 +73,14 @@ public class StoreLocation {
 		this.longitude = longitude;
 	}
 
+	public int getRadius() {
+		return radius;
+	}
+
+	public void setRadius(int radius) {
+		this.radius = radius;
+	}
+
 	public List<StoreZipCode> getDeliveryZipCodes() {
 		return deliveryZipCodes;
 	}
@@ -77,6 +88,7 @@ public class StoreLocation {
 	public void setDeliveryZipCodes(List<StoreZipCode> deliveryZipCodes) {
 		this.deliveryZipCodes = deliveryZipCodes;
 	}
+
     
     
 }

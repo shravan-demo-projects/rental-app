@@ -44,4 +44,21 @@ public class GeoNamesClient {
         }
         return results;
     }
+    
+    public String getCountryCode(double lat, double lng) {
+        try {
+            String url = String.format(
+                "http://api.geonames.org/countryCodeJSON?lat=%f&lng=%f&username=%s",
+                lat, lng, username
+            );
+            String response = restTemplate.getForObject(url, String.class);
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response);
+            return root.get("countryCode").asText(); // e.g., "US"
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null; // Fail-safe: let the main method handle this case
+        }
+    }
+
 }

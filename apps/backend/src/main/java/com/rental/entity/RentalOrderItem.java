@@ -21,40 +21,47 @@ public class RentalOrderItem {
     private int quantity;
 
     @Column(name = "rental_price", precision = 10, scale = 2, nullable = false)
-    private BigDecimal rentalPrice; 
+    private BigDecimal rentalPrice;
 
-    public RentalOrderItem() {
-    }
+	public Long getId() {
+		return id;
+	}
 
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-    public RentalOrder getRentalOrder() {
-        return rentalOrder;
-    }
-    public void setRentalOrder(RentalOrder rentalOrder) {
-        this.rentalOrder = rentalOrder;
-    }
-    public Product getProduct() {
-        return product;
-    }
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-    public int getQuantity() {
-        return quantity;
-    }
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-    public BigDecimal getRentalPrice() {
-        return rentalPrice;
-    }
-    public void setRentalPrice(BigDecimal rentalPrice) {
-        this.rentalPrice = rentalPrice;
-    }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
+	public RentalOrder getRentalOrder() {
+		return rentalOrder;
+	}
+
+	public void setRentalOrder(RentalOrder rentalOrder) {
+		this.rentalOrder = rentalOrder;
+	}
+
+	public Product getProduct() {
+		return product;
+	}
+
+	public void setProduct(Product product) {
+		this.product = product;
+	}
+
+	public int getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(int quantity) {
+		this.quantity = quantity;
+	}
+
+	public BigDecimal getRentalPrice() {
+		return rentalPrice;
+	}
+
+	public void setRentalPrice(BigDecimal rentalPrice) {
+		this.rentalPrice = rentalPrice;
+	} 
+    
+    
 }

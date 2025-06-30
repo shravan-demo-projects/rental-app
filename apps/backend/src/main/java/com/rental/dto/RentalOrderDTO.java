@@ -1,8 +1,12 @@
  package com.rental.dto;
 
 import java.math.BigDecimal;
+
 import java.time.LocalDate;
 import java.util.List;
+
+import com.rental.enums.DeliveryOption;
+import com.rental.enums.RentalStatus;
 
 public class RentalOrderDTO {
     private Long id;
@@ -14,13 +18,14 @@ public class RentalOrderDTO {
     private LocalDate returnDate;
     private LocalDate actualReturnDate;
     private BigDecimal totalCost;
-    private String status;
+    private RentalStatus deliveryStatus;
     private String damageReport;
     private BigDecimal lateFee;
     private String feedback;
     private List<OrderItemDTO> orderItems; 
     
-    private String deliveryOption;
+   
+    private DeliveryOption deliveryOption;
 
     public static class OrderItemDTO {
         private Long productId;
@@ -130,12 +135,12 @@ public class RentalOrderDTO {
 		this.totalCost = totalCost;
 	}
 
-	public String getStatus() {
-		return status;
+	public RentalStatus getDeliveryStatus() {
+		return deliveryStatus;
 	}
 
-	public void setStatus(String status) {
-		this.status = status;
+	public void setDeliveryStatus(RentalStatus deliveryStatus) {
+		this.deliveryStatus = deliveryStatus;
 	}
 
 	public String getDamageReport() {
@@ -170,12 +175,12 @@ public class RentalOrderDTO {
 		this.orderItems = orderItems;
 	}
 
-	public String getDeliveryOption() {
+	public DeliveryOption getDeliveryOption() {
 		return deliveryOption;
 	}
 
-	public void setDeliveryOption(String deliveryOption) {
+	public void setDeliveryOption(DeliveryOption deliveryOption) {
 		this.deliveryOption = deliveryOption;
 	}
-    
+
 }

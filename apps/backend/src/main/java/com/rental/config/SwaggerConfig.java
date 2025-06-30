@@ -70,10 +70,10 @@ public class SwaggerConfig {
                     .description("Local Server"),
                 new Server()
                     .url("https://rental-backend.arnsofttech.com")
-                    .description("Production Server"),
+                    .description("Test Server"),
                 new Server()
                     .url("https://rental-prod-backend.arnsofttech.com")
-                    .description("Production Server 2")
+                    .description("Production Server")
             ))
             .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
             .components(new Components()

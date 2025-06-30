@@ -88,66 +88,6 @@ public class StoreServiceImpl implements StoreService {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
     
-//    @Override
-//    public ResponseEntity<String> updateStore(Long id, StoreLocationDTO dto, Integer radius) {
-//        Optional<StoreLocation> optionalStore = storeRepo.findById(id);
-//        if (optionalStore.isEmpty()) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Store not found");
-//        }
-//
-//        // Validate country
-//        String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
-//        if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//                    .body("Invalid location: Only US-based store locations are allowed.");
-//        }
-//
-//        // Check for duplicate name/address
-//        Optional<StoreLocation> duplicateByNameAddr = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress());
-//        if (duplicateByNameAddr.isPresent() && !duplicateByNameAddr.get().getId().equals(id)) {
-//            return ResponseEntity.status(HttpStatus.CONFLICT)
-//                    .body("Duplicate store: Another store with the same name and address already exists.");
-//        }
-//
-//        // Check for duplicate lat/lng
-//        Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
-//        if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
-//            return ResponseEntity.status(HttpStatus.CONFLICT)
-//                    .body("Duplicate store: Another store with the same location already exists.");
-//        }
-//
-//        StoreLocation existingStore = optionalStore.get();
-//        existingStore.setName(dto.getName());
-//        existingStore.setAddress(dto.getAddress());
-//        existingStore.setLatitude(dto.getLatitude());
-//        existingStore.setLongitude(dto.getLongitude());
-//        existingStore.setRadius(radius);
-//
-//        // If radius is provided, update ZIP codes
-//        if (radius != null && radius > 0) {
-//            List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
-//            if (zipData.isEmpty()) {
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//                        .body("No ZIP codes found within " + radius + " miles of this store.");
-//            }
-//
-//            List<StoreZipCode> newZipList = zipData.stream().map(z -> {
-//                StoreZipCode zip = new StoreZipCode();
-//                zip.setZipCode(z.getZipCode());
-//                zip.setCity(z.getCity());
-//                zip.setState(z.getState());
-//                zip.setStore(existingStore);
-//                return zip;
-//            }).collect(Collectors.toList());
-//
-//            // Orphan removal will handle old ZIP deletions
-//            existingStore.getDeliveryZipCodes().clear();
-//            existingStore.getDeliveryZipCodes().addAll(newZipList);
-//        }
-//
-//        storeRepo.save(existingStore);
-//        return ResponseEntity.ok("Store updated successfully" + (radius != null ? " with updated ZIP codes." : "."));
-//    }
 
     
     @Override
@@ -157,7 +97,6 @@ public class StoreServiceImpl implements StoreService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Store not found");
         }
 
-       
         String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
         if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -170,6 +109,7 @@ public class StoreServiceImpl implements StoreService {
                     .body("Duplicate store: Another store with the same name and address already exists.");
         }
 
+      
         Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
         if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -185,7 +125,7 @@ public class StoreServiceImpl implements StoreService {
                 Objects.equals(existingStore.getLongitude(), dto.getLongitude()) &&
                 Objects.equals(existingStore.getRadius(), radius);
 
-        if (isSameStoreData && (radius == null || radius <= 0)) {
+        if (isSameStoreData) {
             return ResponseEntity.ok("No changes detected. Store remains unchanged.");
         }
 
@@ -195,6 +135,7 @@ public class StoreServiceImpl implements StoreService {
         existingStore.setLongitude(dto.getLongitude());
         existingStore.setRadius(radius);
 
+      
         if (radius != null && radius > 0) {
             List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
             if (zipData.isEmpty()) {
@@ -203,19 +144,24 @@ public class StoreServiceImpl implements StoreService {
             }
 
             existingStore.getDeliveryZipCodes().clear();
-            for (GeoZipDataDTO zipDto : zipData) {
+            storeRepo.saveAndFlush(existingStore);
+
+            List<StoreZipCode> newZipList = zipData.stream().map(z -> {
                 StoreZipCode zip = new StoreZipCode();
-                zip.setZipCode(zipDto.getZipCode());
-                zip.setCity(zipDto.getCity());
-                zip.setState(zipDto.getState());
-                zip.setStore(existingStore); // important
-                existingStore.getDeliveryZipCodes().add(zip);
-            }
+                zip.setZipCode(z.getZipCode());
+                zip.setCity(z.getCity());
+                zip.setState(z.getState());
+                zip.setStore(existingStore);
+                return zip;
+            }).collect(Collectors.toList());
+
+            existingStore.getDeliveryZipCodes().addAll(newZipList);
         }
 
         storeRepo.save(existingStore);
         return ResponseEntity.ok("Store updated successfully" + (radius != null ? " with updated ZIP codes." : "."));
     }
+
 
 
 

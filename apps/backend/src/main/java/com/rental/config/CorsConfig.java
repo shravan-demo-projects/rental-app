@@ -18,11 +18,14 @@ public class CorsConfig {
         config.addAllowedOrigin("http://localhost:8081");
         config.addAllowedOrigin("http://localhost:8082");
         config.addAllowedOrigin("https://rental-backend.arnsofttech.com");
+        config.addAllowedOrigin("https://rental-prod-backend.arnsofttech.com");
         config.addAllowedOrigin("https://rental-customer-test.netlify.app");
         config.addAllowedOrigin("https://rental-admin-test.netlify.app");
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
 
+        
+        
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         source.registerCorsConfiguration("/v3/api-docs/**", config);

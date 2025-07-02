@@ -9,6 +9,9 @@ public interface AuthService {
 	    ResponseEntity<String> verifyEmail(String token);
 	    ResponseEntity<String> sendResetLink(String email);
 	    ResponseEntity<String> resetPassword(String token, String newPassword);
+	    
+	    ResponseEntity<String> verifyUpdatedEmail(String token);
+
 	
 
 

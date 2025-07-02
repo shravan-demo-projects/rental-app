@@ -23,6 +23,8 @@ import com.rental.service.AuthService;
 import com.rental.service.EmailService;
 import com.rental.service.JwtService;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class AuthServiceImpl implements AuthService{
 
@@ -207,4 +209,53 @@ public class AuthServiceImpl implements AuthService{
 
     	    return new ResponseEntity<>("Password reset successfully", HttpStatus.OK);
     	}
+      
+      @Override
+      @Transactional
+      public ResponseEntity<String> verifyUpdatedEmail(String token) {
+          VerificationToken vt = tokenRepo.findByToken(token)
+              .orElseThrow(() -> new RuntimeException("Invalid token"));
+
+          if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
+              return new ResponseEntity<>("Token expired", HttpStatus.BAD_REQUEST);
+          }
+
+          User user = vt.getUser();
+          user.setEmail(vt.getNewEmail());
+          user.setVerified(true);
+
+          userRepo.save(user);
+          tokenRepo.delete(vt);
+
+          return new ResponseEntity<>("Email updated and verified successfully", HttpStatus.OK);
+      }
+
+      
+//      @Override
+//      public ResponseEntity<String> verifyUpdatedEmail(String token) {
+//          VerificationToken vt = tokenRepo.findByToken(token).orElse(null);
+//
+//          if (vt == null) {
+//              return new ResponseEntity<>("Invalid or already used token.", HttpStatus.BAD_REQUEST);
+//          }
+//
+//          if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
+//              tokenRepo.delete(vt);
+//              return new ResponseEntity<>("Token expired. Please update your email again to receive a new verification link.", HttpStatus.BAD_REQUEST);
+//          }
+//
+//          String newEmail = vt.getNewEmail();
+//          User user = vt.getUser();
+//
+//          if (newEmail == null || newEmail.isBlank()) {
+//              return new ResponseEntity<>("No new email associated with this token.", HttpStatus.BAD_REQUEST);
+//          }
+//
+//          user.setEmail(newEmail);
+//          userRepo.save(user);
+//          tokenRepo.delete(vt);
+//
+//          return new ResponseEntity<>("Email updated and verified successfully!", HttpStatus.OK);
+//      }
+
 }

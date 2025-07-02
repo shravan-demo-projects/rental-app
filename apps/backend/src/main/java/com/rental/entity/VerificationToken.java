@@ -1,6 +1,8 @@
 package com.rental.entity;
 
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -29,6 +31,9 @@ public class VerificationToken {
     @NotNull(message = "Expiry date must not be null")
     @Future(message = "Expiry date must be in the future")
     private LocalDateTime expiryDate;
+    
+    @Column(name = "new_email")
+    private String newEmail;
 
 	public Long getId() {
 		return id;
@@ -62,6 +67,14 @@ public class VerificationToken {
 		this.expiryDate = expiryDate;
 	}
 
-   
+	public String getNewEmail() {
+		return newEmail;
+	}
+
+	public void setNewEmail(String newEmail) {
+		this.newEmail = newEmail;
+	}
+
+	
 }
 

@@ -46,17 +46,10 @@ public interface DeliveryAddressService {
 
     ResponseEntity<String> deleteDeliveryAddress(Long addressId);
 
-	/**
-	 * Public method to check if a location is deliverable. This is the method
-	 * that is required by the DeliveryAddressService interface and is used by
-	 * other services like RentalServiceImpl.
-	 * It checks if the location is within the delivery range of any store,
-	 * regardless of zip code.
-	 *
-	 * @param latitude  The latitude of the customer's address.
-	 * @param longitude The longitude of the customer's address.
-	 * @return true if the location is deliverable by at least one store, false otherwise.
-	 */
+    ResponseEntity<String> updateGuestDeliveryAddress(Long addressId, String sessionId, DeliveryAddressDTO dto);
+   
+    ResponseEntity<String> deleteGuestDeliveryAddress(Long addressId, String sessionId);
+    
 	boolean isDeliverable(BigDecimal latitude, BigDecimal longitude);
  
     

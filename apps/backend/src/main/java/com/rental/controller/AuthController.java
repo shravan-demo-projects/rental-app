@@ -58,6 +58,12 @@ public class AuthController {
 	        
 	    }
 
+	    
+	    @GetMapping("/verify-updated-email")
+	    public ResponseEntity<String> verifyUpdatedEmail(@RequestParam String token) {
+	        return authService.verifyUpdatedEmail(token);
+	    }
+
   
 	
   

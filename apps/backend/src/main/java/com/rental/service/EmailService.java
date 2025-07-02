@@ -1,6 +1,7 @@
 package com.rental.service;
  
 import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -24,6 +25,7 @@ public class EmailService {
 
     @Value("${frontend.url.admin}")
     private String adminFrontendUrl;
+    
 
     public void sendVerificationEmail(String to, String token, Set<Role> roles) {
         String link = generateFrontendLink(roles) + "/verify?token=" + token;
@@ -74,6 +76,18 @@ public class EmailService {
             throw new RuntimeException("Failed to send email: " + e.getMessage(), e);
         }
     }
+    
+    
+    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
+        String link = generateFrontendLink(roles) + "/verify-updated-email=" + token;
+        String subject = "Verify your new email address";
+        String htmlContent = "<p>You've recently updated your email address. Please verify it by clicking the button below:</p>" +
+                "<a href=\"" + link + "\" style=\"display:inline-block;padding:10px 20px;background-color:#4CAF50;color:white;text-decoration:none;border-radius:5px;\">Verify New Email</a>" +
+                "<p>If you didn't request this change, please contact our support team immediately.</p>";
+
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
 }
  
  

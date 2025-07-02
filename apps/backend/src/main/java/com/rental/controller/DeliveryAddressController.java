@@ -1,4 +1,5 @@
 //package com.rental.controller;
+
 //
 //import com.rental.dto.DeliveryAddressDTO;
 //import com.rental.service.DeliveryAddressService;
@@ -87,6 +88,20 @@ public class DeliveryAddressController {
     public ResponseEntity<?> getAddressesBySessionId(@RequestParam String sessionId) {
         return deliveryAddressService.getAddressBySessionId(sessionId);
     }
+    
+    @PutMapping("/guest/{addressId}")
+    public ResponseEntity<String> updateGuestAddress(@PathVariable Long addressId,
+                                                     @RequestParam String sessionId,
+                                                     @Valid @RequestBody DeliveryAddressDTO dto) {
+        return deliveryAddressService.updateGuestDeliveryAddress(addressId, sessionId, dto);
+    }
+
+    @DeleteMapping("/guest/{addressId}")
+    public ResponseEntity<String> deleteGuestAddress(@PathVariable Long addressId,
+                                                     @RequestParam String sessionId) {
+        return deliveryAddressService.deleteGuestDeliveryAddress(addressId, sessionId);
+    }
+
 
     @PutMapping("/{addressId}")
     public ResponseEntity<String> updateAddress(@PathVariable Long addressId, @Valid @RequestBody DeliveryAddressDTO dto) {

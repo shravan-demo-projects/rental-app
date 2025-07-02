@@ -48,20 +48,42 @@ public class JwtFilter extends OncePerRequestFilter {
             User user = userRepo.findByEmail(email)
                     .orElseThrow(() -> new UsernameNotFoundException("Email not found"));
 
-            if (jwtService.validateToken(token,
-                    new org.springframework.security.core.userdetails.User(
-                            user.getEmail(),
-                            user.getPassword(),
-                            user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList()))) {
+            org.springframework.security.core.userdetails.User userDetails =
+                new org.springframework.security.core.userdetails.User(
+                    user.getEmail(),
+                    user.getPassword(),
+                    user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList());
 
+            if (jwtService.validateToken(token, userDetails)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        email,
-                        null,
-                        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList());
+                        userDetails, null, userDetails.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
+
+        
+//        if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
+//            String token = authHeader.substring(TOKEN_PREFIX.length());
+//            String email = jwtService.extractEmail(token);
+//
+//            User user = userRepo.findByEmail(email)
+//                    .orElseThrow(() -> new UsernameNotFoundException("Email not found"));
+//
+//            if (jwtService.validateToken(token,
+//                    new org.springframework.security.core.userdetails.User(
+//                            user.getEmail(),
+//                            user.getPassword(),
+//                            user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList()))) {
+//
+//                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+//                        email,
+//                        null,
+//                        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList());
+//
+//                SecurityContextHolder.getContext().setAuthentication(authToken);
+//            }
+//        }
 
         chain.doFilter(req, res);
     }

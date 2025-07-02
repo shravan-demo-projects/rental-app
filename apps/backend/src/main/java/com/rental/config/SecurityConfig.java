@@ -51,7 +51,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/auth/verify-token").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll()
-
+                
+                
+                .requestMatchers(HttpMethod.PUT, "/profile/update").hasAuthority("USER")
+                .requestMatchers(HttpMethod.PUT, "/profile/change-password").hasAuthority("USER")
+                .requestMatchers(HttpMethod.GET, "/verify-updated-email").permitAll()
                 
                 .requestMatchers(HttpMethod.POST, "/product/specifications").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/product/specifications/{id}").hasAuthority("ADMIN")
@@ -115,16 +119,23 @@ public class SecurityConfig {
                 	    
                 .requestMatchers(HttpMethod.PUT, "/delivery-addresses/{addressId}").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/{addressId}").permitAll()
+                
+                .requestMatchers(HttpMethod.PUT, "/delivery-addresses/guest/{addressId}").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/guest/{addressId}").permitAll()
 
-//                
-//                .requestMatchers(HttpMethod.POST, "/addresses/user/add").hasAuthority("USER")
-//                .requestMatchers(HttpMethod.GET, "/addresses/user/list").hasAuthority("USER")
-//                .requestMatchers(HttpMethod.POST, "/addresses/guest/add").permitAll()
-//                .requestMatchers(HttpMethod.GET, "/addresses/guest/list").permitAll()
-//                .requestMatchers(HttpMethod.PUT, "/addresses/update/{addressId}").permitAll()
-//                .requestMatchers(HttpMethod.DELETE, "/addresses/delete/{addressId}").permitAll()
+                
+                .requestMatchers(HttpMethod.POST, "/rentals/initiate").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/confirm").hasAuthority("USER")
 
-           
+                .requestMatchers(HttpMethod.GET, "/rentals/{orderId}").hasAnyAuthority("USER", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/rentals/user/{userId}").hasAuthority("USER")
+                .requestMatchers(HttpMethod.GET, "/rentals").hasAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/assign-driver/{driverId}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/return").hasAuthority("USER")
+
+                .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/details").hasAuthority("ADMIN")
+
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex

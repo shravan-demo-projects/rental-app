@@ -244,8 +244,26 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
 
     @Override
     public ResponseEntity<String> addDeliveryAddressForUser(DeliveryAddressDTO dto) {
+    	
+    	
         User user = userRepo.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
+        
+        Optional<DeliveryAddress> existing = deliveryAddressRepo.findDuplicateAddress(
+        	    dto.getStreet(),
+        	    dto.getCity(),
+        	    dto.getState(),
+        	    dto.getZipCode(),
+        	    dto.getLatitude(),
+        	    dto.getLongitude(),
+        	    dto.getUserId(),
+        	    null
+        	);
+
+        	if (existing.isPresent()) {
+        	    return ResponseEntity.status(HttpStatus.CONFLICT).body("Duplicate address already exists for the user.");
+        	}
+
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
             return ResponseEntity.badRequest().body("Zip code, latitude, and longitude are required.");
@@ -280,6 +298,22 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
         if (dto.getSessionId() == null || dto.getSessionId().isEmpty()) {
             return ResponseEntity.badRequest().body("Session ID is required for guest address");
         }
+        
+        Optional<DeliveryAddress> existing = deliveryAddressRepo.findDuplicateAddress(
+        	    dto.getStreet(),
+        	    dto.getCity(),
+        	    dto.getState(),
+        	    dto.getZipCode(),
+        	    dto.getLatitude(),
+        	    dto.getLongitude(),
+        	    null,
+        	    dto.getSessionId()
+        	);
+
+        	if (existing.isPresent()) {
+        	    return ResponseEntity.status(HttpStatus.CONFLICT).body("Duplicate address already exists for the guest.");
+        	}
+
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
             return ResponseEntity.badRequest().body("Zip code, latitude, and longitude are required.");
@@ -306,6 +340,57 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
+    
+    @Override
+    public ResponseEntity<String> updateGuestDeliveryAddress(Long addressId, String sessionId, DeliveryAddressDTO dto) {
+        Optional<DeliveryAddress> optionalAddress = deliveryAddressRepo.findById(addressId);
+        if (optionalAddress.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Delivery address not found");
+        }
+
+        DeliveryAddress existingAddress = optionalAddress.get();
+
+        if (!sessionId.equals(existingAddress.getSessionId())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized access to guest address");
+        }
+
+        if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
+            return ResponseEntity.badRequest().body("Zip code, latitude, and longitude are required.");
+        }
+
+        if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Updated address is outside the delivery range of any store.");
+        }
+
+        existingAddress.setStreet(dto.getStreet());
+        existingAddress.setCity(dto.getCity());
+        existingAddress.setState(dto.getState());
+        existingAddress.setZipCode(dto.getZipCode());
+        existingAddress.setLatitude(dto.getLatitude());
+        existingAddress.setLongitude(dto.getLongitude());
+
+        deliveryAddressRepo.save(existingAddress);
+        return ResponseEntity.ok("Guest delivery address updated successfully");
+    }
+
+    @Override
+    public ResponseEntity<String> deleteGuestDeliveryAddress(Long addressId, String sessionId) {
+        Optional<DeliveryAddress> optionalAddress = deliveryAddressRepo.findById(addressId);
+        if (optionalAddress.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Delivery address not found");
+        }
+
+        DeliveryAddress existingAddress = optionalAddress.get();
+
+        if (!sessionId.equals(existingAddress.getSessionId())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Unauthorized access to guest address");
+        }
+
+        deliveryAddressRepo.deleteById(addressId);
+        return ResponseEntity.ok("Guest delivery address deleted successfully");
+    }
+
 
     @Override
     public ResponseEntity<String> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto) {

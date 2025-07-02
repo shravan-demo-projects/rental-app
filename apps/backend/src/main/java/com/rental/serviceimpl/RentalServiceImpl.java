@@ -627,7 +627,6 @@ import java.util.stream.Collectors;
 @Service
 public class RentalServiceImpl implements RentalService {
 
-    // Inject the weekly rental rate from application.properties
     @Value("${rental.rate.weekly}")
     private BigDecimal weeklyRentalRate;
 
@@ -667,12 +666,6 @@ public class RentalServiceImpl implements RentalService {
     private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
     private static final BigDecimal DELIVERY_CHARGE = BigDecimal.valueOf(25.00);
 
-    /**
-     * Initiates a rental order by creating a DRAFT order based on the user's cart.
-     * This is the first step before payment.
-     * @param request The rental order request DTO.
-     * @return A ResponseEntity with the order ID and total amount, or an error.
-     */
     @Override
     @Transactional
     public ResponseEntity<Map<String, Object>> initiateRentalOrder(RentalOrderRequest request) {
@@ -772,12 +765,6 @@ public class RentalServiceImpl implements RentalService {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    /**
-     * Confirms a DRAFT rental order by processing payment and finalizing the order.
-     * @param orderId The ID of the order to confirm.
-     * @param paymentRequest The payment confirmation details from the client.
-     * @return A ResponseEntity with a success or failure message.
-     */
     @Override
     @Transactional
     public ResponseEntity<String> confirmRentalOrder(Long orderId, PaymentConfirmationRequest paymentRequest) {

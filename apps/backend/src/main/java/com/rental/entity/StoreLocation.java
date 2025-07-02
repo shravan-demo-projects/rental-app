@@ -33,6 +33,9 @@ public class StoreLocation {
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<StoreZipCode> deliveryZipCodes = new ArrayList<>();
 
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BusinessHour> businessHours = new ArrayList<>();
+
 	public Long getId() {
 		return id;
 	}
@@ -89,6 +92,12 @@ public class StoreLocation {
 		this.deliveryZipCodes = deliveryZipCodes;
 	}
 
-    
+	public List<BusinessHour> getBusinessHours() {
+		return businessHours;
+	}
+
+	public void setBusinessHours(List<BusinessHour> businessHours) {
+		this.businessHours = businessHours;
+	}
     
 }

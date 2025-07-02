@@ -23,6 +23,8 @@ public class StoreLocationDTO {
     
     private List<@Valid StoreZipCodeDTO> deliveryZipCodes;
 
+    private List<@Valid BusinessHourDTO> businessHours;
+
 	public Long getId() {
 		return id;
 	}
@@ -78,7 +80,13 @@ public class StoreLocationDTO {
 	public void setDeliveryZipCodes(List<StoreZipCodeDTO> deliveryZipCodes) {
 		this.deliveryZipCodes = deliveryZipCodes;
 	}
-    
-    
+
+	public List<BusinessHourDTO> getBusinessHours() {
+		return businessHours;
+	}
+
+	public void setBusinessHours(List<BusinessHourDTO> businessHours) {
+		this.businessHours = businessHours;
+	}
 
 }

@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class DriverDTO {
+	
+	private Long id;
 
     @NotBlank(message = "First name is required.")
     @Size(max = 50, message = "First name must not exceed 50 characters.")
@@ -60,6 +62,14 @@ public class DriverDTO {
     private List<AvailabilityDTO> availability;
     
     private List<UnavailabilityDTO> unavailabilityDTOs;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getFirstName() {
 		return firstName;
@@ -172,5 +182,6 @@ public class DriverDTO {
 	public void setUnavailabilityDTOs(List<UnavailabilityDTO> unavailabilityDTOs) {
 		this.unavailabilityDTOs = unavailabilityDTOs;
 	}
-    
+
+	
 }

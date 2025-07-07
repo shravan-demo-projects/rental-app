@@ -174,7 +174,4 @@ public class ProductDto {
 		this.updatedAt = updatedAt;
 	}
     
-    
-    
-
 }

@@ -7,6 +7,14 @@ public class UnavailabilityDTO {
 	    private LocalDate unavailableFrom;
 	  
 	    private LocalDate unavailableTo;
+	    
+	    
+
+		public UnavailabilityDTO(LocalDate unavailableFrom, LocalDate unavailableTo) {
+			super();
+			this.unavailableFrom = unavailableFrom;
+			this.unavailableTo = unavailableTo;
+		}
 
 		public LocalDate getUnavailableFrom() {
 			return unavailableFrom;

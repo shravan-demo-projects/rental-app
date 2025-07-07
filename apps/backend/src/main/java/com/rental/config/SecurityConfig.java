@@ -122,7 +122,8 @@ public class SecurityConfig {
                 
                 .requestMatchers(HttpMethod.PUT, "/delivery-addresses/guest/{addressId}").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/guest/{addressId}").permitAll()
-
+                
+                .requestMatchers(HttpMethod.POST, "/delivery-addresses/merge").hasAuthority("USER")
                 
                 .requestMatchers(HttpMethod.POST, "/rentals/initiate").hasAuthority("USER")
                 .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/confirm").hasAuthority("USER")
@@ -135,6 +136,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/return").hasAuthority("USER")
 
                 .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/details").hasAuthority("ADMIN")
+                
+                .requestMatchers(HttpMethod.POST, "/product/v1/checkout").hasAuthority("USER")
+                .requestMatchers(HttpMethod.GET, "/product/v1/success").permitAll()
+                .requestMatchers(HttpMethod.GET, "/product/v1/cancel").permitAll()
+                
 
                 .anyRequest().authenticated()
             )

@@ -11,8 +11,17 @@ public class AvailabilityDTO {
 
     @NotNull(message = "End date of availability is required.")
     private LocalDate availableTo;
+    
+    
 
-    public LocalDate getAvailableFrom() {
+    public AvailabilityDTO(@NotNull(message = "Start date of availability is required.") LocalDate availableFrom,
+			@NotNull(message = "End date of availability is required.") LocalDate availableTo) {
+		super();
+		this.availableFrom = availableFrom;
+		this.availableTo = availableTo;
+	}
+
+	public LocalDate getAvailableFrom() {
         return availableFrom;
     }
 

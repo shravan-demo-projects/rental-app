@@ -1,10 +1,11 @@
 //package com.rental.service;
-
 //
 //import com.rental.dto.DeliveryAddressDTO;
-//import org.springframework.http.ResponseEntity;
+//import com.rental.dto.MergeAddressRequest;
 //
 //import java.math.BigDecimal;
+//
+//import org.springframework.http.ResponseEntity;
 //
 //public interface DeliveryAddressService {
 //
@@ -16,41 +17,52 @@
 //
 //    ResponseEntity<?> getAddressBySessionId(String sessionId);
 //
-//    boolean isDeliverable(BigDecimal lat, BigDecimal lon);
-//
 //    ResponseEntity<String> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto);
 //
 //    ResponseEntity<String> deleteDeliveryAddress(Long addressId);
+//
+//    ResponseEntity<String> updateGuestDeliveryAddress(Long addressId, String sessionId, DeliveryAddressDTO dto);
+//   
+//    ResponseEntity<String> deleteGuestDeliveryAddress(Long addressId, String sessionId);
+//    
+//	boolean isDeliverable(BigDecimal latitude, BigDecimal longitude);
+//	
+//	ResponseEntity<String> mergeAddresses(MergeAddressRequest request);
+//
+// 
+//    
 //}
-
 
 package com.rental.service;
 
-import com.rental.dto.DeliveryAddressDTO;
-
-import java.math.BigDecimal;
-
+import com.rental.dto.*;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
+import java.math.BigDecimal;
 
 public interface DeliveryAddressService {
 
-    ResponseEntity<String> addDeliveryAddressForUser(DeliveryAddressDTO dto);
+    ResponseEntity<SuccessResponse> addDeliveryAddressForUser(DeliveryAddressDTO dto, HttpServletRequest request);
 
-    ResponseEntity<?> getAddressesByUser(Long userId);
+    ResponseEntity<SuccessResponse> getAddressesByUser(Long userId, HttpServletRequest request);
 
-    ResponseEntity<String> addDeliveryAddressForGuest(DeliveryAddressDTO dto);
+    ResponseEntity<SuccessResponse> addDeliveryAddressForGuest(DeliveryAddressDTO dto, HttpServletRequest request);
 
-    ResponseEntity<?> getAddressBySessionId(String sessionId);
+    ResponseEntity<SuccessResponse> getAddressBySessionId(String sessionId, HttpServletRequest request);
 
-    ResponseEntity<String> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto);
+    ResponseEntity<SuccessResponse> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto, HttpServletRequest request);
 
-    ResponseEntity<String> deleteDeliveryAddress(Long addressId);
+    ResponseEntity<SuccessResponse> deleteDeliveryAddress(Long addressId, HttpServletRequest request);
 
-    ResponseEntity<String> updateGuestDeliveryAddress(Long addressId, String sessionId, DeliveryAddressDTO dto);
-   
-    ResponseEntity<String> deleteGuestDeliveryAddress(Long addressId, String sessionId);
-    
-	boolean isDeliverable(BigDecimal latitude, BigDecimal longitude);
- 
-    
+    ResponseEntity<SuccessResponse> updateGuestDeliveryAddress(Long addressId, String sessionId,
+                                                               DeliveryAddressDTO dto, HttpServletRequest request);
+
+    ResponseEntity<SuccessResponse> deleteGuestDeliveryAddress(Long addressId, String sessionId,
+                                                               HttpServletRequest request);
+
+    ResponseEntity<SuccessResponse> mergeAddresses(MergeAddressRequest mergeRequest, HttpServletRequest request);
+
+    /* unchanged utility */
+    boolean isDeliverable(BigDecimal latitude, BigDecimal longitude);
 }
+

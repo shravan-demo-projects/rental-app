@@ -3,15 +3,17 @@ package com.rental.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "business_hours")
+@Table(name = "business_hours", 
+uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "day"}))
 public class BusinessHour {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(unique = true)
+    
+    @Column(nullable = false)
     private String day;
+
 
     private String openTime; 
     private String closeTime;

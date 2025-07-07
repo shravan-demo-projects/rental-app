@@ -1,4 +1,4 @@
-//package com.rental.config;
+package com.rental.config;
 //
 //import org.springframework.context.annotation.Configuration;
 //

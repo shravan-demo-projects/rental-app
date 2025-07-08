@@ -75,42 +75,37 @@ public class StoreController {
     @PostMapping("/addstore")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> addStore(@Valid @RequestBody StoreLocationDTO dto,
-                                                    @RequestParam(defaultValue = "20") int radius,
-                                                    HttpServletRequest httpRequest) {
+                                                    @RequestParam(defaultValue = "20") int radius) {
         Long storeId = storeService.addStoreWithZipCodes(dto, radius);
-        return ResponseBuilder.build(HttpStatus.CREATED, "Store with auto-fetched zip codes and business hours added successfully.", storeId, httpRequest);
+        return ResponseBuilder.build(HttpStatus.CREATED, "Store with auto-fetched zip codes and business hours added successfully.", storeId);
     }
 
     @GetMapping("/getallstores")
-    public ResponseEntity<SuccessResponse> getAllStores(HttpServletRequest httpRequest) {
+    public ResponseEntity<SuccessResponse> getAllStores() {
         List<StoreLocationDTO> stores = storeService.getAllStores();
-        return ResponseBuilder.build(HttpStatus.OK, "All stores fetched successfully.", stores, httpRequest);
+        return ResponseBuilder.build(HttpStatus.OK, "All stores fetched successfully.", stores);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SuccessResponse> getStoreById(@PathVariable Long id, HttpServletRequest httpRequest) {
+    public ResponseEntity<SuccessResponse> getStoreById(@PathVariable Long id) {
         StoreLocationDTO store = storeService.getStoreById(id);
-        // The service layer will throw an exception if not found, which a global handler would catch
-        // If no global handler, this would imply storeService.getStoreById returns null for not found,
-        // which isn't ideal. Assuming it throws an exception now.
-        return ResponseBuilder.build(HttpStatus.OK, "Store fetched successfully.", store, httpRequest);
+        return ResponseBuilder.build(HttpStatus.OK, "Store fetched successfully.", store);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> updateStore(@PathVariable Long id,
                                                        @Valid @RequestBody StoreLocationDTO dto,
-                                                       @RequestParam(required = false) Integer radius,
-                                                       HttpServletRequest httpRequest) {
+                                                       @RequestParam(required = false) Integer radius) {
         storeService.updateStore(id, dto, radius);
-        return ResponseBuilder.build(HttpStatus.OK, "Store updated successfully.", null, httpRequest);
+        return ResponseBuilder.build(HttpStatus.OK, "Store updated successfully.", null);
     }
 
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> deleteStore(@PathVariable Long id, HttpServletRequest httpRequest) {
+    public ResponseEntity<SuccessResponse> deleteStore(@PathVariable Long id) {
         storeService.deleteStore(id);
-        return ResponseBuilder.build(HttpStatus.OK, "Store deleted successfully.", null, httpRequest);
+        return ResponseBuilder.build(HttpStatus.OK, "Store deleted successfully.", null);
     }
 }

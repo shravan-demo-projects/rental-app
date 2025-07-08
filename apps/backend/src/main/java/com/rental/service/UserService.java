@@ -41,18 +41,18 @@ import jakarta.servlet.http.HttpServletRequest; // Import HttpServletRequest
 
 public interface UserService {
 
-     public ResponseEntity<SuccessResponse> getContactUs(HttpServletRequest request);
+     public ResponseEntity<SuccessResponse> getContactUs();
 
-     public ResponseEntity<SuccessResponse> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto, HttpServletRequest request);
+     public ResponseEntity<SuccessResponse> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto);
 
-     public ResponseEntity<SuccessResponse> getAboutUs(HttpServletRequest request);
+     public ResponseEntity<SuccessResponse> getAboutUs();
 
-     public ResponseEntity<SuccessResponse> getUser(Long id, HttpServletRequest request);
+     public ResponseEntity<SuccessResponse> getUser(Long id);
 
-    public ResponseEntity<SuccessResponse> getUserByEmail(String email, HttpServletRequest request);
+    public ResponseEntity<SuccessResponse> getUserByEmail(String email);
 
-    public ResponseEntity<SuccessResponse> updateUserProfile(Long id, UpdateProfileDTO dto, HttpServletRequest request);
+    public ResponseEntity<SuccessResponse> updateUserProfile(Long id, UpdateProfileDTO dto);
 
-    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto, HttpServletRequest request);
+    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto);
 
 }

@@ -128,56 +128,52 @@ public class UserController {
 
 
     @GetMapping("/contact-us")
-    public ResponseEntity<SuccessResponse> getContactUs(HttpServletRequest request) {
-        return userService.getContactUs(request);
+    public ResponseEntity<SuccessResponse> getContactUs() {
+        return userService.getContactUs();
     }
 
     @PostMapping("/contact-us/submit")
-    public ResponseEntity<SuccessResponse> contactFormSubmission(@Valid @RequestBody ContactFormSubmissionDto contactFormSubmissionDto, HttpServletRequest request) {
-        return userService.contactFormSubmission(contactFormSubmissionDto, request);
+    public ResponseEntity<SuccessResponse> contactFormSubmission(@Valid @RequestBody ContactFormSubmissionDto contactFormSubmissionDto) {
+        return userService.contactFormSubmission(contactFormSubmissionDto);
     }
 
     @GetMapping("/about-us")
-    public ResponseEntity<SuccessResponse> getAboutUs(HttpServletRequest request){
-        return userService.getAboutUs(request);
+    public ResponseEntity<SuccessResponse> getAboutUs(){
+        return userService.getAboutUs();
     }
 
     @GetMapping("/hello")
     public String getHello() {
-        // This method still returns a String. If you want it to return SuccessResponse, you'd need to
-        // make it go through the service layer or use ResponseBuilder directly here.
         return "Hello";
     }
 
     @GetMapping("/getuserbyid/{id}")
-    public ResponseEntity<SuccessResponse> getUser(@PathVariable Long id, HttpServletRequest request){
-        return userService.getUser(id, request);
+    public ResponseEntity<SuccessResponse> getUser(@PathVariable Long id){
+        return userService.getUser(id);
     }
 
     @GetMapping("/getuserbyemail")
-    public ResponseEntity<SuccessResponse> getUserByEmail(@RequestParam String email, HttpServletRequest request) {
-        return userService.getUserByEmail(email, request);
+    public ResponseEntity<SuccessResponse> getUserByEmail(@RequestParam String email) {
+        return userService.getUserByEmail(email);
     }
 
     @PutMapping("/profile/update")
     @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<SuccessResponse> updateUserProfile(@AuthenticationPrincipal UserDetails userDetails,
-                                                             @Valid @RequestBody UpdateProfileDTO dto,
-                                                             HttpServletRequest request) {
+                                                             @Valid @RequestBody UpdateProfileDTO dto) {
         String email = userDetails.getUsername();
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return userService.updateUserProfile(user.getId(), dto, request);
+        return userService.updateUserProfile(user.getId(), dto);
     }
 
     @PutMapping("/profile/change-password")
     @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<SuccessResponse> changePassword(@AuthenticationPrincipal UserDetails userDetails,
-                                                          @Valid @RequestBody ChangePasswordDTO dto,
-                                                          HttpServletRequest request) {
+                                                          @Valid @RequestBody ChangePasswordDTO dto) {
         String email = userDetails.getUsername();
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        return userService.changeUserPassword(user, dto, request);
+        return userService.changeUserPassword(user, dto);
     }
 }

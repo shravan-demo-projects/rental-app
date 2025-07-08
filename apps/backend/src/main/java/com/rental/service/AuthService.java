@@ -23,10 +23,10 @@ import org.springframework.http.ResponseEntity;
 
 public interface AuthService {
 
-    ResponseEntity<?> signup(SignupDto dto, HttpServletRequest request);
-    ResponseEntity<?> login(LoginDto dto, HttpServletRequest request);
-    ResponseEntity<?> verifyEmail(String token, HttpServletRequest request);
-    ResponseEntity<?> sendResetLink(String email, HttpServletRequest request);
-    ResponseEntity<?> resetPassword(String token, String newPassword, HttpServletRequest request);
-    ResponseEntity<?> verifyUpdatedEmail(String token, HttpServletRequest request);
+    ResponseEntity<?> signup(SignupDto dto);
+    ResponseEntity<?> login(LoginDto dto);
+    ResponseEntity<?> verifyEmail(String token);
+    ResponseEntity<?> sendResetLink(String email);
+    ResponseEntity<?> resetPassword(String token, String newPassword);
+    ResponseEntity<?> verifyUpdatedEmail(String token);
 }

@@ -81,33 +81,31 @@ public class AdminController {
     private AdminService adminService;
 
     @PostMapping("/contact-us")
-    public ResponseEntity<SuccessResponse> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto, HttpServletRequest request) {
-        return adminService.createContactUs(contactUsDto, request);
+    public ResponseEntity<SuccessResponse> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
+        return adminService.createContactUs(contactUsDto);
     }
 
     @PutMapping("/contact-us")
-    public ResponseEntity<SuccessResponse> updateContactUs(@Valid @RequestBody ContactUsDto contactUsDto, HttpServletRequest request) {
-        return adminService.updateContactUs(contactUsDto, request);
+    public ResponseEntity<SuccessResponse> updateContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
+        return adminService.updateContactUs(contactUsDto);
     }
 
     @DeleteMapping("/contact-us/{contactUsId}/field/{fieldId}")
-    public ResponseEntity<SuccessResponse> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId, HttpServletRequest request) {
-        return adminService.deleteContactFormField(contactUsId, fieldId, request);
+    public ResponseEntity<SuccessResponse> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
+        return adminService.deleteContactFormField(contactUsId, fieldId);
     }
 
     @PostMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<SuccessResponse> createAboutUs(
             @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
-            @RequestPart(value = "file", required = false) MultipartFile file,
-            HttpServletRequest request) {
-        return adminService.createAboutUs(dto, file, request);
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return adminService.createAboutUs(dto, file);
     }
 
     @PutMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<SuccessResponse> updateAboutUs(
             @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
-            @RequestPart(value = "file", required = false) MultipartFile file,
-            HttpServletRequest request) {
-        return adminService.updateAboutUs(dto, file, request);
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        return adminService.updateAboutUs(dto, file);
     }
 }

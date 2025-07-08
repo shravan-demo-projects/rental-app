@@ -42,27 +42,25 @@ import java.math.BigDecimal;
 
 public interface DeliveryAddressService {
 
-    ResponseEntity<SuccessResponse> addDeliveryAddressForUser(DeliveryAddressDTO dto, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> addDeliveryAddressForUser(DeliveryAddressDTO dto);
 
-    ResponseEntity<SuccessResponse> getAddressesByUser(Long userId, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> getAddressesByUser(Long userId);
 
-    ResponseEntity<SuccessResponse> addDeliveryAddressForGuest(DeliveryAddressDTO dto, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> addDeliveryAddressForGuest(DeliveryAddressDTO dto);
 
-    ResponseEntity<SuccessResponse> getAddressBySessionId(String sessionId, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> getAddressBySessionId(String sessionId);
 
-    ResponseEntity<SuccessResponse> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> updateDeliveryAddress(Long addressId, DeliveryAddressDTO dto);
 
-    ResponseEntity<SuccessResponse> deleteDeliveryAddress(Long addressId, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> deleteDeliveryAddress(Long addressId);
 
     ResponseEntity<SuccessResponse> updateGuestDeliveryAddress(Long addressId, String sessionId,
-                                                               DeliveryAddressDTO dto, HttpServletRequest request);
+                                                               DeliveryAddressDTO dto);
 
-    ResponseEntity<SuccessResponse> deleteGuestDeliveryAddress(Long addressId, String sessionId,
-                                                               HttpServletRequest request);
+    ResponseEntity<SuccessResponse> deleteGuestDeliveryAddress(Long addressId, String sessionId);
 
-    ResponseEntity<SuccessResponse> mergeAddresses(MergeAddressRequest mergeRequest, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> mergeAddresses(MergeAddressRequest mergeRequest);
 
-    /* unchanged utility */
     boolean isDeliverable(BigDecimal latitude, BigDecimal longitude);
 }
 

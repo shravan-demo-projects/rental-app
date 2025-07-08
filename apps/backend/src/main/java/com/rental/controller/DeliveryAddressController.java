@@ -88,71 +88,55 @@ public class DeliveryAddressController {
     @Autowired
     private DeliveryAddressService deliveryAddressService;
 
-    /* ---------- USER ---------- */
-
     @PostMapping("/user")
     @PreAuthorize("hasAuthority('USER')")
-    public ResponseEntity<SuccessResponse> addAddressForUser(@Valid @RequestBody DeliveryAddressDTO dto,
-                                                             HttpServletRequest request) {
-        return deliveryAddressService.addDeliveryAddressForUser(dto, request);
+    public ResponseEntity<SuccessResponse> addAddressForUser(@Valid @RequestBody DeliveryAddressDTO dto) {
+        return deliveryAddressService.addDeliveryAddressForUser(dto);
     }
 
     @GetMapping("/user/{userId}")
     @PreAuthorize("hasAuthority('USER')")
-    public ResponseEntity<SuccessResponse> getAddressesByUser(@PathVariable Long userId,
-                                                              HttpServletRequest request) {
-        return deliveryAddressService.getAddressesByUser(userId, request);
+    public ResponseEntity<SuccessResponse> getAddressesByUser(@PathVariable Long userId) {
+        return deliveryAddressService.getAddressesByUser(userId);
     }
 
-    /* ---------- GUEST ---------- */
-
     @PostMapping("/guest")
-    public ResponseEntity<SuccessResponse> addAddressForGuest(@Valid @RequestBody DeliveryAddressDTO dto,
-                                                              HttpServletRequest request) {
-        return deliveryAddressService.addDeliveryAddressForGuest(dto, request);
+    public ResponseEntity<SuccessResponse> addAddressForGuest(@Valid @RequestBody DeliveryAddressDTO dto) {
+        return deliveryAddressService.addDeliveryAddressForGuest(dto);
     }
 
     @GetMapping("/guest")
-    public ResponseEntity<SuccessResponse> getAddressesBySessionId(@RequestParam String sessionId,
-                                                                   HttpServletRequest request) {
-        return deliveryAddressService.getAddressBySessionId(sessionId, request);
+    public ResponseEntity<SuccessResponse> getAddressesBySessionId(@RequestParam String sessionId) {
+        return deliveryAddressService.getAddressBySessionId(sessionId);
     }
 
     @PutMapping("/guest/{addressId}")
     public ResponseEntity<SuccessResponse> updateGuestAddress(@PathVariable Long addressId,
                                                               @RequestParam String sessionId,
-                                                              @Valid @RequestBody DeliveryAddressDTO dto,
-                                                              HttpServletRequest request) {
-        return deliveryAddressService.updateGuestDeliveryAddress(addressId, sessionId, dto, request);
+                                                              @Valid @RequestBody DeliveryAddressDTO dto) {
+        return deliveryAddressService.updateGuestDeliveryAddress(addressId, sessionId, dto);
     }
 
     @DeleteMapping("/guest/{addressId}")
     public ResponseEntity<SuccessResponse> deleteGuestAddress(@PathVariable Long addressId,
-                                                              @RequestParam String sessionId,
-                                                              HttpServletRequest request) {
-        return deliveryAddressService.deleteGuestDeliveryAddress(addressId, sessionId, request);
+                                                              @RequestParam String sessionId) {
+        return deliveryAddressService.deleteGuestDeliveryAddress(addressId, sessionId);
     }
-
-    /* ---------- MERGE / CRUD ---------- */
-
     @PostMapping("/merge")
     @PreAuthorize("hasAuthority('USER')")
-    public ResponseEntity<SuccessResponse> mergeAddresses(@RequestBody MergeAddressRequest mergeRequest,
-                                                          HttpServletRequest request) {
-        return deliveryAddressService.mergeAddresses(mergeRequest, request);
+    public ResponseEntity<SuccessResponse> mergeAddresses(@RequestBody MergeAddressRequest mergeRequest) {
+        return deliveryAddressService.mergeAddresses(mergeRequest);
     }
 
     @PutMapping("/{addressId}")
     public ResponseEntity<SuccessResponse> updateAddress(@PathVariable Long addressId,
-                                                         @Valid @RequestBody DeliveryAddressDTO dto,
-                                                         HttpServletRequest request) {
-        return deliveryAddressService.updateDeliveryAddress(addressId, dto, request);
+                                                         @Valid @RequestBody DeliveryAddressDTO dto) {
+        return deliveryAddressService.updateDeliveryAddress(addressId, dto);
     }
 
     @DeleteMapping("/{addressId}")
-    public ResponseEntity<SuccessResponse> deleteAddress(@PathVariable Long addressId,
-                                                         HttpServletRequest request) {
-        return deliveryAddressService.deleteDeliveryAddress(addressId, request);
+    public ResponseEntity<SuccessResponse> deleteAddress(@PathVariable Long addressId) {
+        return deliveryAddressService.deleteDeliveryAddress(addressId);
     }
 }
 

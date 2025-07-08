@@ -542,10 +542,8 @@ public class DriverServiceImpl implements DriverService {
     @Autowired private DriverAvailabilityRepository availabilityRepo;
     @Autowired private DriverUnavailabilityRepository unavailabilityRepo;
 
-    /* ═══════════════════════ CREATE ═══════════════════════ */
-
     @Override
-    public ResponseEntity<SuccessResponse> addDriver(DriverDTO dto, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> addDriver(DriverDTO dto) {
 
         List<Driver> duplicates = driverRepo
                 .findByPhoneNumberOrEmailOrLicenseNumberOrVehicleId(
@@ -555,16 +553,16 @@ public class DriverServiceImpl implements DriverService {
         for (Driver d : duplicates) {
             if (d.getPhoneNumber().equals(dto.getPhoneNumber()))
                 return ResponseBuilder.build(HttpStatus.CONFLICT,
-                        "Driver with this phone number already exists.", null, request);
+                        "Driver with this phone number already exists.", null);
             if (d.getEmail().equalsIgnoreCase(dto.getEmail()))
                 return ResponseBuilder.build(HttpStatus.CONFLICT,
-                        "Driver with this email already exists.", null, request);
+                        "Driver with this email already exists.", null);
             if (d.getLicenseNumber().equals(dto.getLicenseNumber()))
                 return ResponseBuilder.build(HttpStatus.CONFLICT,
-                        "Driver with this license number already exists.", null, request);
+                        "Driver with this license number already exists.", null);
             if (Objects.equals(d.getVehicleId(), dto.getVehicleId()))
                 return ResponseBuilder.build(HttpStatus.CONFLICT,
-                        "Driver with this vehicle ID already exists.", null, request);
+                        "Driver with this vehicle ID already exists.", null);
         }
 
         if (hasInternalOverlaps(dto.getAvailability().stream()
@@ -577,17 +575,16 @@ public class DriverServiceImpl implements DriverService {
                                         .map(u -> Map.entry(u.getUnavailableFrom(), u.getUnavailableTo()))
                                         .toList()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Availability or unavailability dates overlap.", null, request);
+                    "Availability or unavailability dates overlap.", null);
 
         Driver saved = driverRepo.save(mapDtoToEntity(dto));
         return ResponseBuilder.build(HttpStatus.CREATED,
-                "Driver added successfully", saved, request);
+                "Driver added successfully", saved);
     }
 
-    /* ═══════════════════════ UPDATE ═══════════════════════ */
 
     @Override
-    public ResponseEntity<SuccessResponse> updateDriver(Long id, DriverDTO dto, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> updateDriver(Long id, DriverDTO dto) {
 
         Driver driver = driverRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
@@ -600,13 +597,13 @@ public class DriverServiceImpl implements DriverService {
         for (Driver d : duplicates) {
             if (d.getId().equals(id)) continue;          // ignore self
             if (d.getPhoneNumber().equals(dto.getPhoneNumber()))
-                return ResponseBuilder.build(HttpStatus.CONFLICT, "Phone number already in use.", null, request);
+                return ResponseBuilder.build(HttpStatus.CONFLICT, "Phone number already in use.", null);
             if (d.getEmail().equalsIgnoreCase(dto.getEmail()))
-                return ResponseBuilder.build(HttpStatus.CONFLICT, "Email already in use.", null, request);
+                return ResponseBuilder.build(HttpStatus.CONFLICT, "Email already in use.", null);
             if (d.getLicenseNumber().equals(dto.getLicenseNumber()))
-                return ResponseBuilder.build(HttpStatus.CONFLICT, "License number already in use.", null, request);
+                return ResponseBuilder.build(HttpStatus.CONFLICT, "License number already in use.", null);
             if (Objects.equals(d.getVehicleId(), dto.getVehicleId()))
-                return ResponseBuilder.build(HttpStatus.CONFLICT, "Vehicle ID already in use.", null, request);
+                return ResponseBuilder.build(HttpStatus.CONFLICT, "Vehicle ID already in use.", null);
         }
 
         if (hasInternalOverlaps(dto.getAvailability().stream()
@@ -619,55 +616,49 @@ public class DriverServiceImpl implements DriverService {
                                         .map(u -> Map.entry(u.getUnavailableFrom(), u.getUnavailableTo()))
                                         .toList()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Updated availability or unavailability dates overlap.", null, request);
+                    "Updated availability or unavailability dates overlap.", null);
 
         mapDtoOntoEntity(dto, driver);
         Driver updated = driverRepo.save(driver);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Driver updated successfully", updated, request);
+                "Driver updated successfully", updated);
     }
 
-    /* ═══════════════════════ DELETE ═══════════════════════ */
 
     @Override
-    public ResponseEntity<SuccessResponse> deleteDriver(Long id, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> deleteDriver(Long id) {
         Driver driver = driverRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
         driverRepo.delete(driver);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Driver deleted successfully", null, request);
+                "Driver deleted successfully", null);
     }
 
-    /* ═══════════════════════ SIMPLE GETs ═══════════════════════ */
-
     @Override
-    public ResponseEntity<SuccessResponse> getDriverById(Long id, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getDriverById(Long id) {
         return driverRepo.findById(id)
                 .map(d -> ResponseBuilder.build(HttpStatus.OK,
-                         "Driver retrieved successfully", d, request))
+                         "Driver retrieved successfully", d))
                 .orElse(ResponseBuilder.build(HttpStatus.NOT_FOUND,
-                         "Driver not found", null, request));
+                         "Driver not found", null));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getAllDrivers(HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAllDrivers() {
         return ResponseBuilder.build(HttpStatus.OK,
-                "All drivers retrieved", driverRepo.findAll(), request);
+                "All drivers retrieved", driverRepo.findAll());
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getDriverByName(String name, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getDriverByName(String name) {
         List<Driver> list = driverRepo
                 .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(name, name);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Drivers retrieved by name", list, request);
+                "Drivers retrieved by name", list);
     }
-
-    /* ════════════ Availability / Unavailability lookups ════════════ */
-
     @Override
     public ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(
-            String from, String to, HttpServletRequest request) {
+            String from, String to) {
 
         LocalDate start = LocalDate.parse(from);
         LocalDate end   = LocalDate.parse(to);
@@ -679,12 +670,12 @@ public class DriverServiceImpl implements DriverService {
         };
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Drivers available in range", driverRepo.findAll(spec), request);
+                "Drivers available in range", driverRepo.findAll(spec));
     }
 
     @Override
     public ResponseEntity<SuccessResponse> getDriversUnavailableOn(
-            String date, HttpServletRequest request) {
+            String date) {
 
         LocalDate target = LocalDate.parse(date);
 
@@ -695,18 +686,15 @@ public class DriverServiceImpl implements DriverService {
         };
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Drivers unavailable on date", driverRepo.findAll(spec), request);
+                "Drivers unavailable on date", driverRepo.findAll(spec));
     }
-
-    /* ═════════════════ Pagination Search ═════════════════ */
 
     @Override
     public ResponseEntity<SuccessResponse> getDrivers(
             int page, int size, String sortBy, String direction,
             String name, String city, String state, String licenseType,
             Boolean active, String availableOn, String unavailableOn,
-            String joiningDate, String licenseExpiryDate, Long vehicleId,
-            HttpServletRequest request) {
+            String joiningDate, String licenseExpiryDate, Long vehicleId) {
 
         Pageable pageable = PageRequest.of(
                 page, size,
@@ -727,24 +715,21 @@ public class DriverServiceImpl implements DriverService {
                 "totalPages", pg.getTotalPages());
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Drivers retrieved with pagination", data, request);
+                "Drivers retrieved with pagination", data);
     }
-
-    /* ═════════════════ Calendar Helpers ═════════════════ */
-
     @Override
-    public ResponseEntity<SuccessResponse> getAllUniqueAvailableDates(HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAllUniqueAvailableDates() {
         Set<LocalDate> set = new TreeSet<>();
         for (DriverAvailability av : availabilityRepo.findAll())
             for (LocalDate d = av.getAvailableFrom(); !d.isAfter(av.getAvailableTo()); d = d.plusDays(1))
                 set.add(d);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Unique available dates retrieved", new ArrayList<>(set), request);
+                "Unique available dates retrieved", new ArrayList<>(set));
     }
 
     @Override
     public ResponseEntity<SuccessResponse> addUnavailability(
-            Long id, UnavailabilityDTO dto, HttpServletRequest request) {
+            Long id, UnavailabilityDTO dto) {
 
         Driver driver = driverRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
@@ -753,7 +738,7 @@ public class DriverServiceImpl implements DriverService {
             if (!ex.getUnavailableTo().isBefore(dto.getUnavailableFrom())
                     && !ex.getUnavailableFrom().isAfter(dto.getUnavailableTo()))
                 return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                        "Overlap with existing unavailability", null, request);
+                        "Overlap with existing unavailability", null);
         }
 
         DriverUnavailability un = new DriverUnavailability();
@@ -763,28 +748,27 @@ public class DriverServiceImpl implements DriverService {
         driver.getDriverUnavailabilities().add(un);
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Unavailability added", driverRepo.save(driver), request);
+                "Unavailability added", driverRepo.save(driver));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long id, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long id) {
         Driver driver = driverRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
         return ResponseBuilder.build(HttpStatus.OK,
                 "Driver available dates retrieved",
-                collectDates(driver, false), request);
+                collectDates(driver, false));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long id, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long id) {
         Driver driver = driverRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Driver not found"));
         return ResponseBuilder.build(HttpStatus.OK,
                 "Driver actual available dates retrieved",
-                collectDates(driver, true), request);
+                collectDates(driver, true));
     }
 
-    /* ═════════════════ Helper logic ═════════════════ */
 
     private boolean hasInternalOverlaps(List<Map.Entry<LocalDate, LocalDate>> ranges) {
         for (int i = 0; i < ranges.size(); i++)
@@ -803,7 +787,6 @@ public class DriverServiceImpl implements DriverService {
 
     private void mapDtoOntoEntity(DriverDTO dto, Driver d) {
 
-        // ── scalar fields ──
         d.setFirstName(dto.getFirstName());
         d.setLastName(dto.getLastName());
         d.setPhoneNumber(dto.getPhoneNumber());
@@ -817,7 +800,6 @@ public class DriverServiceImpl implements DriverService {
         d.setJoiningDate(dto.getJoiningDate());
         d.setActive(dto.isActive());
 
-        // ── replace availabilities ──
         if (d.getDriverAvailabilities() != null) {
             availabilityRepo.deleteAll(d.getDriverAvailabilities());
             d.getDriverAvailabilities().clear();
@@ -831,7 +813,6 @@ public class DriverServiceImpl implements DriverService {
         }).toList();
         d.setDriverAvailabilities(avs);
 
-        // ── replace unavailabilities ──
         if (d.getDriverUnavailabilities() != null) {
             unavailabilityRepo.deleteAll(d.getDriverUnavailabilities());
             d.getDriverUnavailabilities().clear();
@@ -861,7 +842,6 @@ public class DriverServiceImpl implements DriverService {
         return set;
     }
 
-    /* ── Search spec and sub‑query helpers ─────────────────────────── */
 
     private Specification<Driver> buildSearchSpec(String name, String city, String state, String licenseType,
                                                   Boolean active, Long vehicleId,
@@ -899,9 +879,6 @@ public class DriverServiceImpl implements DriverService {
         };
     }
 
-    /**
-     * EXISTS sub‑query helper used in buildSearchSpec.
-     */
     private Predicate dateExistsSubquery(CriteriaQuery<?> query,
                                          Root<Driver> root,
                                          CriteriaBuilder cb,

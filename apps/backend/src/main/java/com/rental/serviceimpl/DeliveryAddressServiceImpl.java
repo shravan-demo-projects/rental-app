@@ -384,11 +384,9 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
     private static final double EARTH_RADIUS_MILES   = 3958.8;
     private static final double DELIVERY_RADIUS_MILES = 20.0;
 
-    /* ───────────────────────────── USER ENDPOINTS ─────────────────────────── */
 
     @Override
-    public ResponseEntity<SuccessResponse> addDeliveryAddressForUser(DeliveryAddressDTO dto,
-                                                                     HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> addDeliveryAddressForUser(DeliveryAddressDTO dto) {
 
         User user = userRepo.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -399,27 +397,26 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
 
         if (dup.isPresent())
             return ResponseBuilder.build(HttpStatus.CONFLICT,
-                    "Duplicate address already exists for the user.", null, request);
+                    "Duplicate address already exists for the user.", null);
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Zip code, latitude, and longitude are required.", null, request);
+                    "Zip code, latitude, and longitude are required.", null);
 
         if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Address is outside the delivery range of any store.", null, request);
+                    "Address is outside the delivery range of any store.", null);
 
         DeliveryAddress address = mapDtoToEntity(dto);
         address.setUser(user);
 
         DeliveryAddress saved = deliveryAddressRepo.save(address);
         return ResponseBuilder.build(HttpStatus.CREATED,
-                "Delivery address added for user", toDto(saved), request);
+                "Delivery address added for user", toDto(saved));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getAddressesByUser(Long userId,
-                                                              HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAddressesByUser(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -427,18 +424,15 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                 .stream().map(this::toDto).collect(Collectors.toList());
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "User addresses retrieved", data, request);
+                "User addresses retrieved", data);
     }
 
-    /* ───────────────────────────── GUEST ENDPOINTS ────────────────────────── */
-
     @Override
-    public ResponseEntity<SuccessResponse> addDeliveryAddressForGuest(DeliveryAddressDTO dto,
-                                                                      HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> addDeliveryAddressForGuest(DeliveryAddressDTO dto) {
 
         if (dto.getSessionId() == null || dto.getSessionId().isEmpty())
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Session ID is required for guest address", null, request);
+                    "Session ID is required for guest address", null);
 
         Optional<DeliveryAddress> dup = deliveryAddressRepo.findDuplicateAddress(
                 dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
@@ -446,52 +440,50 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
 
         if (dup.isPresent())
             return ResponseBuilder.build(HttpStatus.CONFLICT,
-                    "Duplicate address already exists for the guest.", null, request);
+                    "Duplicate address already exists for the guest.", null);
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Zip code, latitude, and longitude are required.", null, request);
+                    "Zip code, latitude, and longitude are required.", null);
 
         if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Address is outside the delivery range of any store.", null, request);
+                    "Address is outside the delivery range of any store.", null);
 
         DeliveryAddress address = mapDtoToEntity(dto);
         address.setSessionId(dto.getSessionId());
 
         DeliveryAddress saved = deliveryAddressRepo.save(address);
         return ResponseBuilder.build(HttpStatus.CREATED,
-                "Delivery address added for guest", toDto(saved), request);
+                "Delivery address added for guest", toDto(saved));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getAddressBySessionId(String sessionId,
-                                                                 HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAddressBySessionId(String sessionId) {
         List<DeliveryAddressDTO> data = deliveryAddressRepo.findBySessionId(sessionId)
                 .stream().map(this::toDto).collect(Collectors.toList());
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Guest addresses retrieved", data, request);
+                "Guest addresses retrieved", data);
     }
 
     @Override
     public ResponseEntity<SuccessResponse> updateGuestDeliveryAddress(Long id, String sessionId,
-                                                                      DeliveryAddressDTO dto,
-                                                                      HttpServletRequest request) {
+                                                                      DeliveryAddressDTO dto) {
         DeliveryAddress existing = deliveryAddressRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Delivery address not found"));
 
         if (!sessionId.equals(existing.getSessionId()))
             return ResponseBuilder.build(HttpStatus.UNAUTHORIZED,
-                    "Unauthorized access to guest address", null, request);
+                    "Unauthorized access to guest address", null);
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Zip code, latitude, and longitude are required.", null, request);
+                    "Zip code, latitude, and longitude are required.", null);
 
         if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Updated address is outside the delivery range of any store.", null, request);
+                    "Updated address is outside the delivery range of any store.", null);
 
         existing.setStreet(dto.getStreet());
         existing.setCity(dto.getCity());
@@ -502,33 +494,29 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
 
         deliveryAddressRepo.save(existing);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Guest delivery address updated successfully", toDto(existing), request);
+                "Guest delivery address updated successfully", toDto(existing));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> deleteGuestDeliveryAddress(Long id, String sessionId,
-                                                                      HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> deleteGuestDeliveryAddress(Long id, String sessionId) {
         DeliveryAddress existing = deliveryAddressRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Delivery address not found"));
 
         if (!sessionId.equals(existing.getSessionId()))
             return ResponseBuilder.build(HttpStatus.UNAUTHORIZED,
-                    "Unauthorized access to guest address", null, request);
+                    "Unauthorized access to guest address", null);
 
         deliveryAddressRepo.delete(existing);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Guest delivery address deleted successfully", toDto(existing), request);
+                "Guest delivery address deleted successfully", toDto(existing));
     }
-
-    /* ─────────────────────────── MERGE & COMMON CRUD ──────────────────────── */
-
+    
     @Override
-    public ResponseEntity<SuccessResponse> mergeAddresses(MergeAddressRequest req,
-                                                          HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> mergeAddresses(MergeAddressRequest req) {
 
         if (req.getSessionId() == null || req.getUserId() == null)
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "User ID and Session ID are required", null, request);
+                    "User ID and Session ID are required", null);
 
         User user = userRepo.findById(req.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -557,23 +545,22 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                 .stream().map(this::toDto).toList();
 
         return ResponseBuilder.build(HttpStatus.OK,
-                "Delivery addresses merged successfully", finalList, request);
+                "Delivery addresses merged successfully", finalList);
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> updateDeliveryAddress(Long id, DeliveryAddressDTO dto,
-                                                                 HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> updateDeliveryAddress(Long id, DeliveryAddressDTO dto) {
 
         DeliveryAddress existing = deliveryAddressRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Delivery address not found"));
 
         if (!isValidZipAndCoordinates(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Zip code, latitude, and longitude are required.", null, request);
+                    "Zip code, latitude, and longitude are required.", null);
 
         if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude()))
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
-                    "Updated address is outside the delivery range of any store.", null, request);
+                    "Updated address is outside the delivery range of any store.", null);
 
         existing.setStreet(dto.getStreet());
         existing.setCity(dto.getCity());
@@ -584,22 +571,19 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
 
         deliveryAddressRepo.save(existing);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Delivery address updated successfully", toDto(existing), request);
+                "Delivery address updated successfully", toDto(existing));
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> deleteDeliveryAddress(Long id,
-                                                                 HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> deleteDeliveryAddress(Long id) {
 
         DeliveryAddress existing = deliveryAddressRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Delivery address not found"));
 
         deliveryAddressRepo.delete(existing);
         return ResponseBuilder.build(HttpStatus.OK,
-                "Delivery address deleted successfully", toDto(existing), request);
+                "Delivery address deleted successfully", toDto(existing));
     }
-
-    /* ─────────────────────────── Utility Methods ──────────────────────────── */
 
     @Override
     public boolean isDeliverable(BigDecimal lat, BigDecimal lon) {

@@ -353,7 +353,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ResponseEntity<SuccessResponse> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> contactFormSubmission(ContactFormSubmissionDto contactFormSubmissionDto) {
         logger.info("Received contact form submission from: {} {}", contactFormSubmissionDto.getFirstName(), contactFormSubmissionDto.getLastName());
 
         ContactFormSubmission submission = new ContactFormSubmission();
@@ -363,7 +363,6 @@ public class UserServiceImpl implements UserService {
         submission.setSubject(contactFormSubmissionDto.getSubject());
         submission.setMessage(contactFormSubmissionDto.getMessage());
 
-        // Save the submission and get the saved entity back
         ContactFormSubmission savedSubmission = contactFormSubmissionRepo.save(submission);
         logger.info("Contact form submission saved to database with ID: {}", savedSubmission.getId());
 
@@ -377,13 +376,12 @@ public class UserServiceImpl implements UserService {
             );
         logger.info("Contact form submission email sent to support for user: {}", fullname);
 
-        // Return the saved submission data in the response
-        return ResponseBuilder.build(HttpStatus.CREATED, "Form submitted successfully", savedSubmission, request);
+        return ResponseBuilder.build(HttpStatus.CREATED, "Form submitted successfully", savedSubmission);
     }
 
 
     @Override
-    public ResponseEntity<SuccessResponse> getContactUs(HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getContactUs() {
         logger.info("Fetching all Contact Us entries");
 
         List<ContactUs> contactUsList = contactUsRepo.findAll();
@@ -414,12 +412,12 @@ public class UserServiceImpl implements UserService {
         }
         logger.info("Prepared {} ContactUsDto objects for response", contactUsDtos.size());
 
-        return ResponseBuilder.build(HttpStatus.OK, "Contact Us data fetched successfully", contactUsDtos, request);
+        return ResponseBuilder.build(HttpStatus.OK, "Contact Us data fetched successfully", contactUsDtos);
     }
 
 
     @Override
-    public ResponseEntity<SuccessResponse> getAboutUs(HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getAboutUs() {
         logger.info("Fetching all About Us entries");
 
         List<AboutUs> listAboutUs = aboutUsRepo.findAll();
@@ -440,34 +438,33 @@ public class UserServiceImpl implements UserService {
 
         logger.info("Prepared {} AboutUsDto objects for response", listAboutUsDtos.size());
 
-        return ResponseBuilder.build(HttpStatus.OK, "About Us data fetched successfully", listAboutUsDtos, request);
+        return ResponseBuilder.build(HttpStatus.OK, "About Us data fetched successfully", listAboutUsDtos);
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getUser(Long id, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getUser(Long id) {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the id: " + id));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully", user, request);
+        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully", user);
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> getUserByEmail(String email, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> getUserByEmail(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the Email: " + email));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully by email", user, request);
+        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully by email", user);
     }
 
     @Override
     @Transactional
-    public ResponseEntity<SuccessResponse> updateUserProfile(Long id, UpdateProfileDTO dto, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> updateUserProfile(Long id, UpdateProfileDTO dto) {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         boolean emailChanged = !user.getEmail().equalsIgnoreCase(dto.getEmail());
 
-        // Step 1: Check if new email already in use by another verified user
         if (emailChanged) {
             userRepo.findByEmail(dto.getEmail()).ifPresent(existingUser -> {
                 if (!existingUser.getId().equals(user.getId()) && existingUser.isVerified()) {
@@ -476,27 +473,18 @@ public class UserServiceImpl implements UserService {
             });
         }
 
-        // Step 2: Update basic info
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
-        // For email change, we don't set user.setEmail(dto.getEmail()) here,
-        // it will be updated only after successful email verification.
-        // The new email is stored in VerificationToken.
-
-        // Step 3: Email change flow
         if (emailChanged) {
-            user.setVerified(false); // Temporarily unverified
-
-            // Remove old verification tokens
+            user.setVerified(false);
             verificationTokenRepo.deleteAllByUser(user);
 
-            // Create new token
             String token = UUID.randomUUID().toString();
             VerificationToken vt = new VerificationToken();
             vt.setUser(user);
             vt.setToken(token);
             vt.setExpiryDate(LocalDateTime.now().plusMinutes(10));
-            vt.setNewEmail(dto.getEmail()); // Store the new email in the token
+            vt.setNewEmail(dto.getEmail());
 
             verificationTokenRepo.save(vt);
 
@@ -504,37 +492,29 @@ public class UserServiceImpl implements UserService {
                 emailService.sendEmailChangeVerification(dto.getEmail(), token, user.getRoles());
             } catch (Exception e) {
                 logger.error("Failed to send verification email", e);
-                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "Profile updated, but failed to send verification email", null, request);
+                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "Profile updated, but failed to send verification email", null);
             }
         }
 
-        // Step 4: Save updated user
-        // Note: The actual email on the User object isn't changed here if emailChanged is true,
-        // it remains the old one until verification is complete.
-        // However, other profile details (first name, last name) are updated.
-        User updatedUser = userRepo.save(user); // Get the saved user object
+        User updatedUser = userRepo.save(user);
 
         String responseMessage = "Profile updated successfully" +
                 (emailChanged ? " (Verification email sent to new address)" : "");
 
-        // Return the updated user data in the response
-        return ResponseBuilder.build(HttpStatus.OK, responseMessage, updatedUser, request);
+        return ResponseBuilder.build(HttpStatus.OK, responseMessage, updatedUser);
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto, HttpServletRequest request) {
+    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto) {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
         if (!encoder.matches(dto.getOldPassword(), user.getPassword())) {
-            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Incorrect current password", null, request);
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Incorrect current password", null);
         }
 
         user.setPassword(encoder.encode(dto.getNewPassword()));
-        User updatedUser = userRepo.save(user); // Get the saved user object
+        User updatedUser = userRepo.save(user); 
 
-        // To avoid exposing the password hash, you might want to return a DTO
-        // or a filtered version of the user object here.
-        // For simplicity, returning null for data as password change usually doesn't return user object.
-        return ResponseBuilder.build(HttpStatus.OK, "Password changed successfully", null, request);
+        return ResponseBuilder.build(HttpStatus.OK, "Password changed successfully", null);
     }
 }

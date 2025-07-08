@@ -51,32 +51,27 @@ import org.springframework.http.ResponseEntity;
 
 public interface DriverService {
 
-    /* CRUD */
-    ResponseEntity<SuccessResponse> addDriver(DriverDTO dto, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> updateDriver(Long driverId, DriverDTO dto, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> deleteDriver(Long driverId, HttpServletRequest request);
+   
+    ResponseEntity<SuccessResponse> addDriver(DriverDTO dto);
+    ResponseEntity<SuccessResponse> updateDriver(Long driverId, DriverDTO dto);
+    ResponseEntity<SuccessResponse> deleteDriver(Long driverId);
 
-    /* Simple GETs */
-    ResponseEntity<SuccessResponse> getDriverById(Long driverId, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> getAllDrivers(HttpServletRequest request);
-    ResponseEntity<SuccessResponse> getDriverByName(String name, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> getDriverById(Long driverId);
+    ResponseEntity<SuccessResponse> getAllDrivers();
+    ResponseEntity<SuccessResponse> getDriverByName(String name);
 
-    /* Availability */
-    ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(String from, String to, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> getDriversUnavailableOn(String date, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(String from, String to);
+    ResponseEntity<SuccessResponse> getDriversUnavailableOn(String date);
 
-    /* Search & paging */
     ResponseEntity<SuccessResponse> getDrivers(
             int page, int size, String sortBy, String direction,
             String name, String city, String state, String licenseType,
             Boolean active, String availableOn, String unavailableOn,
-            String joiningDate, String licenseExpiryDate, Long vehicleId,
-            HttpServletRequest request);
+            String joiningDate, String licenseExpiryDate, Long vehicleId);
 
-    /* Calendar helpers */
-    ResponseEntity<SuccessResponse> getAllUniqueAvailableDates(HttpServletRequest request);
-    ResponseEntity<SuccessResponse> addUnavailability(Long driverId, UnavailabilityDTO dto, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long driverId, HttpServletRequest request);
-    ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long driverId, HttpServletRequest request);
+    ResponseEntity<SuccessResponse> getAllUniqueAvailableDates();
+    ResponseEntity<SuccessResponse> addUnavailability(Long driverId, UnavailabilityDTO dto);
+    ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long driverId);
+    ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long driverId);
 }
 

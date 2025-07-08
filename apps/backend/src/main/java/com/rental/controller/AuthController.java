@@ -79,32 +79,32 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@Valid @RequestBody SignupDto signupDto, HttpServletRequest request) {
-        return authService.signup(signupDto, request);
+    public ResponseEntity<?> signup(@Valid @RequestBody SignupDto signupDto) {
+        return authService.signup(signupDto);
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginDto loginDto, HttpServletRequest request) {
-        return authService.login(loginDto, request);
+    public ResponseEntity<?> login(@Valid @RequestBody LoginDto loginDto) {
+        return authService.login(loginDto);
     }
 
     @GetMapping("/verify-token")
-    public ResponseEntity<?> verifyToken(@RequestParam String token, HttpServletRequest request) {
-        return authService.verifyEmail(token, request);
+    public ResponseEntity<?> verifyToken(@RequestParam String token) {
+        return authService.verifyEmail(token);
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordDto dto, HttpServletRequest request) {
-        return authService.sendResetLink(dto.getEmail(), request);
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordDto dto) {
+        return authService.sendResetLink(dto.getEmail());
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordDto dto, HttpServletRequest request) {
-        return authService.resetPassword(dto.getToken(), dto.getNewPassword(), request);
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordDto dto) {
+        return authService.resetPassword(dto.getToken(), dto.getNewPassword());
     }
 
     @GetMapping("/verify-updated-email")
-    public ResponseEntity<?> verifyUpdatedEmail(@RequestParam String token, HttpServletRequest request) {
-        return authService.verifyUpdatedEmail(token, request);
+    public ResponseEntity<?> verifyUpdatedEmail(@RequestParam String token) {
+        return authService.verifyUpdatedEmail(token);
     }
 }

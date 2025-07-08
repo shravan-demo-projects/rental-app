@@ -137,67 +137,52 @@ public class DriverController {
 
     @Autowired
     private DriverService driverService;
-
-    /* ─────────── CRUD ─────────── */
-
     @PostMapping("/driver")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> addDriver(@Valid @RequestBody DriverDTO dto,
-                                                     HttpServletRequest request) {
-        return driverService.addDriver(dto, request);
+    public ResponseEntity<SuccessResponse> addDriver(@Valid @RequestBody DriverDTO dto) {
+        return driverService.addDriver(dto);
     }
 
     @PutMapping("/driver/{driverId}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> updateDriver(@PathVariable Long driverId,
-                                                        @Valid @RequestBody DriverDTO dto,
-                                                        HttpServletRequest request) {
-        return driverService.updateDriver(driverId, dto, request);
+                                                        @Valid @RequestBody DriverDTO dto) {
+        return driverService.updateDriver(driverId, dto);
     }
 
     @DeleteMapping("/driver/{driverId}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> deleteDriver(@PathVariable Long driverId,
-                                                        HttpServletRequest request) {
-        return driverService.deleteDriver(driverId, request);
+    public ResponseEntity<SuccessResponse> deleteDriver(@PathVariable Long driverId) {
+        return driverService.deleteDriver(driverId);
     }
 
-    /* ─────────── SIMPLE GETs ─────────── */
-
     @GetMapping("/driver/{driverId}")
-    public ResponseEntity<SuccessResponse> getDriverById(@PathVariable Long driverId,
-                                                         HttpServletRequest request) {
-        return driverService.getDriverById(driverId, request);
+    public ResponseEntity<SuccessResponse> getDriverById(@PathVariable Long driverId) {
+        return driverService.getDriverById(driverId);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<SuccessResponse> getAllDrivers(HttpServletRequest request) {
-        return driverService.getAllDrivers(request);
+    public ResponseEntity<SuccessResponse> getAllDrivers() {
+        return driverService.getAllDrivers();
     }
 
     @GetMapping("/by-name")
-    public ResponseEntity<SuccessResponse> getDriverByName(@RequestParam String name,
-                                                           HttpServletRequest request) {
-        return driverService.getDriverByName(name, request);
+    public ResponseEntity<SuccessResponse> getDriverByName(@RequestParam String name) {
+        return driverService.getDriverByName(name);
     }
 
-    /* ─────────── Availability Queries ─────────── */
 
     @GetMapping("/availabledrivers")
     public ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(@RequestParam String from,
-                                                                          @RequestParam String to,
-                                                                          HttpServletRequest request) {
-        return driverService.getDriversByAvailableDateRange(from, to, request);
+                                                                          @RequestParam String to) {
+        return driverService.getDriversByAvailableDateRange(from, to);
     }
 
     @GetMapping("/unavailabledrivers")
-    public ResponseEntity<SuccessResponse> getDriversUnavailableOn(@RequestParam String date,
-                                                                   HttpServletRequest request) {
-        return driverService.getDriversUnavailableOn(date, request);
+    public ResponseEntity<SuccessResponse> getDriversUnavailableOn(@RequestParam String date) {
+        return driverService.getDriversUnavailableOn(date);
     }
-
-    /* ─────────── Search with Paging ─────────── */
-
+    
     @GetMapping("/alldrivers")
     public ResponseEntity<SuccessResponse> searchDrivers(
             @RequestParam(defaultValue = "0") int page,
@@ -213,37 +198,31 @@ public class DriverController {
             @RequestParam(required = false) String unavailableOn,
             @RequestParam(required = false) String joiningDate,
             @RequestParam(required = false) String licenseExpiryDate,
-            @RequestParam(required = false) Long vehicleId,
-            HttpServletRequest request
+            @RequestParam(required = false) Long vehicleId
     ) {
         return driverService.getDrivers(page, size, sortBy, direction, name, city, state,
                                         licenseType, active, availableOn, unavailableOn,
-                                        joiningDate, licenseExpiryDate, vehicleId, request);
+                                        joiningDate, licenseExpiryDate, vehicleId);
     }
 
-    /* ─────────── Calendars ─────────── */
-
     @GetMapping("/available-dates")
-    public ResponseEntity<SuccessResponse> getAllUniqueAvailableDates(HttpServletRequest request) {
-        return driverService.getAllUniqueAvailableDates(request);
+    public ResponseEntity<SuccessResponse> getAllUniqueAvailableDates() {
+        return driverService.getAllUniqueAvailableDates();
     }
 
     @PostMapping("/{driverId}/add-unavailability")
     public ResponseEntity<SuccessResponse> addDriverUnavailability(@PathVariable Long driverId,
-                                                                   @RequestBody UnavailabilityDTO dto,
-                                                                   HttpServletRequest request) {
-        return driverService.addUnavailability(driverId, dto, request);
+                                                                   @RequestBody UnavailabilityDTO dto) {
+        return driverService.addUnavailability(driverId, dto);
     }
 
     @GetMapping("/{driverId}/available-dates")
-    public ResponseEntity<SuccessResponse> getAvailableDatesForDriver(@PathVariable Long driverId,
-                                                                      HttpServletRequest request) {
-        return driverService.getAvailableDatesForDriver(driverId, request);
+    public ResponseEntity<SuccessResponse> getAvailableDatesForDriver(@PathVariable Long driverId) {
+        return driverService.getAvailableDatesForDriver(driverId);
     }
 
     @GetMapping("/{driverId}/actualavailable-dates")
-    public ResponseEntity<SuccessResponse> getActualAvailableDates(@PathVariable Long driverId,
-                                                                   HttpServletRequest request) {
-        return driverService.getActualAvailableDatesForDriver(driverId, request);
+    public ResponseEntity<SuccessResponse> getActualAvailableDates(@PathVariable Long driverId) {
+        return driverService.getActualAvailableDatesForDriver(driverId);
     }
 }

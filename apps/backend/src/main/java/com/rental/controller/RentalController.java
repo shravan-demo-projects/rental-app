@@ -1,6 +1,5 @@
 package com.rental.controller;
 
-import com.rental.dto.PaymentConfirmationRequest;
 import com.rental.dto.RentalOrderDTO;
 import com.rental.dto.RentalOrderRequest;
 import com.rental.service.RentalService;
@@ -8,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import jakarta.validation.Valid;
+import jakarta.validation.Valid; // Ensure this import is correct for your Spring Boot version
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,11 +23,6 @@ public class RentalController {
     @PostMapping("/initiate")
     public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid @RequestBody RentalOrderRequest request) {
         return rentalService.initiateRentalOrder(request);
-    }
-
-    @PostMapping("/{orderId}/confirm")
-    public ResponseEntity<String> confirmRentalOrder(@PathVariable Long orderId, @RequestBody PaymentConfirmationRequest paymentRequest) {
-        return rentalService.confirmRentalOrder(orderId, paymentRequest);
     }
 
     @GetMapping("/{orderId}")
@@ -54,8 +48,7 @@ public class RentalController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate returnDate) {
         return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId, driverId, rentalDate, returnDate);
     }
-
-    
+   
     @PostMapping("/{orderId}/assign-driver/{driverId}")
     public ResponseEntity<String> assignDriverToOrder(@PathVariable Long orderId, @PathVariable Long driverId) {
         return rentalService.assignDriverToOrder(orderId, driverId);
@@ -73,5 +66,10 @@ public class RentalController {
             @RequestParam(required = false) BigDecimal lateFee,
             @RequestParam(required = false) String feedback) {
         return rentalService.updateRentalDetails(orderId, damageReport, lateFee, feedback);
+    }
+
+    @PutMapping("/{orderId}/status")
+    public ResponseEntity<String> updateRentalOrderStatus(@PathVariable Long orderId, @RequestParam String newStatus) {
+        return rentalService.updateRentalOrderStatus(orderId, newStatus);
     }
 }

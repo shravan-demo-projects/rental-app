@@ -216,6 +216,234 @@
 //    }
 //}
 
+//
+//package com.rental.serviceimpl;
+//
+//import com.rental.dto.*;
+//import com.rental.entity.*;
+//import com.rental.repository.StoreLocationRepository;
+//import com.rental.repository.StoreZipCodeRepository;
+//import com.rental.service.GeoNamesClient;
+//import com.rental.service.StoreService;
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.stereotype.Service;
+//import org.springframework.transaction.annotation.Transactional; // Use Spring's Transactional
+//
+//import java.util.*;
+//import java.util.stream.Collectors;
+//
+//@Service
+//public class StoreServiceImpl implements StoreService {
+//
+//    @Autowired
+//    private StoreLocationRepository storeRepo;
+//
+//    @Autowired
+//    private GeoNamesClient geoNamesClient;
+//    
+//    @Autowired
+//    private StoreZipCodeRepository zipRepo;
+//
+//
+//    @Override
+//    @Transactional 
+//    public Long addStoreWithZipCodes(StoreLocationDTO dto, int radius) {
+//        String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
+//        if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
+//            throw new RuntimeException("Invalid location: Only US-based store locations are allowed."); 
+//        }
+//
+//        boolean nameAddressExists = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress()).isPresent();
+//        boolean latLngExists = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude()).isPresent();
+//
+//        if (nameAddressExists || latLngExists) {
+//            throw new RuntimeException("Duplicate store: A store with the same name/address or location already exists."); 
+//        }
+//
+//        List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
+//        if (zipData.isEmpty()) {
+//            throw new RuntimeException("No ZIP codes found within " + radius + " miles of this store."); 
+//        }
+//
+//        StoreLocation store = new StoreLocation();
+//        store.setName(dto.getName());
+//        store.setAddress(dto.getAddress());
+//        store.setLatitude(dto.getLatitude());
+//        store.setLongitude(dto.getLongitude());
+//        store.setRadius(radius);
+//
+//        List<StoreZipCode> zipEntities = zipData.stream().map(z -> {
+//            StoreZipCode zip = new StoreZipCode();
+//            zip.setZipCode(z.getZipCode());
+//            zip.setCity(z.getCity());
+//            zip.setState(z.getState());
+//            zip.setStore(store); 
+//            return zip;
+//        }).collect(Collectors.toList());
+//        store.setDeliveryZipCodes(zipEntities);
+//
+//        if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
+//            validateBusinessHoursUniqueness(dto.getBusinessHours());
+//            List<BusinessHour> hours = dto.getBusinessHours().stream().map(bhDto -> {
+//                BusinessHour bh = new BusinessHour();
+//                bh.setDay(bhDto.getDay());
+//                bh.setOpenTime(bhDto.getOpenTime());
+//                bh.setCloseTime(bhDto.getCloseTime());
+//                bh.setStore(store);
+//                return bh;
+//            }).collect(Collectors.toList());
+//            store.setBusinessHours(hours);
+//        }
+//
+//        StoreLocation savedStore = storeRepo.save(store);
+//        return savedStore.getId();
+//    }
+//
+//    @Override
+//    public List<StoreLocationDTO> getAllStores() {
+//        return storeRepo.findAll().stream()
+//                .map(this::mapToDto)
+//                .collect(Collectors.toList());
+//    }
+//
+//    @Override
+//    public StoreLocationDTO getStoreById(Long id) {
+//        return storeRepo.findById(id)
+//                .map(this::mapToDto)
+//                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id));
+//    }
+//
+//    @Override
+//    @Transactional
+//    public void updateStore(Long id, StoreLocationDTO dto, Integer radius) {
+//        StoreLocation existingStore = storeRepo.findById(id)
+//                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id)); 
+//
+//        
+//        Optional<StoreLocation> duplicateByNameAddr = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress());
+//        if (duplicateByNameAddr.isPresent() && !duplicateByNameAddr.get().getId().equals(id)) {
+//            throw new RuntimeException("Duplicate store: Another store with the same name and address already exists.");
+//        }
+//
+//        Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
+//        if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
+//            throw new RuntimeException("Duplicate store: Another store with the same location already exists.");
+//        }
+//
+//        String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
+//        if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
+//            throw new RuntimeException("Invalid location: Only US-based store locations are allowed.");
+//        }
+//
+//        existingStore.setName(dto.getName());
+//        existingStore.setAddress(dto.getAddress());
+//        existingStore.setLatitude(dto.getLatitude());
+//        existingStore.setLongitude(dto.getLongitude());
+//        
+//        if (radius != null) {
+//            existingStore.setRadius(radius);
+//        } else {
+//            
+//             radius = existingStore.getRadius();
+//        }
+//
+//        existingStore.getDeliveryZipCodes().clear();
+//        existingStore.getBusinessHours().clear();
+//
+//        if (radius != null && radius > 0) { 
+//            List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
+//            if (zipData.isEmpty()) {
+//                throw new RuntimeException("No ZIP codes found within " + radius + " miles of this store after update.");
+//            }
+//
+//            List<StoreZipCode> newZipList = zipData.stream().map(z -> {
+//                StoreZipCode zip = new StoreZipCode();
+//                zip.setZipCode(z.getZipCode());
+//                zip.setCity(z.getCity());
+//                zip.setState(z.getState());
+//                zip.setStore(existingStore);
+//                return zip;
+//            }).collect(Collectors.toList());
+//            existingStore.setDeliveryZipCodes(newZipList);
+//        } else {
+//        }
+//
+//        if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
+//            validateBusinessHoursUniqueness(dto.getBusinessHours());
+//            List<BusinessHour> hourEntities = dto.getBusinessHours().stream().map(bhDto -> {
+//                BusinessHour bh = new BusinessHour();
+//                bh.setDay(bhDto.getDay());
+//                bh.setOpenTime(bhDto.getOpenTime());
+//                bh.setCloseTime(bhDto.getCloseTime());
+//                bh.setStore(existingStore); 
+//                return bh;
+//            }).collect(Collectors.toList());
+//            existingStore.setBusinessHours(hourEntities); 
+//        } else {
+//           
+//        }
+//
+//        storeRepo.save(existingStore);
+//    }
+//
+//   
+//    
+//    @Override
+//    public void deleteStore(Long id) {
+//        if (!storeRepo.existsById(id)) {
+//            throw new RuntimeException("Store not found with ID: " + id); 
+//        }
+//        storeRepo.deleteById(id);
+//    }
+//
+//    private StoreLocationDTO mapToDto(StoreLocation store) {
+//        StoreLocationDTO dto = new StoreLocationDTO();
+//        dto.setId(store.getId());
+//        dto.setName(store.getName());
+//        dto.setAddress(store.getAddress());
+//        dto.setLatitude(store.getLatitude());
+//        dto.setLongitude(store.getLongitude());
+//        dto.setRadius(store.getRadius());
+//
+//        if (store.getDeliveryZipCodes() != null) {
+//            List<StoreZipCodeDTO> zipList = store.getDeliveryZipCodes().stream().map(z -> {
+//                StoreZipCodeDTO zipDto = new StoreZipCodeDTO();
+//                zipDto.setZipCode(z.getZipCode());
+//                zipDto.setCity(z.getCity());
+//                zipDto.setState(z.getState());
+//                return zipDto;
+//            }).collect(Collectors.toList());
+//            dto.setDeliveryZipCodes(zipList);
+//        } else {
+//            dto.setDeliveryZipCodes(Collections.emptyList());
+//        }
+//
+//        if (store.getBusinessHours() != null) {
+//            List<BusinessHourDTO> hourList = store.getBusinessHours().stream().map(bh -> {
+//                BusinessHourDTO bhDto = new BusinessHourDTO();
+//                bhDto.setDay(bh.getDay());
+//                bhDto.setOpenTime(bh.getOpenTime());
+//                bhDto.setCloseTime(bh.getCloseTime());
+//                return bhDto;
+//            }).collect(Collectors.toList());
+//            dto.setBusinessHours(hourList);
+//        } else {
+//            dto.setBusinessHours(Collections.emptyList());
+//        }
+//
+//        return dto;
+//    }
+//
+//    private void validateBusinessHoursUniqueness(List<BusinessHourDTO> hours) {
+//        Set<String> seen = new HashSet<>();
+//        for (BusinessHourDTO dto : hours) {
+//            String day = dto.getDay().toLowerCase();
+//            if (!seen.add(day)) {
+//                throw new IllegalArgumentException("Duplicate business hour for day: " + dto.getDay());
+//            }
+//        }
+//    }
+//}
 
 package com.rental.serviceimpl;
 
@@ -226,7 +454,7 @@ import com.rental.service.GeoNamesClient;
 import com.rental.service.StoreService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional; // Use Spring's Transactional
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -241,23 +469,23 @@ public class StoreServiceImpl implements StoreService {
     private GeoNamesClient geoNamesClient;
 
     @Override
-    @Transactional // Ensure transactional for adding/updating related entities
+    @Transactional
     public Long addStoreWithZipCodes(StoreLocationDTO dto, int radius) {
         String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
         if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
-            throw new RuntimeException("Invalid location: Only US-based store locations are allowed."); // Replace with custom exception
+            throw new RuntimeException("Invalid location: Only US-based store locations are allowed.");
         }
 
         boolean nameAddressExists = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress()).isPresent();
         boolean latLngExists = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude()).isPresent();
 
         if (nameAddressExists || latLngExists) {
-            throw new RuntimeException("Duplicate store: A store with the same name/address or location already exists."); // Replace with custom exception
+            throw new RuntimeException("Duplicate store: A store with the same name/address or location already exists.");
         }
 
         List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
         if (zipData.isEmpty()) {
-            throw new RuntimeException("No ZIP codes found within " + radius + " miles of this store."); // Replace with custom exception
+            throw new RuntimeException("No ZIP codes found within " + radius + " miles of this store.");
         }
 
         StoreLocation store = new StoreLocation();
@@ -272,10 +500,10 @@ public class StoreServiceImpl implements StoreService {
             zip.setZipCode(z.getZipCode());
             zip.setCity(z.getCity());
             zip.setState(z.getState());
-            zip.setStore(store); // Set parent
+            zip.setStore(store);
             return zip;
-        }).collect(Collectors.toList()); // Collect to List, not Set
-        store.setDeliveryZipCodes(zipEntities); // Assign the List directly
+        }).collect(Collectors.toList());
+        store.setDeliveryZipCodes(zipEntities);
 
         if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
             validateBusinessHoursUniqueness(dto.getBusinessHours());
@@ -284,10 +512,10 @@ public class StoreServiceImpl implements StoreService {
                 bh.setDay(bhDto.getDay());
                 bh.setOpenTime(bhDto.getOpenTime());
                 bh.setCloseTime(bhDto.getCloseTime());
-                bh.setStore(store); // Set parent
+                bh.setStore(store);
                 return bh;
-            }).collect(Collectors.toList()); // Collect to List, not Set
-            store.setBusinessHours(hours); // Assign the List directly
+            }).collect(Collectors.toList());
+            store.setBusinessHours(hours);
         }
 
         StoreLocation savedStore = storeRepo.save(store);
@@ -305,98 +533,116 @@ public class StoreServiceImpl implements StoreService {
     public StoreLocationDTO getStoreById(Long id) {
         return storeRepo.findById(id)
                 .map(this::mapToDto)
-                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id)); // Replace with custom exception
+                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id));
     }
 
     @Override
-    @Transactional // Ensure transactional for adding/updating related entities
+    @Transactional
     public void updateStore(Long id, StoreLocationDTO dto, Integer radius) {
         StoreLocation existingStore = storeRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id)); // Replace with custom exception
+                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id));
 
-        // Check for duplicates excluding the current store being updated
         Optional<StoreLocation> duplicateByNameAddr = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress());
         if (duplicateByNameAddr.isPresent() && !duplicateByNameAddr.get().getId().equals(id)) {
-            throw new RuntimeException("Duplicate store: Another store with the same name and address already exists."); // Replace with custom exception
+            throw new RuntimeException("Duplicate store: Another store with the same name and address already exists.");
         }
 
         Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
         if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
-            throw new RuntimeException("Duplicate store: Another store with the same location already exists."); // Replace with custom exception
+            throw new RuntimeException("Duplicate store: Another store with the same location already exists.");
         }
 
         String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
         if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
-            throw new RuntimeException("Invalid location: Only US-based store locations are allowed."); // Replace with custom exception
+            throw new RuntimeException("Invalid location: Only US-based store locations are allowed.");
         }
 
         existingStore.setName(dto.getName());
         existingStore.setAddress(dto.getAddress());
         existingStore.setLatitude(dto.getLatitude());
         existingStore.setLongitude(dto.getLongitude());
-        // Update radius only if provided
-        if (radius != null) {
-            existingStore.setRadius(radius);
-        } else {
-             // If radius is not provided, use the existing radius for fetching zip codes if needed
-             radius = existingStore.getRadius(); // Use existing radius for zip fetching if not provided
-        }
 
+        int effectiveRadius = (radius != null) ? radius : existingStore.getRadius();
+        existingStore.setRadius(effectiveRadius);
 
-        // Clear existing children collections to prepare for new ones
-        // Assuming your entity relationships are configured with CascadeType.ALL or orphanRemoval = true
-        // If not, you might need to manually delete child entities via their own repositories before adding new ones.
-        existingStore.getDeliveryZipCodes().clear();
-        existingStore.getBusinessHours().clear();
-        // The saveAndFlush is usually not needed here if @Transactional is present and save happens at the end.
-
-        if (radius != null && radius > 0) { // Re-fetch zip codes if radius is valid
-            List<GeoZipDataDTO> zipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), radius);
-            if (zipData.isEmpty()) {
-                throw new RuntimeException("No ZIP codes found within " + radius + " miles of this store after update."); // Replace with custom exception
+        if (effectiveRadius > 0) {
+            List<GeoZipDataDTO> newZipDataFromGeoNames = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), effectiveRadius);
+            if (newZipDataFromGeoNames.isEmpty()) {
+                throw new RuntimeException("No ZIP codes found within " + effectiveRadius + " miles of this store after update.");
             }
 
-            List<StoreZipCode> newZipList = zipData.stream().map(z -> {
-                StoreZipCode zip = new StoreZipCode();
-                zip.setZipCode(z.getZipCode());
-                zip.setCity(z.getCity());
-                zip.setState(z.getState());
-                zip.setStore(existingStore); // Set parent
-                return zip;
-            }).collect(Collectors.toList()); // Collect to a List
-            existingStore.setDeliveryZipCodes(newZipList); // Assign the List directly
+            Set<String> newZipCodesFromGeoNames = newZipDataFromGeoNames.stream()
+                                                    .map(GeoZipDataDTO::getZipCode)
+                                                    .collect(Collectors.toSet());
+
+            existingStore.getDeliveryZipCodes().removeIf(existingZip ->
+                !newZipCodesFromGeoNames.contains(existingZip.getZipCode())
+            );
+
+            Set<String> currentZipCodesInStore = existingStore.getDeliveryZipCodes().stream()
+                                                    .map(StoreZipCode::getZipCode)
+                                                    .collect(Collectors.toSet());
+
+            newZipDataFromGeoNames.forEach(geoZip -> {
+                if (!currentZipCodesInStore.contains(geoZip.getZipCode())) {
+                    StoreZipCode newZipEntity = new StoreZipCode();
+                    newZipEntity.setZipCode(geoZip.getZipCode());
+                    newZipEntity.setCity(geoZip.getCity());
+                    newZipEntity.setState(geoZip.getState());
+                    newZipEntity.setStore(existingStore);
+                    existingStore.getDeliveryZipCodes().add(newZipEntity);
+                }
+            });
         } else {
-            // If radius is null or <= 0, and you cleared the old ones,
-            // then no new zip codes will be added.
+            existingStore.getDeliveryZipCodes().clear();
         }
 
         if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
             validateBusinessHoursUniqueness(dto.getBusinessHours());
-            List<BusinessHour> hourEntities = dto.getBusinessHours().stream().map(bhDto -> {
-                BusinessHour bh = new BusinessHour();
-                bh.setDay(bhDto.getDay());
-                bh.setOpenTime(bhDto.getOpenTime());
-                bh.setCloseTime(bhDto.getCloseTime());
-                bh.setStore(existingStore); // Set parent
-                return bh;
-            }).collect(Collectors.toList()); // Collect to a List
-            existingStore.setBusinessHours(hourEntities); // Assign the List directly
+
+            Set<String> newDays = dto.getBusinessHours().stream()
+                                    .map(bhDto -> bhDto.getDay().toLowerCase())
+                                    .collect(Collectors.toSet());
+
+            existingStore.getBusinessHours().removeIf(existingBh ->
+                !newDays.contains(existingBh.getDay().toLowerCase())
+            );
+
+            Map<String, BusinessHour> existingHoursMap = existingStore.getBusinessHours().stream()
+                .collect(Collectors.toMap(bh -> bh.getDay().toLowerCase(), bh -> bh));
+
+            dto.getBusinessHours().forEach(bhDto -> {
+                String dayLowerCase = bhDto.getDay().toLowerCase();
+                BusinessHour existingBh = existingHoursMap.get(dayLowerCase);
+
+                if (existingBh != null) {
+                    existingBh.setOpenTime(bhDto.getOpenTime());
+                    existingBh.setCloseTime(bhDto.getCloseTime());
+                } else {
+                    BusinessHour newBh = new BusinessHour();
+                    newBh.setDay(bhDto.getDay());
+                    newBh.setOpenTime(bhDto.getOpenTime());
+                    newBh.setCloseTime(bhDto.getCloseTime());
+                    newBh.setStore(existingStore); 
+                    existingStore.getBusinessHours().add(newBh);
+                }
+            });
         } else {
-            // If business hours DTO is null or empty, it means they are effectively cleared from the store.
+            existingStore.getBusinessHours().clear();
         }
 
         storeRepo.save(existingStore);
     }
 
     @Override
+    @Transactional
     public void deleteStore(Long id) {
         if (!storeRepo.existsById(id)) {
-            throw new RuntimeException("Store not found with ID: " + id); // Replace with custom exception
+            throw new RuntimeException("Store not found with ID: " + id);
         }
         storeRepo.deleteById(id);
     }
 
-    // Helper method to map entity to DTO
     private StoreLocationDTO mapToDto(StoreLocation store) {
         StoreLocationDTO dto = new StoreLocationDTO();
         dto.setId(store.getId());
@@ -406,7 +652,6 @@ public class StoreServiceImpl implements StoreService {
         dto.setLongitude(store.getLongitude());
         dto.setRadius(store.getRadius());
 
-        // Null check and assignment for deliveryZipCodes
         if (store.getDeliveryZipCodes() != null) {
             List<StoreZipCodeDTO> zipList = store.getDeliveryZipCodes().stream().map(z -> {
                 StoreZipCodeDTO zipDto = new StoreZipCodeDTO();
@@ -420,7 +665,6 @@ public class StoreServiceImpl implements StoreService {
             dto.setDeliveryZipCodes(Collections.emptyList());
         }
 
-        // Null check and assignment for businessHours
         if (store.getBusinessHours() != null) {
             List<BusinessHourDTO> hourList = store.getBusinessHours().stream().map(bh -> {
                 BusinessHourDTO bhDto = new BusinessHourDTO();
@@ -437,7 +681,6 @@ public class StoreServiceImpl implements StoreService {
         return dto;
     }
 
-    // Helper method to validate uniqueness of business hours days
     private void validateBusinessHoursUniqueness(List<BusinessHourDTO> hours) {
         Set<String> seen = new HashSet<>();
         for (BusinessHourDTO dto : hours) {

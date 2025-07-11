@@ -54,10 +54,10 @@ public class GeoNamesClient {
             String response = restTemplate.getForObject(url, String.class);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response);
-            return root.get("countryCode").asText(); // e.g., "US"
+            return root.get("countryCode").asText();
         } catch (Exception e) {
             e.printStackTrace();
-            return null; // Fail-safe: let the main method handle this case
+            return null;
         }
     }
 

@@ -15,7 +15,5 @@ public interface RentalOrderRepository extends JpaRepository<RentalOrder, Long> 
 
     List<RentalOrder> findByUser(User user);
 
-    List<RentalOrder> findBySessionId(String sessionId);
-
     Page<RentalOrder> findAll(Specification<RentalOrder> spec, Pageable pageable);
 }

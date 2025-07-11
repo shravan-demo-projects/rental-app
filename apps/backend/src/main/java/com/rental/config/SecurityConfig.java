@@ -141,6 +141,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/product/v1/success").permitAll()
                 .requestMatchers(HttpMethod.GET, "/product/v1/cancel").permitAll()
                 
+                .requestMatchers("/costmanagement/**").hasAuthority("ADMIN")
+                
+                .requestMatchers("/weekly-rates/**").hasAuthority("ADMIN")
+                
+                .requestMatchers("/delivery-rates/**").hasAuthority("ADMIN")
 
                 .anyRequest().authenticated()
             )

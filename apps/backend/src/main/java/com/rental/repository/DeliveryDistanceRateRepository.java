@@ -1,0 +1,13 @@
+package com.rental.repository;
+
+import com.rental.entity.DeliveryDistanceRate;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface DeliveryDistanceRateRepository extends JpaRepository<DeliveryDistanceRate, Long> {
+    boolean existsByMaxMilesGreaterThanEqual(int maxMiles);
+    Optional<DeliveryDistanceRate> findTopByOrderByMaxMilesDesc();
+}

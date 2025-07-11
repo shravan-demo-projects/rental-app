@@ -15,8 +15,6 @@ public interface VerificationTokenRepository extends JpaRepository<VerificationT
 
 	Optional<VerificationToken> findByUser(User existingUser);
 
-//	void deleteAllByUser(User user);
-
 	void deleteByUserId(Long id);
 
 	void deleteAllByUser(User user);

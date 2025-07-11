@@ -1,6 +1,5 @@
 package com.rental.serviceimpl;
 
-import com.rental.dto.PaymentConfirmationRequest;
 import com.rental.dto.RentalOrderDTO;
 import com.rental.dto.RentalOrderRequest;
 import com.rental.entity.*;
@@ -10,11 +9,9 @@ import com.rental.globalexception.DriverNotAvailableException;
 import com.rental.globalexception.InsufficientStockException;
 import com.rental.repository.*;
 import com.rental.service.DeliveryAddressService;
-import com.rental.service.PaymentGatewayService;
 import com.rental.service.RentalService;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,16 +26,18 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 public class RentalServiceImpl implements RentalService {
 
-    @Value("${rental.rate.weekly}")
-    private BigDecimal weeklyRentalRate;
+	@Autowired
+	private WeeklyRateRepository weeklyRateRepo;
 
     @Autowired
     private CartItemRepository cartItemRepo;
@@ -63,38 +62,34 @@ public class RentalServiceImpl implements RentalService {
 
     @Autowired
     private DriverRepository driverRepo;
-
-    @Autowired
-    private DriverUnavailabilityRepository driverUnavailabilityRepo;
-
-    @Autowired
-    private DriverAvailabilityRepository driverAvailabilityRepo;
     
     @Autowired
-    private PaymentGatewayService paymentGatewayService;
+    private StoreLocationRepository storeLocationRepo;
+    
+    @Autowired
+    private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
 
     private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
-    private static final BigDecimal DELIVERY_CHARGE = BigDecimal.valueOf(25.00);
+    
+    private BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
+    
+    private BigDecimal weeklyRentalRate=BigDecimal.ZERO;
+    
+    private static final double EARTH_RADIUS_MILES = 3958.8;
 
     @Override
     @Transactional
     public ResponseEntity<Map<String, Object>> initiateRentalOrder(RentalOrderRequest request) {
-        List<CartItem> cartItems;
-        User user = null;
-        String sessionId = null;
-
-        if (request.getUserId() != null) {
-            user = userRepo.findById(request.getUserId())
-                    .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
-            cartItems = cartItemRepo.findByUser(user);
-        } else if (request.getSessionId() != null && !request.getSessionId().isEmpty()) {
-            sessionId = request.getSessionId();
-            cartItems = cartItemRepo.findBySessionId(sessionId);
-        } else {
+        if (request.getUserId() == null) {
             Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Either userId or sessionId must be provided to initiate an order.");
-            return ResponseEntity.badRequest().body(errorResponse);
+            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
         }
+
+        User user = userRepo.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
+        
+        List<CartItem> cartItems = cartItemRepo.findByUser(user);
 
         if (cartItems.isEmpty()) {
             Map<String, Object> errorResponse = new HashMap<>();
@@ -102,7 +97,6 @@ public class RentalServiceImpl implements RentalService {
             return ResponseEntity.badRequest().body(errorResponse);
         }
 
-        // 1. Validate rental dates
         if (request.getRentalDate() == null || request.getReturnDate() == null ||
             request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(LocalDate.now())) {
             Map<String, Object> errorResponse = new HashMap<>();
@@ -110,7 +104,6 @@ public class RentalServiceImpl implements RentalService {
             return ResponseEntity.badRequest().body(errorResponse);
         }
 
-        // 2. Check stock availability for all items in the cart
         for (CartItem item : cartItems) {
             Product product = item.getProduct();
             if (product.getAvailableQuantity() < item.getQuantity()) {
@@ -119,21 +112,22 @@ public class RentalServiceImpl implements RentalService {
             }
         }
 
-        // 3. Calculate total cost based on the new weekly rate logic
         BigDecimal totalCost = BigDecimal.ZERO;
-        DeliveryAddress deliveryAddress = null;
         
-        // Calculate rental duration in days, including the start and end date
         long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-        
-        // Calculate the number of rental weeks by rounding up
         long rentalWeeks = (long) Math.ceil((double) rentalDays / 7);
+        
+        List<WeeklyRate> listweeklyRentalRate = weeklyRateRepo.findAll();
+
+        for (WeeklyRate weeklyRate : listweeklyRentalRate) {
+            if (weeklyRate.getWeek() <= rentalWeeks) {
+                weeklyRentalRate.add(weeklyRate.getRate());
+            }
+        }
 
         for (CartItem item : cartItems) {
-            // Use the injected weekly rate, which is the same for all products
             BigDecimal itemPrice = weeklyRentalRate
-                    .multiply(BigDecimal.valueOf(item.getQuantity()))
-                    .multiply(BigDecimal.valueOf(rentalWeeks));
+                    .multiply(BigDecimal.valueOf(item.getQuantity()));
             totalCost = totalCost.add(itemPrice);
         }
 
@@ -143,81 +137,138 @@ public class RentalServiceImpl implements RentalService {
                 errorResponse.put("error", "Delivery address ID is required for home delivery.");
                 return ResponseEntity.badRequest().body(errorResponse);
             }
-            deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
+            DeliveryAddress deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
                     .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
 
-            // CHECK DELIVERY ADDRESS AGAINST THE DELIVERY SERVICE LOGIC
             if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
                 Map<String, Object> errorResponse = new HashMap<>();
                 errorResponse.put("error", "Selected delivery address is outside the delivery range.");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
             }
-            totalCost = totalCost.add(DELIVERY_CHARGE); // Add delivery charge
+            
+            
+            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
+            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) { 
+                 Map<String, Object> errorResponse = new HashMap<>();
+                 errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
+                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            }
+            totalCost = totalCost.add(currentDeliveryCharge); 
+            
         }
+//        else {
+//        	Map<String, Object> successResponse = new HashMap<>();
+//        	successResponse.put("success", "Please collect the Item from the Store");
+//            return ResponseEntity.status(HttpStatus.OK).body(successResponse);
+//        }
         
-        // 4. Create the DRAFT RentalOrder
-        RentalOrder order = new RentalOrder();
-        order.setUser(user);
-        order.setSessionId(sessionId);
-        order.setDeliveryAddress(deliveryAddress);
-        order.setRentalDate(request.getRentalDate());
-        order.setReturnDate(request.getReturnDate());
-        order.setTotalCost(totalCost.setScale(2, RoundingMode.HALF_UP));
-        order.setDeliveryStatus(RentalStatus.DRAFT);
-        order.setDeliveryOption(request.getDeliveryOption());
-      
+//        else {
+//            Optional<StoreLocation> nearestStore = storeLocationRepo.findAll().stream()
+//                .min(Comparator.comparingDouble(store ->
+//                    calculateDistance(store.getLatitude(), store.getLongitude(), user.getLatitude(), user.getLongitude())
+//                ));
+//
+//            if (nearestStore.isEmpty()) {
+//                Map<String, Object> errorResponse = new HashMap<>();
+//                errorResponse.put("error", "No store location found for pickup.");
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+//            }
+//
+//            StoreLocation store = nearestStore.get();
+//
+//            Map<String, Object> successResponse = new HashMap<>();
+//            successResponse.put("success", "Please collect the item from the store.");
+//            successResponse.put("storeName", store.getName());
+//            successResponse.put("storeAddress", store.getAddress());
+//            successResponse.put("storeLatitude", store.getLatitude());
+//            successResponse.put("storeLongitude", store.getLongitude());
+//
+//            return ResponseEntity.status(HttpStatus.OK).body(successResponse);
+//        }
 
-        rentalOrderRepo.save(order);
-
+        
+        
         Map<String, Object> response = new HashMap<>();
-        response.put("orderId", order.getId());
-        response.put("totalAmount", order.getTotalCost());
-        response.put("message", "Rental order initiated successfully. Please proceed to payment.");
+        response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
+        response.put("message", "Cart validated. Proceed to payment.");
+        response.put("userId", user.getId()); 
+        response.put("rentalDate", request.getRentalDate().toString()); 
+        response.put("returnDate", request.getReturnDate().toString());
+        response.put("deliveryOption", request.getDeliveryOption().name());
+        response.put("deliveryAddressId", request.getDeliveryAddressId());
+
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @Override
     @Transactional
-    public ResponseEntity<String> confirmRentalOrder(Long orderId, PaymentConfirmationRequest paymentRequest) {
-        RentalOrder order = rentalOrderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-
-        // Ensure the order is in a DRAFT state before processing confirmation
-        if (order.getDeliveryStatus() != RentalStatus.DRAFT) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Order is not in DRAFT status. Current status: " + order.getDeliveryStatus());
+    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
+        Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
+        LocalDate rentalDate, LocalDate returnDate, DeliveryOption deliveryOption, Long deliveryAddressId
+    ) {
+        if (userId == null) {
+            throw new RuntimeException("User ID is required to create an order after payment. Please log in.");
         }
 
-        // Use the simulated payment gateway service to process the payment
-        boolean paymentSuccessful = paymentGatewayService.processPayment(order.getId(), order.getTotalCost(),
-                paymentRequest.getTransactionId(), paymentRequest.getPaymentToken());
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+        
+        List<CartItem> cartItems = cartItemRepo.findByUser(user);
 
-        if (!paymentSuccessful) {
-            order.setDeliveryStatus(RentalStatus.PAYMENT_FAILED);
-            rentalOrderRepo.save(order);
-            return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body("Payment failed. Please check your card details and try again.");
+        if (cartItems.isEmpty()) {
+            throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
         }
 
-        // Payment is confirmed, proceed to finalize the order.
-        // Retrieve cart items and move them to rental order items.
-        List<CartItem> cartItems;
-        if (order.getUser() != null) {
-            cartItems = cartItemRepo.findByUser(order.getUser());
-        } else if (order.getSessionId() != null) {
-            cartItems = cartItemRepo.findBySessionId(order.getSessionId());
-        } else {
-            throw new RuntimeException("Order has no associated user or session ID. Cannot confirm order items.");
+        BigDecimal calculatedTotalCost = BigDecimal.ZERO;
+        
+        long rentalDays = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
+        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7);
+
+        for (CartItem item : cartItems) {
+             Product product = item.getProduct();
+            if (product.getAvailableQuantity() < item.getQuantity()) {
+                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() + ". Manual intervention/refund required.");
+            }
+            BigDecimal itemPrice = weeklyRentalRate
+                    .multiply(BigDecimal.valueOf(item.getQuantity()))
+                    .multiply(BigDecimal.valueOf(rentalWeeks));
+            calculatedTotalCost = calculatedTotalCost.add(itemPrice);
         }
 
-        // Decrement product quantities and create RentalOrderItems
+        DeliveryAddress deliveryAddress = null;
+        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
+            if (deliveryAddressId == null) {
+                throw new RuntimeException("Delivery address ID is required for home delivery.");
+            }
+            deliveryAddress = deliveryAddressRepo.findById(deliveryAddressId)
+                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + deliveryAddressId));
+            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
+                throw new RuntimeException("Selected delivery address is outside the delivery range.");
+            }
+            calculatedTotalCost = calculatedTotalCost.add(currentDeliveryCharge);
+        }
+
+        if (amountPaid.compareTo(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP)) != 0) {
+            System.err.println("Amount paid mismatch! Expected: " + calculatedTotalCost + ", Received: " + amountPaid);
+            throw new RuntimeException("Payment amount mismatch. Please contact support.");
+        }
+
+        RentalOrder order = new RentalOrder();
+        order.setUser(user);
+        order.setDeliveryAddress(deliveryAddress);
+        order.setRentalDate(rentalDate);
+        order.setReturnDate(returnDate);
+        order.setTotalCost(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP));
+        order.setDeliveryOption(deliveryOption);
+        order.setStripeSessionId(stripeSessionId);
+        order.setStripePaymentIntentId(stripePaymentIntentId);
+        order.setRentalStatus(RentalStatus.PAYMENT_SUCCESSFUL);
+
+        rentalOrderRepo.save(order);
+
         for (CartItem item : cartItems) {
             Product product = productRepo.findById(item.getProduct().getId())
                     .orElseThrow(() -> new RuntimeException("Product not found."));
-
-            if (product.getAvailableQuantity() < item.getQuantity()) {
-                // This is a critical check. If stock is insufficient after payment, it's a race condition.
-                // Revert transaction and inform.
-                throw new InsufficientStockException("Critical stock shortage for product: " + product.getName() + ". Manual intervention/refund required.");
-            }
 
             product.setAvailableQuantity(product.getAvailableQuantity() - item.getQuantity());
             productRepo.save(product);
@@ -227,47 +278,36 @@ public class RentalServiceImpl implements RentalService {
             orderItem.setProduct(product);
             orderItem.setQuantity(item.getQuantity());
             
-            // Recalculate rental price based on the new weekly rate logic
-            long rentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
-            long rentalWeeks = (long) Math.ceil((double) rentalDays / 7);
+            long itemRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
+            long itemRentalWeeks = (long) Math.ceil((double) itemRentalDays / 7);
             
-            // Use the injected weekly rate, which is the same for all products
             BigDecimal itemPrice = weeklyRentalRate
                     .multiply(BigDecimal.valueOf(item.getQuantity()))
-                    .multiply(BigDecimal.valueOf(rentalWeeks));
+                    .multiply(BigDecimal.valueOf(itemRentalWeeks));
             
             orderItem.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
             rentalOrderItemRepo.save(orderItem);
         }
 
-        // Clear the cart items after order is confirmed
-        if (order.getUser() != null) {
-            cartItemRepo.deleteByUser(order.getUser());
-        } else if (order.getSessionId() != null) {
-            cartItemRepo.deleteBySessionId(order.getSessionId());
-        }
+        cartItemRepo.deleteByUser(order.getUser());
 
-        // Handle driver assignment for home delivery
         if (order.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
             try {
-                // Attempt to automatically assign a driver
                 assignAvailableDriverAutomatically(order);
-                // If successful, status is CONFIRMED and driver is assigned
-                order.setDeliveryStatus(RentalStatus.CONFIRMED);
-                rentalOrderRepo.save(order);
-                return new ResponseEntity<>("Rental order placed and confirmed successfully. Driver assigned. Order ID: " + order.getId(), HttpStatus.CREATED);
+                order.setRentalStatus(RentalStatus.CONFIRMED);
             } catch (DriverNotAvailableException e) {
-                // If no driver is available, change status to PENDING_DISPATCH
-                order.setDeliveryStatus(RentalStatus.PENDING_DISPATCH);
-                rentalOrderRepo.save(order);
-                return new ResponseEntity<>("Rental order placed and payment confirmed, but no driver could be automatically assigned. Order ID: " + order.getId() + ". Status: PENDING_DISPATCH.", HttpStatus.ACCEPTED);
+                order.setRentalStatus(RentalStatus.PENDING_DISPATCH); 
+                System.err.println("No driver assigned automatically for order " + order.getId() + ": " + e.getMessage());
             }
         } else {
-            // For STORE_PICKUP, no driver is needed, so confirm immediately.
-            order.setDeliveryStatus(RentalStatus.CONFIRMED);
-            rentalOrderRepo.save(order);
-            return new ResponseEntity<>("Rental order placed and confirmed for store pickup. Order ID: " + order.getId(), HttpStatus.CREATED);
+            order.setRentalStatus(RentalStatus.CONFIRMED);
         }
+        rentalOrderRepo.save(order);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("orderId", order.getId());
+        result.put("status", order.getRentalStatus().name());
+        return result;
     }
 
     private void assignAvailableDriverAutomatically(RentalOrder order) {
@@ -279,13 +319,8 @@ public class RentalServiceImpl implements RentalService {
         if (availableDrivers.isEmpty()) {
             throw new DriverNotAvailableException("No available drivers found for the period: " + rentalDate + " to " + returnDate);
         }
-
-        // For this simple example, we'll pick the first available driver.
-        // In a real-time system, you'd use a more sophisticated algorithm (e.g., nearest driver by location, etc.).
         Driver assignedDriver = availableDrivers.get(0);
         order.setDriver(assignedDriver);
-        rentalOrderRepo.save(order);
-
         System.out.println("Automated: Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
     }
     
@@ -302,7 +337,6 @@ public class RentalServiceImpl implements RentalService {
         Driver driver = driverRepo.findById(driverId)
                 .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
 
-        // Check driver's availability using the custom query
         List<Driver> availableDrivers = driverRepo.findAvailableDriversForPeriod(order.getRentalDate(), order.getReturnDate());
         if (!availableDrivers.contains(driver)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
@@ -310,9 +344,8 @@ public class RentalServiceImpl implements RentalService {
         }
 
         order.setDriver(driver);
-        // If the order was PENDING_DISPATCH, it can now be confirmed/shipped
-        if (order.getDeliveryStatus() == RentalStatus.PENDING_DISPATCH) {
-            order.setDeliveryStatus(RentalStatus.CONFIRMED);
+        if (order.getRentalStatus() == RentalStatus.PENDING_DISPATCH) {
+            order.setRentalStatus(RentalStatus.CONFIRMED);
         }
         rentalOrderRepo.save(order);
         return ResponseEntity.ok("Driver " + driver.getFirstName() + " (ID: " + driverId + ") assigned to order " + orderId + " successfully.");
@@ -349,7 +382,7 @@ public class RentalServiceImpl implements RentalService {
             List<Predicate> predicates = new ArrayList<>();
 
             if (status != null && !status.isEmpty()) {
-                predicates.add(cb.equal(root.get("deliveryStatus"), RentalStatus.valueOf(status.toUpperCase())));
+                predicates.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase()))); // Use rentalStatus
             }
             if (userId != null) {
                 predicates.add(cb.equal(root.get("user").get("id"), userId));
@@ -387,7 +420,7 @@ public class RentalServiceImpl implements RentalService {
 
         try {
             RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
-            order.setDeliveryStatus(status);
+            order.setRentalStatus(status);
             rentalOrderRepo.save(order);
             return ResponseEntity.ok("Rental order status updated to " + newStatus);
         } catch (IllegalArgumentException e) {
@@ -402,17 +435,16 @@ public class RentalServiceImpl implements RentalService {
         RentalOrder order = rentalOrderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
 
-        if (order.getDeliveryStatus() == RentalStatus.RETURNED) {
+        if (order.getRentalStatus() == RentalStatus.RETURNED) {
             return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
         }
 
         order.setActualReturnDate(LocalDate.now());
         BigDecimal lateFee = calculateLateFee(order);
         order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-        order.setDeliveryStatus(RentalStatus.RETURNED);
+        order.setRentalStatus(RentalStatus.RETURNED); 
         rentalOrderRepo.save(order);
 
-        // Return the items to stock
         List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
         for (RentalOrderItem item : orderItems) {
             Product product = item.getProduct();
@@ -446,11 +478,6 @@ public class RentalServiceImpl implements RentalService {
         return ResponseEntity.ok("Rental order details updated successfully for order " + orderId + ".");
     }
 
-    /**
-     * Helper method to calculate late fees.
-     * @param order The rental order.
-     * @return The calculated late fee.
-     */
     private BigDecimal calculateLateFee(RentalOrder order) {
         if (order.getActualReturnDate() == null || order.getActualReturnDate().isBefore(order.getReturnDate())) {
             return BigDecimal.ZERO;
@@ -461,11 +488,9 @@ public class RentalServiceImpl implements RentalService {
             return BigDecimal.ZERO;
         }
 
-        // Calculate the number of weeks late, rounding up
         long weeksLate = (long) Math.ceil((double) daysLate / 7);
 
-        // The penalty is based on the weekly rental rate
-        BigDecimal baseWeeklyCostPerItem = weeklyRentalRate; // Use the injected rate
+        BigDecimal baseWeeklyCostPerItem = weeklyRentalRate;
 
         BigDecimal totalBaseWeeklyCost = BigDecimal.ZERO;
         for (RentalOrderItem item : rentalOrderItemRepo.findByRentalOrder(order)) {
@@ -474,22 +499,13 @@ public class RentalServiceImpl implements RentalService {
             );
         }
         
-        // Use a more appropriate late fee calculation
-        // For example, 10% of the weekly rate per day late or a fixed amount.
-        // Let's calculate it as the total base weekly cost of all items * number of weeks late.
-        return totalBaseWeeklyCost.multiply(BigDecimal.valueOf(weeksLate)).setScale(2, RoundingMode.HALF_UP);
+        return totalBaseWeeklyCost.multiply(BigDecimal.valueOf(weeksLate)).multiply(LATE_FEE_PER_DAY_PERCENTAGE).setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Helper method to map a RentalOrder entity to a DTO.
-     * @param rentalOrder The entity to map.
-     * @return The mapped DTO.
-     */
     private RentalOrderDTO mapEntityToDto(RentalOrder rentalOrder) {
         RentalOrderDTO dto = new RentalOrderDTO();
         dto.setId(rentalOrder.getId());
         dto.setUserId(rentalOrder.getUser() != null ? rentalOrder.getUser().getId() : null);
-        dto.setSessionId(rentalOrder.getSessionId());
         dto.setDeliveryAddressId(rentalOrder.getDeliveryAddress() != null ? rentalOrder.getDeliveryAddress().getId() : null);
         dto.setDriverId(rentalOrder.getDriver() != null ? rentalOrder.getDriver().getId() : null);
         dto.setRentalDate(rentalOrder.getRentalDate());
@@ -497,7 +513,7 @@ public class RentalServiceImpl implements RentalService {
         dto.setActualReturnDate(rentalOrder.getActualReturnDate());
         dto.setDeliveryOption(rentalOrder.getDeliveryOption());
         dto.setTotalCost(rentalOrder.getTotalCost());
-        dto.setDeliveryStatus(rentalOrder.getDeliveryStatus());
+        dto.setDeliveryStatus(rentalOrder.getRentalStatus());
         dto.setDamageReport(rentalOrder.getDamageReport());
         dto.setLateFee(rentalOrder.getLateFee());
         dto.setFeedback(rentalOrder.getFeedback());
@@ -513,4 +529,53 @@ public class RentalServiceImpl implements RentalService {
 
         return dto;
     }
+    
+    
+    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
+      
+        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
+        if (storeLocations.isEmpty()) {
+            return BigDecimal.ZERO; 
+        }
+
+        Optional<StoreLocation> nearestDeliverableStore = storeLocations.stream()
+            .filter(store -> deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude()))
+            .min(Comparator.comparingDouble(store ->
+                calculateDistance(store.getLatitude(), store.getLongitude(), deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
+            ));
+
+        if (nearestDeliverableStore.isEmpty()) {
+            return BigDecimal.valueOf(-1);
+        }
+
+        double distance = calculateDistance(
+            nearestDeliverableStore.get().getLatitude(), nearestDeliverableStore.get().getLongitude(),
+            deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
+        );
+
+        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
+                .filter(rate -> distance <= rate.getMaxMiles())
+                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
+
+        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
+    }
+
+    private double calculateDistance(Double double1, Double double2, BigDecimal lat2, BigDecimal lon2) {
+        double rLat1 = Math.toRadians(double1.doubleValue());
+        double rLon1 = Math.toRadians(double2.doubleValue());
+        double rLat2 = Math.toRadians(lat2.doubleValue());
+        double rLon2 = Math.toRadians(lon2.doubleValue());
+
+        double dLat = rLat2 - rLat1;
+        double dLon = rLon2 - rLon1;
+
+        double a = Math.pow(Math.sin(dLat / 2), 2) +
+                   Math.cos(rLat1) * Math.cos(rLat2) *
+                   Math.pow(Math.sin(dLon / 2), 2);
+
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        return EARTH_RADIUS_MILES * c;
+    }
+
 }

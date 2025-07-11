@@ -1,5 +1,7 @@
 package com.rental.service;
  
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +9,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import com.rental.entity.RentalOrder;
 import com.rental.entity.Role;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -87,6 +91,38 @@ public class EmailService {
 
         sendHtmlEmail(to, subject, htmlContent);
     }
+    
+    public void sendOrderConfirmationEmail(String to, RentalOrder order, List<Map<String, Object>> items) {
+        String subject = "Order Confirmation - Order #" + order.getId();
+
+        StringBuilder htmlContent = new StringBuilder();
+        htmlContent.append("<h2>Thank you for your rental!</h2>")
+                .append("<p><strong>Rental Period:</strong> ").append(order.getRentalDate())
+                .append(" to ").append(order.getReturnDate()).append("</p>")
+                .append("<p><strong>Order ID:</strong> ").append(order.getId()).append("</p>")
+                .append("<p><strong>Delivery Option:</strong> ").append(order.getDeliveryOption()).append("</p>")
+                .append("<table style='width:100%;border-collapse:collapse;margin-top:10px;'>")
+                .append("<tr style='background-color:#f2f2f2;'>")
+                .append("<th style='border:1px solid #ddd;padding:8px;'>Product</th>")
+                .append("<th style='border:1px solid #ddd;padding:8px;'>Quantity</th>")
+                .append("<th style='border:1px solid #ddd;padding:8px;'>Price</th>")
+                .append("</tr>");
+
+        for (Map<String, Object> item : items) {
+            htmlContent.append("<tr>")
+                    .append("<td style='border:1px solid #ddd;padding:8px;'>").append(item.get("productName")).append("</td>")
+                    .append("<td style='border:1px solid #ddd;padding:8px;'>").append(item.get("quantity")).append("</td>")
+                    .append("<td style='border:1px solid #ddd;padding:8px;'>$").append(item.get("price")).append("</td>")
+                    .append("</tr>");
+        }
+
+        htmlContent.append("</table>")
+                .append("<p style='margin-top:10px;'><strong>Total Paid:</strong> $").append(order.getTotalCost()).append("</p>")
+                .append("<p>We'll notify you about delivery updates shortly.<br>Thank you for choosing <strong>WheelAssist</strong>!</p>");
+
+        sendHtmlEmail(to, subject, htmlContent.toString());
+    }
+
 
 }
  

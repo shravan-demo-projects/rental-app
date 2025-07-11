@@ -64,7 +64,7 @@ public class CostManagementServiceImpl implements CostManagementService {
         }
         costManagementRepo.deleteById(id);
     }
-
+    
     private CostManagementDTO mapToDTO(CostManagement entity) {
         CostManagementDTO dto = new CostManagementDTO();
         dto.setId(entity.getId());

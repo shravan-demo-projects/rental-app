@@ -5,6 +5,8 @@ import com.rental.entity.WeeklyRate;
 import com.rental.repository.WeeklyRateRepository;
 import com.rental.service.WeeklyRateService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -52,11 +54,12 @@ public class WeeklyRateServiceImpl implements WeeklyRateService {
     }
 
     @Override
-    public void deleteWeeklyRate(Long id) {
+    public ResponseEntity<String> deleteWeeklyRate(Long id) {
         if (!weeklyRateRepo.existsById(id)) {
             throw new IllegalArgumentException("Weekly rate with ID " + id + " not found.");
         }
         weeklyRateRepo.deleteById(id);
+        return new ResponseEntity<String>("WeeklyRate Deleted Successfully",HttpStatus.OK);
     }
 
     @Override

@@ -82,9 +82,12 @@ public class CostManagementController {
         return ResponseBuilder.build(HttpStatus.OK, "Cost updated successfully", updated);
     }
 
-    @DeleteMapping("/deletesecuritydeposit/{id}")
-    public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {
-        costService.deleteCost(id);
-        return ResponseBuilder.build(HttpStatus.NO_CONTENT, "Cost deleted successfully", null);
-    }
+
+  @DeleteMapping("/deletesecuritydeposit/{id}")
+  public ResponseEntity<Void> delete(@PathVariable Long id) {
+      costService.deleteCost(id);
+      return ResponseEntity.noContent().build();
+  }
 }
+
+

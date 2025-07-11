@@ -457,6 +457,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -536,6 +537,104 @@ public class StoreServiceImpl implements StoreService {
                 .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id));
     }
 
+//    @Override
+//    @Transactional
+//    public void updateStore(Long id, StoreLocationDTO dto, Integer radius) {
+//        StoreLocation existingStore = storeRepo.findById(id)
+//                .orElseThrow(() -> new RuntimeException("Store not found with ID: " + id));
+//
+//        Optional<StoreLocation> duplicateByNameAddr = storeRepo.findByNameAndAddress(dto.getName(), dto.getAddress());
+//        if (duplicateByNameAddr.isPresent() && !duplicateByNameAddr.get().getId().equals(id)) {
+//            throw new RuntimeException("Duplicate store: Another store with the same name and address already exists.");
+//        }
+//
+//        Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
+//        if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
+//            throw new RuntimeException("Duplicate store: Another store with the same location already exists.");
+//        }
+//
+//        String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
+//        if (countryCode == null || !"US".equalsIgnoreCase(countryCode)) {
+//            throw new RuntimeException("Invalid location: Only US-based store locations are allowed.");
+//        }
+//
+//        existingStore.setName(dto.getName());
+//        existingStore.setAddress(dto.getAddress());
+//        existingStore.setLatitude(dto.getLatitude());
+//        existingStore.setLongitude(dto.getLongitude());
+//
+//        int effectiveRadius = (radius != null) ? radius : existingStore.getRadius();
+//        existingStore.setRadius(effectiveRadius);
+//
+//        if (effectiveRadius > 0) {
+//            List<GeoZipDataDTO> newZipDataFromGeoNames = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), effectiveRadius);
+//            if (newZipDataFromGeoNames.isEmpty()) {
+//                throw new RuntimeException("No ZIP codes found within " + effectiveRadius + " miles of this store after update.");
+//            }
+//
+//            Set<String> newZipCodesFromGeoNames = newZipDataFromGeoNames.stream()
+//                                                    .map(GeoZipDataDTO::getZipCode)
+//                                                    .collect(Collectors.toSet());
+//
+//            existingStore.getDeliveryZipCodes().removeIf(existingZip ->
+//                !newZipCodesFromGeoNames.contains(existingZip.getZipCode())
+//            );
+//
+//            Set<String> currentZipCodesInStore = existingStore.getDeliveryZipCodes().stream()
+//                                                    .map(StoreZipCode::getZipCode)
+//                                                    .collect(Collectors.toSet());
+//
+//            newZipDataFromGeoNames.forEach(geoZip -> {
+//                if (!currentZipCodesInStore.contains(geoZip.getZipCode())) {
+//                    StoreZipCode newZipEntity = new StoreZipCode();
+//                    newZipEntity.setZipCode(geoZip.getZipCode());
+//                    newZipEntity.setCity(geoZip.getCity());
+//                    newZipEntity.setState(geoZip.getState());
+//                    newZipEntity.setStore(existingStore);
+//                    existingStore.getDeliveryZipCodes().add(newZipEntity);
+//                }
+//            });
+//        } else {
+//            existingStore.getDeliveryZipCodes().clear();
+//        }
+//
+//        if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
+//            validateBusinessHoursUniqueness(dto.getBusinessHours());
+//
+//            Set<String> newDays = dto.getBusinessHours().stream()
+//                                    .map(bhDto -> bhDto.getDay().toLowerCase())
+//                                    .collect(Collectors.toSet());
+//
+//            existingStore.getBusinessHours().removeIf(existingBh ->
+//                !newDays.contains(existingBh.getDay().toLowerCase())
+//            );
+//
+//            Map<String, BusinessHour> existingHoursMap = existingStore.getBusinessHours().stream()
+//                .collect(Collectors.toMap(bh -> bh.getDay().toLowerCase(), bh -> bh));
+//
+//            dto.getBusinessHours().forEach(bhDto -> {
+//                String dayLowerCase = bhDto.getDay().toLowerCase();
+//                BusinessHour existingBh = existingHoursMap.get(dayLowerCase);
+//
+//                if (existingBh != null) {
+//                    existingBh.setOpenTime(bhDto.getOpenTime());
+//                    existingBh.setCloseTime(bhDto.getCloseTime());
+//                } else {
+//                    BusinessHour newBh = new BusinessHour();
+//                    newBh.setDay(bhDto.getDay());
+//                    newBh.setOpenTime(bhDto.getOpenTime());
+//                    newBh.setCloseTime(bhDto.getCloseTime());
+//                    newBh.setStore(existingStore); 
+//                    existingStore.getBusinessHours().add(newBh);
+//                }
+//            });
+//        } else {
+//            existingStore.getBusinessHours().clear();
+//        }
+//
+//        storeRepo.save(existingStore);
+//    }
+    
     @Override
     @Transactional
     public void updateStore(Long id, StoreLocationDTO dto, Integer radius) {
@@ -571,45 +670,58 @@ public class StoreServiceImpl implements StoreService {
                 throw new RuntimeException("No ZIP codes found within " + effectiveRadius + " miles of this store after update.");
             }
 
-            Set<String> newZipCodesFromGeoNames = newZipDataFromGeoNames.stream()
-                                                    .map(GeoZipDataDTO::getZipCode)
-                                                    .collect(Collectors.toSet());
+            Map<String, StoreZipCode> currentZipCodesMap = existingStore.getDeliveryZipCodes().stream()
+                .collect(Collectors.toMap(StoreZipCode::getZipCode, Function.identity()));
 
-            existingStore.getDeliveryZipCodes().removeIf(existingZip ->
-                !newZipCodesFromGeoNames.contains(existingZip.getZipCode())
-            );
+            Set<String> geoNamesZipCodes = newZipDataFromGeoNames.stream()
+                .map(GeoZipDataDTO::getZipCode)
+                .collect(Collectors.toSet());
 
-            Set<String> currentZipCodesInStore = existingStore.getDeliveryZipCodes().stream()
-                                                    .map(StoreZipCode::getZipCode)
-                                                    .collect(Collectors.toSet());
+            Iterator<StoreZipCode> iterator = existingStore.getDeliveryZipCodes().iterator();
+            while (iterator.hasNext()) {
+                StoreZipCode existingZip = iterator.next();
+                if (!geoNamesZipCodes.contains(existingZip.getZipCode())) {
+                    iterator.remove(); // This removes the entity from the collection
+                    // If you have orphanRemoval=true on your @OneToMany,
+                    // Hibernate will automatically delete this entity from the DB.
+                    // If not, you might need to manually delete it here
+                    // e.g., storeZipCodeRepository.delete(existingZip); if you have a repository for StoreZipCode
+                }
+            }
 
-            newZipDataFromGeoNames.forEach(geoZip -> {
-                if (!currentZipCodesInStore.contains(geoZip.getZipCode())) {
+            // 2. Add new zip codes that are returned by GeoNames but are not currently in the store's collection
+            newZipDataFromGeoNames.forEach(geoZipDto -> {
+                if (!currentZipCodesMap.containsKey(geoZipDto.getZipCode())) {
                     StoreZipCode newZipEntity = new StoreZipCode();
-                    newZipEntity.setZipCode(geoZip.getZipCode());
-                    newZipEntity.setCity(geoZip.getCity());
-                    newZipEntity.setState(geoZip.getState());
-                    newZipEntity.setStore(existingStore);
+                    newZipEntity.setZipCode(geoZipDto.getZipCode());
+                    newZipEntity.setCity(geoZipDto.getCity());
+                    newZipEntity.setState(geoZipDto.getState());
+                    newZipEntity.setStore(existingStore); // Set the relationship
                     existingStore.getDeliveryZipCodes().add(newZipEntity);
                 }
+                // No need to update existing ones (city/state for an existing zip code),
+                // as the unique constraint implies they are already there.
+                // If city/state for a given zipCode could change, you'd handle updates here too.
             });
         } else {
+            // If radius is 0 or less, clear all zip codes
             existingStore.getDeliveryZipCodes().clear();
         }
+        // --- END OF CORRECTED ZIP CODE LOGIC ---
 
         if (dto.getBusinessHours() != null && !dto.getBusinessHours().isEmpty()) {
             validateBusinessHoursUniqueness(dto.getBusinessHours());
 
             Set<String> newDays = dto.getBusinessHours().stream()
-                                    .map(bhDto -> bhDto.getDay().toLowerCase())
-                                    .collect(Collectors.toSet());
+                    .map(bhDto -> bhDto.getDay().toLowerCase())
+                    .collect(Collectors.toSet());
 
             existingStore.getBusinessHours().removeIf(existingBh ->
-                !newDays.contains(existingBh.getDay().toLowerCase())
+                    !newDays.contains(existingBh.getDay().toLowerCase())
             );
 
             Map<String, BusinessHour> existingHoursMap = existingStore.getBusinessHours().stream()
-                .collect(Collectors.toMap(bh -> bh.getDay().toLowerCase(), bh -> bh));
+                    .collect(Collectors.toMap(bh -> bh.getDay().toLowerCase(), bh -> bh));
 
             dto.getBusinessHours().forEach(bhDto -> {
                 String dayLowerCase = bhDto.getDay().toLowerCase();
@@ -623,7 +735,7 @@ public class StoreServiceImpl implements StoreService {
                     newBh.setDay(bhDto.getDay());
                     newBh.setOpenTime(bhDto.getOpenTime());
                     newBh.setCloseTime(bhDto.getCloseTime());
-                    newBh.setStore(existingStore); 
+                    newBh.setStore(existingStore);
                     existingStore.getBusinessHours().add(newBh);
                 }
             });

@@ -117,8 +117,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/delivery-addresses/guest").permitAll()
 
                 	    
-                .requestMatchers(HttpMethod.PUT, "/delivery-addresses/{addressId}").permitAll()
-                .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/{addressId}").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/delivery-addresses/{addressId}").hasAuthority("USER")
+                .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/{addressId}").hasAuthority("USER")
                 
                 .requestMatchers(HttpMethod.PUT, "/delivery-addresses/guest/{addressId}").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/delivery-addresses/guest/{addressId}").permitAll()

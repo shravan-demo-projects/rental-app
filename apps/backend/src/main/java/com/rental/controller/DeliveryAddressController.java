@@ -56,12 +56,14 @@ public class DeliveryAddressController {
     }
 
     @PutMapping("/{addressId}")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<SuccessResponse> updateAddress(@PathVariable Long addressId,
                                                          @Valid @RequestBody DeliveryAddressDTO dto) {
         return deliveryAddressService.updateDeliveryAddress(addressId, dto);
     }
 
     @DeleteMapping("/{addressId}")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<SuccessResponse> deleteAddress(@PathVariable Long addressId) {
         return deliveryAddressService.deleteDeliveryAddress(addressId);
     }

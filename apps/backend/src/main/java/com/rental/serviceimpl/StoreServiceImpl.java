@@ -515,7 +515,7 @@ public class StoreServiceImpl implements StoreService {
         }
         
         Set<String> requiredDays = new HashSet<>(Arrays.asList(
-            "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"
+            "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
         ));
 
         Set<String> inputDays = new HashSet<>();

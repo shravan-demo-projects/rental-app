@@ -80,12 +80,14 @@ package com.rental.serviceimpl;
 import com.rental.dto.CostManagementDTO;
 import com.rental.entity.CostManagement;
 import com.rental.repository.CostManagementRepository;
+import com.rental.repository.ProductRepository;
 import com.rental.service.CostManagementService;
 import com.rental.globalexception.CostConfigurationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -94,6 +96,8 @@ public class CostManagementServiceImpl implements CostManagementService {
 	@Autowired
     private CostManagementRepository costManagementRepo;
 
+	@Autowired
+	private ProductRepository productRepo;
 
     @Override
     public CostManagementDTO createCost(CostManagementDTO dto) {
@@ -144,6 +148,10 @@ public class CostManagementServiceImpl implements CostManagementService {
         costManagementRepo.deleteById(id);
     }
 
+    public Set<String> getAllProductCategories() {
+        return productRepo.findDistinctCategories();
+    }
+    
     private CostManagementDTO mapToDTO(CostManagement entity) {
         CostManagementDTO dto = new CostManagementDTO();
         dto.setId(entity.getId());

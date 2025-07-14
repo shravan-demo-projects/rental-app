@@ -55,6 +55,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/costmangement")
@@ -90,6 +91,13 @@ public class CostManagementController {
       
       return ResponseBuilder.build(HttpStatus.OK, "Cost deleted successfully", successDataMessage);
   }
+  
+  @GetMapping("/categories")
+  public ResponseEntity<SuccessResponse> getAllProductCategories() {
+      Set<String> categories = costService.getAllProductCategories();
+      return ResponseBuilder.build(HttpStatus.OK, "Product categories fetched successfully", categories);
+  }
+  
 }
 
 

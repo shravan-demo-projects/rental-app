@@ -1171,34 +1171,59 @@ public class RentalServiceImpl implements RentalService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
     
-    // MODIFIED: Return type changed to Integer, and logic adjusted for int operations
+//    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
+//        Set<String> productCategories = cartItems.stream()
+//                .map(item -> item.getProduct().getCategory())
+//                .collect(Collectors.toSet());
+//
+//        BigDecimal totalSecurityDeposit =BigDecimal.ZERO;
+//
+//        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
+//
+//        if (costConfigurations.isEmpty() && !productCategories.isEmpty()) {
+//            throw new RuntimeException("No security deposit configuration found for any product categories in the cart.");
+//        }
+//
+//        for (String category : productCategories) {
+//            Optional<CostManagement> config = costConfigurations.stream()
+//                .filter(c -> c.getCategory().equalsIgnoreCase(category))
+//                .findFirst();
+//            
+//            if (config.isPresent()) {
+//                if (config.get().getSecurityDeposit() != null) {
+//                    totalSecurityDeposit = totalSecurityDeposit.add(config.get().getSecurityDeposit());
+//                }
+//            } else {
+//                System.out.println("Warning: No security deposit configured for category: " + category + ". Assuming 0.");
+//            }
+//        }
+//        
+//        return totalSecurityDeposit;
+//    }
+    
     private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
         Set<String> productCategories = cartItems.stream()
                 .map(item -> item.getProduct().getCategory())
                 .collect(Collectors.toSet());
 
-        BigDecimal totalSecurityDeposit =BigDecimal.ZERO;
+        BigDecimal totalSecurityDeposit = BigDecimal.ZERO;
 
         List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
 
-        if (costConfigurations.isEmpty() && !productCategories.isEmpty()) {
-            throw new RuntimeException("No security deposit configuration found for any product categories in the cart.");
+        if (costConfigurations.isEmpty()) {
+            System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
+            return BigDecimal.ZERO;
         }
 
         for (String category : productCategories) {
             Optional<CostManagement> config = costConfigurations.stream()
                 .filter(c -> c.getCategory().equalsIgnoreCase(category))
                 .findFirst();
-            
-            if (config.isPresent()) {
-                if (config.get().getSecurityDeposit() != null) {
-                    totalSecurityDeposit = totalSecurityDeposit.add(config.get().getSecurityDeposit());
-                }
-            } else {
-                System.out.println("Warning: No security deposit configured for category: " + category + ". Assuming 0.");
-            }
+
+            BigDecimal categoryDeposit = config.map(CostManagement::getSecurityDeposit).orElse(BigDecimal.ZERO);
+            totalSecurityDeposit = totalSecurityDeposit.add(categoryDeposit);
         }
-        
+
         return totalSecurityDeposit;
     }
 }

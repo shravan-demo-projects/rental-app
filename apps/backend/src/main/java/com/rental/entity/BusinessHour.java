@@ -14,7 +14,6 @@ public class BusinessHour {
     @Column(nullable = false)
     private String day;
 
-
     private String openTime; 
     private String closeTime;
 

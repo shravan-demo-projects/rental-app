@@ -62,6 +62,9 @@ public class RentalOrder {
 
     @Column(name = "stripe_payment_intent_id")
     private String stripePaymentIntentId;
+    
+    @Column(name = "security_deposit", precision = 10, scale = 2, nullable = false)
+    private BigDecimal securityDeposit;
 
     @OneToMany(mappedBy = "rentalOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RentalOrderItem> rentalOrderItems = new ArrayList<>();
@@ -184,6 +187,14 @@ public class RentalOrder {
 
 	public void setStripePaymentIntentId(String stripePaymentIntentId) {
 		this.stripePaymentIntentId = stripePaymentIntentId;
+	}
+
+	public BigDecimal getSecurityDeposit() {
+		return securityDeposit;
+	}
+
+	public void setSecurityDeposit(BigDecimal securityDeposit) {
+		this.securityDeposit = securityDeposit;
 	}
 
 	public List<RentalOrderItem> getRentalOrderItems() {

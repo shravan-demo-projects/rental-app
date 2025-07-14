@@ -210,6 +210,7 @@ public class RentalOrderDTO {
     private BigDecimal lateFee;
     private String feedback;
     private List<OrderItemDTO> orderItems;
+    private BigDecimal securityDeposit;
 
     public static class OrderItemDTO {
         private Long productId;
@@ -342,5 +343,12 @@ public class RentalOrderDTO {
 		this.orderItems = orderItems;
 	}
 
+	public BigDecimal getSecurityDeposit() {
+		return securityDeposit;
+	}
+
+	public void setSecurityDeposit(BigDecimal securityDeposit) {
+		this.securityDeposit = securityDeposit;
+	}
     
 }

@@ -81,7 +81,10 @@ public class WeeklyRateController {
     @DeleteMapping("/deleteweeklycharge/{id}")
     public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {
         weeklyRateService.deleteWeeklyRate(id);
-        return ResponseBuilder.build(HttpStatus.NO_CONTENT, "Weekly rate deleted successfully", null);
+        
+        String successDataMessage = "Weekly rate with ID " + id + " deleted successfully.";
+        
+        return ResponseBuilder.build(HttpStatus.OK, "Cost deleted successfully", successDataMessage);
     }
 
     @GetMapping("/getall")

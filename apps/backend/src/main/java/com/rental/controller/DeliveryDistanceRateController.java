@@ -81,7 +81,10 @@ public class DeliveryDistanceRateController {
     @DeleteMapping("/deletedeliverycharge/{id}")
     public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {
         service.deleteDeliveryRate(id);
-        return ResponseBuilder.build(HttpStatus.NO_CONTENT, "Delivery charge deleted successfully", null);
+     String successDataMessage = "Delivery charge with ID " + id + " deleted successfully.";
+        
+        return ResponseBuilder.build(HttpStatus.OK, "Cost deleted successfully", successDataMessage);
+        
     }
 
     @GetMapping("/getall")

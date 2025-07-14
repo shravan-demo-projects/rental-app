@@ -1,4 +1,5 @@
 //package com.rental.serviceimpl;
+
 //
 //import com.rental.dto.RentalOrderDTO;
 //import com.rental.dto.RentalOrderRequest;
@@ -575,6 +576,10 @@
 
 //==========================
 
+
+//
+//=======================
+
 package com.rental.serviceimpl;
 
 import com.rental.dto.RentalOrderDTO;
@@ -586,7 +591,7 @@ import com.rental.globalexception.DriverNotAvailableException;
 import com.rental.globalexception.InsufficientStockException;
 import com.rental.repository.*;
 import com.rental.service.DeliveryAddressService;
-import com.rental.service.EmailService; // Import EmailService
+import com.rental.service.EmailService;
 import com.rental.service.RentalService;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -609,6 +614,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -650,6 +656,9 @@ public class RentalServiceImpl implements RentalService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private CostManagementRepository costManagementRepo;
+
     private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
     private static final double EARTH_RADIUS_MILES = 3958.8;
 
@@ -673,8 +682,10 @@ public class RentalServiceImpl implements RentalService {
             return ResponseEntity.badRequest().body(errorResponse);
         }
 
+        // Changed for USA application - Eastern Time Zone
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
         if (request.getRentalDate() == null || request.getReturnDate() == null ||
-            request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(LocalDate.now())) {
+            request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
             return ResponseEntity.badRequest().body(errorResponse);
@@ -689,9 +700,10 @@ public class RentalServiceImpl implements RentalService {
         }
 
         BigDecimal totalCost = BigDecimal.ZERO;
+        
 
         long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0); // Use 7.0 for double division
+        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
 
         BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
 
@@ -700,6 +712,10 @@ public class RentalServiceImpl implements RentalService {
                     .multiply(BigDecimal.valueOf(item.getQuantity()));
             totalCost = totalCost.add(itemPrice);
         }
+        
+        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+        totalCost = totalCost.add(securityDeposit);
+     
 
         if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
             if (request.getDeliveryAddressId() == null) {
@@ -727,6 +743,7 @@ public class RentalServiceImpl implements RentalService {
 
         Map<String, Object> response = new HashMap<>();
         response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
+        response.put("securityDeposit", securityDeposit); // MODIFIED: No scale for Integer
         response.put("message", "Cart validated. Proceed to payment.");
         response.put("userId", user.getId());
         response.put("rentalDate", request.getRentalDate().toString());
@@ -774,6 +791,9 @@ public class RentalServiceImpl implements RentalService {
             calculatedTotalCost = calculatedTotalCost.add(itemPrice);
         }
 
+        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+        calculatedTotalCost = calculatedTotalCost.add(securityDeposit); 
+
         DeliveryAddress deliveryAddress = null;
         if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
             if (deliveryAddressId == null) {
@@ -808,6 +828,7 @@ public class RentalServiceImpl implements RentalService {
         order.setStripeSessionId(stripeSessionId);
         order.setStripePaymentIntentId(stripePaymentIntentId);
         order.setRentalStatus(RentalStatus.PAYMENT_SUCCESSFUL);
+        order.setSecurityDeposit(securityDeposit); 
 
         rentalOrderRepo.save(order);
 
@@ -863,6 +884,7 @@ public class RentalServiceImpl implements RentalService {
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", order.getId());
         result.put("status", order.getRentalStatus().name());
+        result.put("securityDeposit", securityDeposit);
         return result;
     }
 
@@ -995,7 +1017,8 @@ public class RentalServiceImpl implements RentalService {
             return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
         }
 
-        order.setActualReturnDate(LocalDate.now());
+        // Changed for USA application - Eastern Time Zone
+        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
         BigDecimal lateFee = calculateLateFee(order);
         order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
         order.setRentalStatus(RentalStatus.RETURNED);
@@ -1082,6 +1105,7 @@ public class RentalServiceImpl implements RentalService {
         dto.setDamageReport(rentalOrder.getDamageReport());
         dto.setLateFee(rentalOrder.getLateFee());
         dto.setFeedback(rentalOrder.getFeedback());
+        dto.setSecurityDeposit(rentalOrder.getSecurityDeposit());
 
         List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(rentalOrder);
         dto.setOrderItems(items.stream()
@@ -1145,5 +1169,36 @@ public class RentalServiceImpl implements RentalService {
                 .filter(rate -> rate.getWeek() <= rentalWeeks)
                 .map(WeeklyRate::getRate)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+    
+    // MODIFIED: Return type changed to Integer, and logic adjusted for int operations
+    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
+        Set<String> productCategories = cartItems.stream()
+                .map(item -> item.getProduct().getCategory())
+                .collect(Collectors.toSet());
+
+        BigDecimal totalSecurityDeposit =BigDecimal.ZERO;
+
+        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
+
+        if (costConfigurations.isEmpty() && !productCategories.isEmpty()) {
+            throw new RuntimeException("No security deposit configuration found for any product categories in the cart.");
+        }
+
+        for (String category : productCategories) {
+            Optional<CostManagement> config = costConfigurations.stream()
+                .filter(c -> c.getCategory().equalsIgnoreCase(category))
+                .findFirst();
+            
+            if (config.isPresent()) {
+                if (config.get().getSecurityDeposit() != null) {
+                    totalSecurityDeposit = totalSecurityDeposit.add(config.get().getSecurityDeposit());
+                }
+            } else {
+                System.out.println("Warning: No security deposit configured for category: " + category + ". Assuming 0.");
+            }
+        }
+        
+        return totalSecurityDeposit;
     }
 }

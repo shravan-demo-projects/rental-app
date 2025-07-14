@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface DeliveryDistanceRateRepository extends JpaRepository<DeliveryDistanceRate, Long> {
     boolean existsByMaxMilesGreaterThanEqual(int maxMiles);
     Optional<DeliveryDistanceRate> findTopByOrderByMaxMilesDesc();
+	boolean existsByMaxMiles(int maxMiles);
+	Optional<DeliveryDistanceRate> findByMaxMiles(int maxMiles);
 }

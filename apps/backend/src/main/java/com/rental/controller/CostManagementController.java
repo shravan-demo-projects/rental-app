@@ -84,9 +84,11 @@ public class CostManagementController {
 
 
   @DeleteMapping("/deletesecuritydeposit/{id}")
-  public ResponseEntity<Void> delete(@PathVariable Long id) {
+  public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {
       costService.deleteCost(id);
-      return ResponseEntity.noContent().build();
+      String successDataMessage = "Security deposit cost with ID " + id + " deleted successfully.";
+      
+      return ResponseBuilder.build(HttpStatus.OK, "Cost deleted successfully", successDataMessage);
   }
 }
 

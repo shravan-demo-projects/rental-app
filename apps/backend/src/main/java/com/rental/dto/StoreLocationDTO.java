@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public class StoreLocationDTO {
+	
     private Long id;
 
     @NotBlank(message = "Store name is required")
@@ -18,11 +19,11 @@ public class StoreLocationDTO {
     @NotNull(message = "Longitude is required")
     private Double longitude;
 
-    
     private int radius;
     
     private List<@Valid StoreZipCodeDTO> deliveryZipCodes;
 
+    @NotNull(message = "Business Hours is required")
     private List<@Valid BusinessHourDTO> businessHours;
 
 	public Long getId() {

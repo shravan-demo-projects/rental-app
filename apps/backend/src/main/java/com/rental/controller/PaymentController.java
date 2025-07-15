@@ -217,9 +217,6 @@ public class PaymentController {
                 if (origin == null || !allowedOrigins.contains(origin)) {
                     return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid or missing Origin header", null);
                 }
-
-//                String dynamicSuccessUrl = origin + "/paymentpage?session_id={CHECKOUT_SESSION_ID}";
-//                String dynamicCancelUrl = origin + "/paymentpage/cancel";
                 
                 String dynamicSuccessUrl = origin + successUrl;
                 		

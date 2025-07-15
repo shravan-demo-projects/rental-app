@@ -218,9 +218,12 @@ public class PaymentController {
                     return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid or missing Origin header", null);
                 }
                 
-                String dynamicSuccessUrl = origin + successUrl;
-                		
-                String dynamicCancelUrl = origin + cancelUrl;
+//                String dynamicSuccessUrl = origin + successUrl;
+//                		
+//                String dynamicCancelUrl = origin + cancelUrl;
+                
+                String dynamicSuccessUrl = resolveRedirectUrl(origin, successUrl);
+                String dynamicCancelUrl = resolveRedirectUrl(origin, cancelUrl);
                 
 
             SessionCreateParams.LineItem.PriceData.ProductData productData =
@@ -307,5 +310,10 @@ public class PaymentController {
         } catch (Exception e) {
             return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "Error recording payment", e.getMessage());
         }
+    }
+    
+    private String resolveRedirectUrl(String origin, String relativePath) {
+        if (relativePath.startsWith("http")) return relativePath;
+        return origin + relativePath;
     }
 }

@@ -1,5 +1,4 @@
 package com.rental.controller;
-
 import com.rental.dto.RentalOrderDTO;
 import com.rental.dto.RentalOrderRequest;
 import com.rental.service.RentalService;

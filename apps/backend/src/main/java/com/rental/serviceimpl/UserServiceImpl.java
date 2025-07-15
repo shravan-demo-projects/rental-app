@@ -18,6 +18,7 @@ import com.rental.dto.ChangePasswordDTO;
 import com.rental.dto.ContactFormFieldDto;
 import com.rental.dto.ContactFormSubmissionDto;
 import com.rental.dto.ContactUsDto;
+import com.rental.dto.ErrorResponse;
 import com.rental.dto.ResponseBuilder;
 import com.rental.dto.SuccessResponse;
 import com.rental.dto.UpdateProfileDTO;
@@ -172,7 +173,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        boolean emailChanged = !user.getEmail().equalsIgnoreCase(dto.getEmail());
+//        boolean emailChanged = !user.getEmail().equalsIgnoreCase(dto.getEmail());
+        
+        boolean emailChanged = dto.getEmail() != null && !user.getEmail().equalsIgnoreCase(dto.getEmail());
+
 
         if (emailChanged) {
             userRepo.findByEmail(dto.getEmail()).ifPresent(existingUser -> {
@@ -213,17 +217,37 @@ public class UserServiceImpl implements UserService {
         return ResponseBuilder.build(HttpStatus.OK, responseMessage, updatedUser);
     }
 
+//    @Override
+//    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto) {
+//        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+//
+//        if (!encoder.matches(dto.getOldPassword(), user.getPassword())) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Incorrect current password", null);
+//        }
+//
+//        user.setPassword(encoder.encode(dto.getNewPassword()));
+//        userRepo.save(user); 
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "Password changed successfully", null);
+//    }
+    
     @Override
-    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto) {
+    public ResponseEntity<?> changeUserPassword(User user, ChangePasswordDTO dto) {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
         if (!encoder.matches(dto.getOldPassword(), user.getPassword())) {
-            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Incorrect current password", null);
+            ErrorResponse error = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                "Incorrect current password"
+            );
+            return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
         }
 
         user.setPassword(encoder.encode(dto.getNewPassword()));
-        userRepo.save(user); 
+        userRepo.save(user);
 
         return ResponseBuilder.build(HttpStatus.OK, "Password changed successfully", null);
     }
+
 }

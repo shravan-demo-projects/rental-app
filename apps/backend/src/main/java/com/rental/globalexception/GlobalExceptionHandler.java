@@ -430,9 +430,9 @@
 
 //============================
 
-package com.rental.globalexception; // Ensure this is the correct package for your handler
+package com.rental.globalexception;
 
-import com.rental.dto.ErrorResponse; // Assuming your ErrorResponse DTO is in this package or specified correctly
+import com.rental.dto.ErrorResponse;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -466,15 +466,38 @@ public class GlobalExceptionHandler {
 
     // --- Standard Spring and Generic Exception Handlers ---
 
+//    @ExceptionHandler(MethodArgumentNotValidException.class)
+//    public ResponseEntity<Map<String, String>> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+//        logger.error("Validation failed (MethodArgumentNotValidException): {}", ex.getMessage());
+//        Map<String, String> errors = new HashMap<>();
+//        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+//            errors.put(error.getField(), error.getDefaultMessage());
+//        }
+//        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+//    }
+//    
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
-        logger.error("Validation failed (MethodArgumentNotValidException): {}", ex.getMessage());
-        Map<String, String> errors = new HashMap<>();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            errors.put(error.getField(), error.getDefaultMessage());
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
+        String firstErrorMessage = ex.getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .map(FieldError::getDefaultMessage)
+            .findFirst()
+            .orElse("Validation failed");
+
+        ErrorResponse errorResponse = new ErrorResponse(
+            HttpStatus.BAD_REQUEST.value(),
+            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+            firstErrorMessage
+        );
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
+
+
+
+
+
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
@@ -694,8 +717,18 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred. Please try again later.");
     }
 
+//    private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message) {
+//        ErrorResponse errorResponse = new ErrorResponse(status.value(), message);
+//        return new ResponseEntity<>(errorResponse, status);
+//    }
+    
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message) {
-        ErrorResponse errorResponse = new ErrorResponse(status.value(), message);
+        ErrorResponse errorResponse = new ErrorResponse(
+            status.value(),
+            status.getReasonPhrase(),
+            message
+        );
         return new ResponseEntity<>(errorResponse, status);
     }
+
 }

@@ -1,4 +1,5 @@
 //package com.rental.controller;
+
 //
 //import com.stripe.Stripe;
 //import com.stripe.model.PaymentIntent;
@@ -158,6 +159,8 @@
 //    
 //}
 
+
+
 package com.rental.controller;
 
 import com.rental.dto.*;
@@ -166,6 +169,8 @@ import com.stripe.Stripe;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
+
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -174,7 +179,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -189,17 +196,36 @@ public class PaymentController {
 
     @Value("${stripe.cancel.url}")
     private String cancelUrl;
+    
+    @Value("${allowed.origins}")
+    private String allowedOriginsProperty;
 
     @Autowired
     private RentalService rentalService;
 
     @PostMapping("/create-checkout-session")
     public ResponseEntity<SuccessResponse> createCheckoutSession(
-            @Valid @RequestBody CreateCheckoutSessionRequest request) {
+            @Valid @RequestBody CreateCheckoutSessionRequest request,HttpServletRequest httpRequest) {
 
         Stripe.apiKey = stripeSecretKey;
 
-        try {
+        	
+        	try {
+                String origin = httpRequest.getHeader("Origin");
+
+                List<String> allowedOrigins = Arrays.asList(allowedOriginsProperty.split(","));
+                if (origin == null || !allowedOrigins.contains(origin)) {
+                    return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid or missing Origin header", null);
+                }
+
+//                String dynamicSuccessUrl = origin + "/paymentpage?session_id={CHECKOUT_SESSION_ID}";
+//                String dynamicCancelUrl = origin + "/paymentpage/cancel";
+                
+                String dynamicSuccessUrl = origin + successUrl;
+                		
+                String dynamicCancelUrl = origin + cancelUrl;
+                
+
             SessionCreateParams.LineItem.PriceData.ProductData productData =
                     SessionCreateParams.LineItem.PriceData.ProductData.builder()
                             .setName("Rental Booking")
@@ -221,8 +247,8 @@ public class PaymentController {
             SessionCreateParams.Builder paramsBuilder = SessionCreateParams.builder()
                     .addLineItem(lineItem)
                     .setMode(SessionCreateParams.Mode.PAYMENT)
-                    .setSuccessUrl(successUrl)
-                    .setCancelUrl(request.getCancelUrl() != null ? request.getCancelUrl() : cancelUrl)
+                    .setSuccessUrl(dynamicSuccessUrl)
+                    .setCancelUrl(request.getCancelUrl() != null ? request.getCancelUrl() : dynamicCancelUrl)
                     .putMetadata("userId", request.getUserId());
 
             Session session = Session.create(paramsBuilder.build());

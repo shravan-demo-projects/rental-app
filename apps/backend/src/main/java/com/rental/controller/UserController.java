@@ -72,9 +72,19 @@ public class UserController {
         return userService.updateUserProfile(user.getId(), dto);
     }
 
+//    @PutMapping("/profile/change-password")
+//    @PreAuthorize("hasAuthority('USER')")
+//    public ResponseEntity<SuccessResponse> changePassword(@AuthenticationPrincipal UserDetails userDetails,
+//                                                          @Valid @RequestBody ChangePasswordDTO dto) {
+//        String email = userDetails.getUsername();
+//        User user = userRepo.findByEmail(email)
+//                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+//        return userService.changeUserPassword(user, dto);
+//    }
+    
     @PutMapping("/profile/change-password")
     @PreAuthorize("hasAuthority('USER')")
-    public ResponseEntity<SuccessResponse> changePassword(@AuthenticationPrincipal UserDetails userDetails,
+    public ResponseEntity<?> changePassword(@AuthenticationPrincipal UserDetails userDetails,
                                                           @Valid @RequestBody ChangePasswordDTO dto) {
         String email = userDetails.getUsername();
         User user = userRepo.findByEmail(email)

@@ -682,7 +682,7 @@ public class RentalServiceImpl implements RentalService {
             return ResponseEntity.badRequest().body(errorResponse);
         }
 
-        // Changed for USA application - Eastern Time Zone
+       
         LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
         if (request.getRentalDate() == null || request.getReturnDate() == null ||
             request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
@@ -698,9 +698,7 @@ public class RentalServiceImpl implements RentalService {
                         ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
             }
         }
-
-        BigDecimal totalCost = BigDecimal.ZERO;
-        
+        BigDecimal totalCost = BigDecimal.ZERO;       
 
         long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
         long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
@@ -712,11 +710,10 @@ public class RentalServiceImpl implements RentalService {
                     .multiply(BigDecimal.valueOf(item.getQuantity()));
             totalCost = totalCost.add(itemPrice);
         }
-        
+       
         BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
         totalCost = totalCost.add(securityDeposit);
      
-
         if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
             if (request.getDeliveryAddressId() == null) {
                 Map<String, Object> errorResponse = new HashMap<>();
@@ -740,7 +737,6 @@ public class RentalServiceImpl implements RentalService {
             }
             totalCost = totalCost.add(currentDeliveryCharge);
         }
-
         Map<String, Object> response = new HashMap<>();
         response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
         response.put("securityDeposit", securityDeposit); // MODIFIED: No scale for Integer
@@ -753,7 +749,6 @@ public class RentalServiceImpl implements RentalService {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
-
     @Override
     @Transactional
     public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
@@ -772,7 +767,6 @@ public class RentalServiceImpl implements RentalService {
         if (cartItems.isEmpty()) {
             throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
         }
-
         BigDecimal calculatedTotalCost = BigDecimal.ZERO;
 
         long rentalDays = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
@@ -812,12 +806,10 @@ public class RentalServiceImpl implements RentalService {
 
             calculatedTotalCost = calculatedTotalCost.add(currentDeliveryCharge);
         }
-
         if (amountPaid.compareTo(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP)) != 0) {
             System.err.println("Amount paid mismatch! Expected: " + calculatedTotalCost.setScale(2, RoundingMode.HALF_UP) + ", Received: " + amountPaid);
             throw new RuntimeException("Payment amount mismatch. Please contact support.");
         }
-
         RentalOrder order = new RentalOrder();
         order.setUser(user);
         order.setDeliveryAddress(deliveryAddress);
@@ -859,7 +851,6 @@ public class RentalServiceImpl implements RentalService {
             itemDetails.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
             emailOrderItems.add(itemDetails);
         }
-
         cartItemRepo.deleteByUser(order.getUser());
 
         if (order.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
@@ -874,20 +865,17 @@ public class RentalServiceImpl implements RentalService {
             order.setRentalStatus(RentalStatus.CONFIRMED);
         }
         rentalOrderRepo.save(order);
-
         try {
             emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailOrderItems);
         } catch (Exception e) {
             System.err.println("Failed to send order confirmation email for order " + order.getId() + ": " + e.getMessage());
         }
-
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", order.getId());
         result.put("status", order.getRentalStatus().name());
         result.put("securityDeposit", securityDeposit);
         return result;
     }
-
     private void assignAvailableDriverAutomatically(RentalOrder order) {
         LocalDate rentalDate = order.getRentalDate();
         LocalDate returnDate = order.getReturnDate();
@@ -901,20 +889,16 @@ public class RentalServiceImpl implements RentalService {
         order.setDriver(assignedDriver);
         System.out.println("Automated: Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
     }
-
     @Override
     @Transactional
     public ResponseEntity<String> assignDriverToOrder(Long orderId, Long driverId) {
         RentalOrder order = rentalOrderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-
         if (order.getDeliveryOption() != DeliveryOption.HOME_DELIVERY) {
             return ResponseEntity.badRequest().body("Driver assignment is only applicable for HOME_DELIVERY orders.");
         }
-
         Driver driver = driverRepo.findById(driverId)
                 .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-
         List<Driver> availableDrivers = driverRepo.findAvailableDriversForPeriod(order.getRentalDate(), order.getReturnDate());
         if (!availableDrivers.contains(driver)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
@@ -928,7 +912,6 @@ public class RentalServiceImpl implements RentalService {
         rentalOrderRepo.save(order);
         return ResponseEntity.ok("Driver " + driver.getFirstName() + " (ID: " + driverId + ") assigned to order " + orderId + " successfully.");
     }
-
     @Override
     public ResponseEntity<RentalOrderDTO> getRentalOrderById(Long orderId) {
         return rentalOrderRepo.findById(orderId)
@@ -936,7 +919,6 @@ public class RentalServiceImpl implements RentalService {
                 .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
-
     @Override
     public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(Long userId) {
         User user = userRepo.findById(userId)
@@ -947,18 +929,14 @@ public class RentalServiceImpl implements RentalService {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
-
     @Override
     public ResponseEntity<Map<String, Object>> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
             String status, Long userId, Long driverId, LocalDate rentalDate, LocalDate returnDate) {
-
         Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
-
         Specification<RentalOrder> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-
             if (status != null && !status.isEmpty()) {
                 predicates.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
             }
@@ -977,9 +955,7 @@ public class RentalServiceImpl implements RentalService {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-
         Page<RentalOrder> rentalOrderPage = rentalOrderRepo.findAll(spec, pageable);
-
         Map<String, Object> response = new HashMap<>();
         response.put("orders", rentalOrderPage.getContent().stream()
                 .map(this::mapEntityToDto)
@@ -990,12 +966,10 @@ public class RentalServiceImpl implements RentalService {
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
-
     @Override
     public ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus) {
         RentalOrder order = rentalOrderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-
         try {
             RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
             order.setRentalStatus(status);
@@ -1006,7 +980,6 @@ public class RentalServiceImpl implements RentalService {
                     java.util.Arrays.toString(RentalStatus.values()));
         }
     }
-
     @Override
     @Transactional
     public ResponseEntity<String> returnRentalOrder(Long orderId) {
@@ -1016,33 +989,27 @@ public class RentalServiceImpl implements RentalService {
         if (order.getRentalStatus() == RentalStatus.RETURNED) {
             return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
         }
-
-        // Changed for USA application - Eastern Time Zone
         order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
         BigDecimal lateFee = calculateLateFee(order);
         order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
         order.setRentalStatus(RentalStatus.RETURNED);
         rentalOrderRepo.save(order);
-
         List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
         for (RentalOrderItem item : orderItems) {
             Product product = item.getProduct();
             product.setAvailableQuantity(product.getAvailableQuantity() + item.getQuantity());
             productRepo.save(product);
         }
-
         String responseMessage = "Rental order " + orderId + " returned successfully.";
         if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
             responseMessage += " A late fee of $" + lateFee.setScale(2, RoundingMode.HALF_UP) + " has been applied.";
         }
         return ResponseEntity.ok(responseMessage);
     }
-
     @Override
     public ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
         RentalOrder order = rentalOrderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-
         if (damageReport != null) {
             order.setDamageReport(damageReport);
         }
@@ -1052,26 +1019,21 @@ public class RentalServiceImpl implements RentalService {
         if (feedback != null) {
             order.setFeedback(feedback);
         }
-
         rentalOrderRepo.save(order);
         return ResponseEntity.ok("Rental order details updated successfully for order " + orderId + ".");
     }
-
     private BigDecimal calculateLateFee(RentalOrder order) {
         if (order.getActualReturnDate() == null || order.getActualReturnDate().isBefore(order.getReturnDate())) {
             return BigDecimal.ZERO;
         }
-
         long daysLate = ChronoUnit.DAYS.between(order.getReturnDate(), order.getActualReturnDate());
         if (daysLate <= 0) {
             return BigDecimal.ZERO;
         }
-
         long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
         if (weeksLate == 0 && daysLate > 0) {
             weeksLate = 1; // If less than a full week late, still charge for a week's worth of late fees
         }
-
         long originalRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
         long originalRentalWeeks = (long) Math.ceil((double) originalRentalDays / 7.0);
         BigDecimal baseWeeklyRentalRate = calculateWeeklyRentalRate(originalRentalWeeks);
@@ -1083,13 +1045,10 @@ public class RentalServiceImpl implements RentalService {
                 baseWeeklyRentalRate.multiply(BigDecimal.valueOf(item.getQuantity()))
             );
         }
-
         return totalBaseCostPerWeek.multiply(BigDecimal.valueOf(weeksLate))
                    .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
                    .setScale(2, RoundingMode.HALF_UP);
     }
-
-
     private RentalOrderDTO mapEntityToDto(RentalOrder rentalOrder) {
         RentalOrderDTO dto = new RentalOrderDTO();
         dto.setId(rentalOrder.getId());
@@ -1118,13 +1077,11 @@ public class RentalServiceImpl implements RentalService {
 
         return dto;
     }
-
     private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
         List<StoreLocation> storeLocations = storeLocationRepo.findAll();
         if (storeLocations.isEmpty()) {
             return BigDecimal.ZERO;
         }
-
         Optional<StoreLocation> nearestStore = storeLocations.stream()
             .min(Comparator.comparingDouble(store ->
                 calculateDistance(store.getLatitude(), store.getLongitude(), deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
@@ -1145,7 +1102,6 @@ public class RentalServiceImpl implements RentalService {
 
         return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
     }
-
     private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
         double rLat1 = Math.toRadians(lat1);
         double rLon1 = Math.toRadians(lon1);
@@ -1163,58 +1119,23 @@ public class RentalServiceImpl implements RentalService {
 
         return EARTH_RADIUS_MILES * c;
     }
-
     private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
         return weeklyRateRepo.findAll().stream()
                 .filter(rate -> rate.getWeek() <= rentalWeeks)
                 .map(WeeklyRate::getRate)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
-    
-//    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
-//        Set<String> productCategories = cartItems.stream()
-//                .map(item -> item.getProduct().getCategory())
-//                .collect(Collectors.toSet());
-//
-//        BigDecimal totalSecurityDeposit =BigDecimal.ZERO;
-//
-//        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
-//
-//        if (costConfigurations.isEmpty() && !productCategories.isEmpty()) {
-//            throw new RuntimeException("No security deposit configuration found for any product categories in the cart.");
-//        }
-//
-//        for (String category : productCategories) {
-//            Optional<CostManagement> config = costConfigurations.stream()
-//                .filter(c -> c.getCategory().equalsIgnoreCase(category))
-//                .findFirst();
-//            
-//            if (config.isPresent()) {
-//                if (config.get().getSecurityDeposit() != null) {
-//                    totalSecurityDeposit = totalSecurityDeposit.add(config.get().getSecurityDeposit());
-//                }
-//            } else {
-//                System.out.println("Warning: No security deposit configured for category: " + category + ". Assuming 0.");
-//            }
-//        }
-//        
-//        return totalSecurityDeposit;
-//    }
-    
     private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
         Set<String> productCategories = cartItems.stream()
                 .map(item -> item.getProduct().getCategory())
                 .collect(Collectors.toSet());
 
         BigDecimal totalSecurityDeposit = BigDecimal.ZERO;
-
         List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
-
         if (costConfigurations.isEmpty()) {
             System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
             return BigDecimal.ZERO;
         }
-
         for (String category : productCategories) {
             Optional<CostManagement> config = costConfigurations.stream()
                 .filter(c -> c.getCategory().equalsIgnoreCase(category))
@@ -1223,7 +1144,6 @@ public class RentalServiceImpl implements RentalService {
             BigDecimal categoryDeposit = config.map(CostManagement::getSecurityDeposit).orElse(BigDecimal.ZERO);
             totalSecurityDeposit = totalSecurityDeposit.add(categoryDeposit);
         }
-
         return totalSecurityDeposit;
     }
 }

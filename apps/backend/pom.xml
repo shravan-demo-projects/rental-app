@@ -54,16 +54,6 @@
 			<optional>true</optional>
 		</dependency>
 
-		<!-- adding postgres sql dependency for deploy-->
-
-		<!-- <dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <version>42.5.0</version>
-	<scope>runtime</scope>
-		</dependency> -->
-
-
 		<dependency>
 			<groupId>com.mysql</groupId>
 			<artifactId>mysql-connector-j</artifactId>
@@ -134,9 +124,10 @@
 			<groupId>com.stripe</groupId>
 			<artifactId>stripe-java</artifactId>
 			<version>24.3.0-beta.1</version>
-		</dependency>
-
 		
+		</dependency>	
+		
+
 	</dependencies>
 
 	<build>

@@ -3,8 +3,12 @@ package com.rental.dto;
 import com.rental.enums.DeliveryOption;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class RecordPaymentRequest {
 
@@ -12,10 +16,16 @@ public class RecordPaymentRequest {
     @Schema(description = "User ID", example = "101")
     private String userId;
 
+//    @NotNull(message = "Amount is required")
+//    @Min(value = 1, message = "Amount must be greater than 0")
+//    @Schema(description = "Amount in cents", example = "5000")
+//    private Long amount;
+    
+    @Schema(description = "Amount in dollars", example = "40.00")
     @NotNull(message = "Amount is required")
-    @Min(value = 1, message = "Amount must be greater than 0")
-    @Schema(description = "Amount in cents", example = "5000")
-    private Long amount;
+    @DecimalMin(value = "0.01", inclusive = true, message = "Amount must be greater than 0")
+    private BigDecimal amount;
+
 
     @NotBlank(message = "Payment token is required")
     @Schema(description = "Stripe Session ID", example = "cs_test_a1B2c3D4")
@@ -33,6 +43,12 @@ public class RecordPaymentRequest {
     @Schema(description = "Return date", example = "2025-07-18")
     private LocalDate returnDate;
 
+    @Column(name = "rental_start_time", nullable = false)
+    private LocalTime rentalStartTime; // New field
+    
+    @Column(name = "rental_end_time", nullable = false)
+    private LocalTime rentalEndTime;   // New field
+    
     @NotNull(message = "Delivery option is required")
     @Schema(description = "Delivery option (PICKUP or DELIVERY)")
     private DeliveryOption deliveryOption;
@@ -48,11 +64,11 @@ public class RecordPaymentRequest {
 		this.userId = userId;
 	}
 
-	public Long getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
 
-	public void setAmount(Long amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 
@@ -88,6 +104,22 @@ public class RecordPaymentRequest {
 		this.returnDate = returnDate;
 	}
 
+	public LocalTime getRentalStartTime() {
+		return rentalStartTime;
+	}
+
+	public void setRentalStartTime(LocalTime rentalStartTime) {
+		this.rentalStartTime = rentalStartTime;
+	}
+
+	public LocalTime getRentalEndTime() {
+		return rentalEndTime;
+	}
+
+	public void setRentalEndTime(LocalTime rentalEndTime) {
+		this.rentalEndTime = rentalEndTime;
+	}
+
 	public DeliveryOption getDeliveryOption() {
 		return deliveryOption;
 	}
@@ -103,5 +135,5 @@ public class RecordPaymentRequest {
 	public void setDeliveryAddressId(Long deliveryAddressId) {
 		this.deliveryAddressId = deliveryAddressId;
 	}
-    
+
 }

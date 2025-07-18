@@ -6,6 +6,12 @@ import com.rental.dto.MergeCartRequest;
 import com.rental.entity.CartItem;
 import com.rental.entity.Product;
 import com.rental.entity.User;
+import com.rental.globalexception.CartItemNotFoundException;
+import com.rental.globalexception.GuestNotFoundException;
+import com.rental.globalexception.InsufficientStockException;
+import com.rental.globalexception.ProductNotFoundException;
+import com.rental.globalexception.QuantityException;
+import com.rental.globalexception.UserNotFoundException;
 import com.rental.repository.CartItemRepository;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.UserRepository;
@@ -44,14 +50,14 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartItemResponseDTO addToCartForUser(CartItemRequest request) {
         Product product = productRepo.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
         if (product.getAvailableQuantity() < request.getQuantity()) {
-            throw new RuntimeException("Insufficient stock available");
+            throw new InsufficientStockException("Insufficient stock available");
         }
 
         User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         CartItem cartItem = new CartItem();
         cartItem.setProduct(product);
@@ -67,14 +73,14 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartItemResponseDTO addToCartForGuest(CartItemRequest request) {
         Product product = productRepo.findById(request.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found"));
 
         if (product.getAvailableQuantity() < request.getQuantity()) {
-            throw new RuntimeException("Insufficient stock available");
+            throw new InsufficientStockException("Insufficient stock available");
         }
 
         if (request.getSessionId() == null) {
-            throw new RuntimeException("Session ID is required for guest cart");
+            throw new GuestNotFoundException("Session ID is required for guest cart");
         }
 
         CartItem cartItem = new CartItem();
@@ -90,7 +96,7 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public List<CartItemResponseDTO> getCartItemsForUser(Long userId) {
-        User user = userRepo.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepo.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         return cartItemRepo.findByUser(user).stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
@@ -128,17 +134,17 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartItemResponseDTO updateCartItem(Long cartItemId, Integer newQuantity) {
         if (newQuantity < 1) {
-            throw new RuntimeException("Quantity must be at least 1");
+            throw new QuantityException("Quantity must be at least 1");
         }
 
         CartItem cartItem = cartItemRepo.findById(cartItemId)
-                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+                .orElseThrow(() -> new CartItemNotFoundException("Cart item not found"));
 
         Product product = cartItem.getProduct();
         int available = product.getAvailableQuantity() != null ? product.getAvailableQuantity() : 0;
 
         if (newQuantity > available) {
-            throw new RuntimeException("Only " + available + " items available for this product.");
+            throw new QuantityException("Only " + available + " items available for this product.");
         }
 
         cartItem.setQuantity(newQuantity);

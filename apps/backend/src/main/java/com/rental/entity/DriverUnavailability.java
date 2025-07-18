@@ -2,6 +2,7 @@ package com.rental.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
@@ -13,7 +14,12 @@ public class DriverUnavailability {
     private Long id;
 
     private LocalDate unavailableFrom;
+    
     private LocalDate unavailableTo;
+    
+    private LocalTime unavailableFromTime;
+    
+    private LocalTime unavailableToTime; 
 
     @ManyToOne
     @JsonBackReference
@@ -43,6 +49,22 @@ public class DriverUnavailability {
 		this.unavailableTo = unavailableTo;
 	}
 
+	public LocalTime getUnavailableFromTime() {
+		return unavailableFromTime;
+	}
+
+	public void setUnavailableFromTime(LocalTime unavailableFromTime) {
+		this.unavailableFromTime = unavailableFromTime;
+	}
+
+	public LocalTime getUnavailableToTime() {
+		return unavailableToTime;
+	}
+
+	public void setUnavailableToTime(LocalTime unavailableToTime) {
+		this.unavailableToTime = unavailableToTime;
+	}
+
 	public Driver getDriver() {
 		return driver;
 	}
@@ -50,5 +72,6 @@ public class DriverUnavailability {
 	public void setDriver(Driver driver) {
 		this.driver = driver;
 	}
-    
+
+	
 }

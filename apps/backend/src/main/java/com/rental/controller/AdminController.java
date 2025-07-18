@@ -20,29 +20,29 @@ public class AdminController {
     private AdminService adminService;
 
     @PostMapping("/contact-us")
-    public ResponseEntity<SuccessResponse> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
+    public ResponseEntity<?> createContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
         return adminService.createContactUs(contactUsDto);
     }
 
     @PutMapping("/contact-us")
-    public ResponseEntity<SuccessResponse> updateContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
+    public ResponseEntity<?> updateContactUs(@Valid @RequestBody ContactUsDto contactUsDto) {
         return adminService.updateContactUs(contactUsDto);
     }
 
     @DeleteMapping("/contact-us/{contactUsId}/field/{fieldId}")
-    public ResponseEntity<SuccessResponse> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
+    public ResponseEntity<?> deleteFormField(@PathVariable Long contactUsId, @PathVariable Long fieldId) {
         return adminService.deleteContactFormField(contactUsId, fieldId);
     }
 
     @PostMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<SuccessResponse> createAboutUs(
+    public ResponseEntity<?> createAboutUs(
             @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
             @RequestPart(value = "file", required = false) MultipartFile file) {
         return adminService.createAboutUs(dto, file);
     }
 
     @PutMapping(value = "/about-us", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<SuccessResponse> updateAboutUs(
+    public ResponseEntity<?> updateAboutUs(
             @Valid @RequestPart("aboutUsDto") AboutUsDto dto,
             @RequestPart(value = "file", required = false) MultipartFile file) {
         return adminService.updateAboutUs(dto, file);

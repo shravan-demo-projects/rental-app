@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +22,10 @@ import com.rental.entity.User;
 import com.rental.repository.UserRepository;
 import com.rental.serviceimpl.UserServiceImpl;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
+@Validated
 @RestController
 public class UserController {
 
@@ -57,8 +61,16 @@ public class UserController {
         return userService.getUser(id);
     }
 
+//    @GetMapping("/getuserbyemail")
+//    public ResponseEntity<SuccessResponse> getUserByEmail(@RequestParam String email) {
+//        return userService.getUserByEmail(email);
+//    }
+    
     @GetMapping("/getuserbyemail")
-    public ResponseEntity<SuccessResponse> getUserByEmail(@RequestParam String email) {
+    public ResponseEntity<SuccessResponse> getUserByEmail(
+            @Valid @RequestParam 
+            @Email(message = "Invalid email format") 
+            @NotBlank(message = "Email is required") String email) {
         return userService.getUserByEmail(email);
     }
 
@@ -71,16 +83,6 @@ public class UserController {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         return userService.updateUserProfile(user.getId(), dto);
     }
-
-//    @PutMapping("/profile/change-password")
-//    @PreAuthorize("hasAuthority('USER')")
-//    public ResponseEntity<SuccessResponse> changePassword(@AuthenticationPrincipal UserDetails userDetails,
-//                                                          @Valid @RequestBody ChangePasswordDTO dto) {
-//        String email = userDetails.getUsername();
-//        User user = userRepo.findByEmail(email)
-//                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-//        return userService.changeUserPassword(user, dto);
-//    }
     
     @PutMapping("/profile/change-password")
     @PreAuthorize("hasAuthority('USER')")

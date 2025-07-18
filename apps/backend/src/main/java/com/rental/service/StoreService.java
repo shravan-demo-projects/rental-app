@@ -8,6 +8,6 @@ public interface StoreService {
     Long addStoreWithZipCodes(StoreLocationDTO dto, int radius);
     List<StoreLocationDTO> getAllStores();
     StoreLocationDTO getStoreById(Long id);
-    void updateStore(Long id, StoreLocationDTO dto, Integer radius);
+    Long updateStore(Long id, StoreLocationDTO dto, Integer radius);
     void deleteStore(Long id);
 }

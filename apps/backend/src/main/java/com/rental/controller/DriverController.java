@@ -34,12 +34,12 @@ public class DriverController {
     }
 
     @GetMapping("/driver/{driverId}")
-    public ResponseEntity<SuccessResponse> getDriverById(@PathVariable Long driverId) {
+    public ResponseEntity<?> getDriverById(@PathVariable Long driverId) {
         return driverService.getDriverById(driverId);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<SuccessResponse> getAllDrivers() {
+    public ResponseEntity<?> getAllDrivers() {
         return driverService.getAllDrivers();
     }
 

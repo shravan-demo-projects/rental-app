@@ -19,6 +19,9 @@ import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.entity.Product;
 import com.rental.entity.ProductSpecification;
+import com.rental.globalexception.FileUploadException;
+import com.rental.globalexception.InvalidFileFormatException;
+import com.rental.globalexception.SpecificationNotFoundException;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.ProductSpecificationRepository;
 import com.rental.service.ProductFilterSpecification;
@@ -52,7 +55,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void updateSpecification(Long id, ProductSpecificationDto dto) {
         ProductSpecification spec = specRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Specification not found."));
+                .orElseThrow(() -> new SpecificationNotFoundException("Specification not found."));
         updateSpec(spec, dto);
         specRepo.save(spec);
         logger.info("Specification {} updated.", id);
@@ -62,7 +65,7 @@ public class ProductServiceImpl implements ProductService {
     public void deleteSpecification(Long id) {
         if (!specRepo.existsById(id)) {
             logger.warn("Specification {} not found.", id);
-            throw new RuntimeException("Specification not found.");
+            throw new SpecificationNotFoundException("Specification not found.");
         }
         specRepo.deleteById(id);
         logger.info("Specification {} deleted.", id);
@@ -72,14 +75,14 @@ public class ProductServiceImpl implements ProductService {
     public ProductSpecificationDto getSpecification(Long id) {
         return specRepo.findById(id)
                 .map(this::mapToDto)
-                .orElseThrow(() -> new RuntimeException("Specification not found."));
+                .orElseThrow(() -> new SpecificationNotFoundException("Specification not found."));
     }
 
     @Override
     @Transactional
     public void addProduct(ProductDto dto, MultipartFile[] files) {
         ProductSpecification spec = specRepo.findById(dto.getSpecificationId())
-                .orElseThrow(() -> new RuntimeException("Specification not found."));
+                .orElseThrow(() -> new SpecificationNotFoundException("Specification not found."));
 
         Product product = mapToEntity(dto);
         product.setSpecification(spec);
@@ -95,14 +98,14 @@ public class ProductServiceImpl implements ProductService {
                     String originalFilename = file.getOriginalFilename();
                     String extension = getFileExtension(originalFilename);
                     if (!extension.equalsIgnoreCase("jpg") && !extension.equalsIgnoreCase("jpeg") && !extension.equalsIgnoreCase("png")) {
-                        throw new RuntimeException("Invalid file format: " + extension + ". Only JPG, JPEG, PNG are allowed.");
+                        throw new InvalidFileFormatException("Invalid file format: " + extension + ". Only JPG, JPEG, PNG are allowed.");
                     }
                     try {
                         String imageUrl = s3Service.uploadFile(file, "product-images");
                         allImages.add(imageUrl);
                     } catch (IOException e) {
                         logger.error("File upload error for product '{}': {}", dto.getName(), e.getMessage());
-                        throw new RuntimeException("File upload error: " + e.getMessage());
+                        throw new FileUploadException("File upload error: " + e.getMessage());
                     }
                 }
             }

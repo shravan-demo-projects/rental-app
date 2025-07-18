@@ -23,5 +23,7 @@ public interface UserService {
 
 //    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto);
     public ResponseEntity<?> changeUserPassword(User user, ChangePasswordDTO dto);
+//    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto);
+
 
 }

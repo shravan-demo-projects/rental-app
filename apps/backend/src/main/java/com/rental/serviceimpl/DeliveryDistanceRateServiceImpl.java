@@ -176,11 +176,11 @@ public class DeliveryDistanceRateServiceImpl implements DeliveryDistanceRateServ
     }
 
     @Override
-    @Transactional 
+    @Transactional
     public DeliveryDistanceRateDTO updateDeliveryRate(Long id, DeliveryDistanceRateDTO dto) {
         validateDto(dto);
 
-        DeliveryDistanceRate existing = deliveryDistanceRateRepo.findById(id)
+        DeliveryDistanceRate current = deliveryDistanceRateRepo.findById(id)
                 .orElseThrow(() -> new DeliveryRateNotFoundException("Delivery distance rate with ID " + id + " not found."));
 
         Optional<DeliveryDistanceRate> duplicateByMaxMiles = deliveryDistanceRateRepo.findByMaxMiles(dto.getMaxMiles());
@@ -188,17 +188,35 @@ public class DeliveryDistanceRateServiceImpl implements DeliveryDistanceRateServ
             throw new DuplicateDeliveryRateException("Another entry already exists with maxMiles = " + dto.getMaxMiles());
         }
 
-        Optional<DeliveryDistanceRate> latest = deliveryDistanceRateRepo.findTopByOrderByMaxMilesDesc();
-        if (latest.isPresent() && !existing.getId().equals(latest.get().getId()) && dto.getMaxMiles() <= latest.get().getMaxMiles()) {
-            throw new InvalidDeliveryRateException("Updated maxMiles must be greater than the current highest: " + latest.get().getMaxMiles());
-        } 
-        existing.setMaxMiles(dto.getMaxMiles());
-        existing.setCharge(dto.getCharge());
+        // Fetch all ordered by maxMiles
+        List<DeliveryDistanceRate> allRates = deliveryDistanceRateRepo.findAllByOrderByMaxMilesAsc();
 
-        DeliveryDistanceRate updated = deliveryDistanceRateRepo.save(existing);
+        DeliveryDistanceRate previous = null;
+        DeliveryDistanceRate next = null;
+
+        for (int i = 0; i < allRates.size(); i++) {
+            if (allRates.get(i).getId().equals(id)) {
+                if (i > 0) previous = allRates.get(i - 1);
+                if (i < allRates.size() - 1) next = allRates.get(i + 1);
+                break;
+            }
+        }
+
+        if (previous != null && dto.getMaxMiles() <= previous.getMaxMiles()) {
+            throw new InvalidDeliveryRateException("maxMiles must be greater than previous slab: " + previous.getMaxMiles());
+        }
+        if (next != null && dto.getMaxMiles() >= next.getMaxMiles()) {
+            throw new InvalidDeliveryRateException("maxMiles must be less than next slab: " + next.getMaxMiles());
+        }
+
+        current.setMaxMiles(dto.getMaxMiles());
+        current.setCharge(dto.getCharge());
+
+        DeliveryDistanceRate updated = deliveryDistanceRateRepo.save(current);
         return toDto(updated);
     }
 
+    
     @Override
     @Transactional
     public void deleteDeliveryRate(Long id) {

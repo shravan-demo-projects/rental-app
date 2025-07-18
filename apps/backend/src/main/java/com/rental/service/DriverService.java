@@ -10,8 +10,8 @@ public interface DriverService {
     ResponseEntity<SuccessResponse> updateDriver(Long driverId, DriverDTO dto);
     ResponseEntity<SuccessResponse> deleteDriver(Long driverId);
 
-    ResponseEntity<SuccessResponse> getDriverById(Long driverId);
-    ResponseEntity<SuccessResponse> getAllDrivers();
+    ResponseEntity<?> getDriverById(Long driverId);
+    ResponseEntity<?> getAllDrivers();
     ResponseEntity<SuccessResponse> getDriverByName(String name);
 
     ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(String from, String to);

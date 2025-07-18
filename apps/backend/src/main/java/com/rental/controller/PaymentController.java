@@ -179,6 +179,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -208,8 +209,6 @@ public class PaymentController {
             @Valid @RequestBody CreateCheckoutSessionRequest request,HttpServletRequest httpRequest) {
 
         Stripe.apiKey = stripeSecretKey;
-
-        	
         	try {
                 String origin = httpRequest.getHeader("Origin");
 
@@ -217,10 +216,6 @@ public class PaymentController {
                 if (origin == null || !allowedOrigins.contains(origin)) {
                     return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid or missing Origin header", null);
                 }
-                
-//                String dynamicSuccessUrl = origin + successUrl;
-//                		
-//                String dynamicCancelUrl = origin + cancelUrl;
                 
                 String dynamicSuccessUrl = resolveRedirectUrl(origin, successUrl);
                 String dynamicCancelUrl = resolveRedirectUrl(origin, cancelUrl);
@@ -234,7 +229,11 @@ public class PaymentController {
             SessionCreateParams.LineItem.PriceData priceData =
                     SessionCreateParams.LineItem.PriceData.builder()
                             .setCurrency("usd")
-                            .setUnitAmount(request.getAmount())
+                            .setUnitAmountDecimal(
+                            	    request.getAmount()
+                            	           .multiply(BigDecimal.valueOf(100))
+                            	           .setScale(0, RoundingMode.HALF_UP)
+                            	)
                             .setProductData(productData)
                             .build();
 
@@ -273,9 +272,13 @@ public class PaymentController {
                 paymentIntentId = intent.getId();
             }
 
+            Long amountTotalInCents = session.getAmountTotal();
+            BigDecimal amountInDollars = BigDecimal.valueOf(amountTotalInCents)
+                                                    .divide(BigDecimal.valueOf(100));
+            
             Map<String, Object> response = new HashMap<>();
             response.put("paymentIntentId", paymentIntentId);
-            response.put("amountTotal", session.getAmountTotal());
+            response.put("amountTotal", amountInDollars);
             response.put("userId", session.getMetadata() != null ? session.getMetadata().get("userId") : null);
 
             return ResponseBuilder.build(HttpStatus.OK, "Session details fetched", response);
@@ -290,8 +293,11 @@ public class PaymentController {
 
         try {
             Long userId = Long.parseLong(request.getUserId());
-            BigDecimal amount = BigDecimal.valueOf(request.getAmount()).divide(BigDecimal.valueOf(100));
+            
+            //BigDecimal amount = BigDecimal.valueOf(request.getAmount()).divide(BigDecimal.valueOf(100));
 
+            BigDecimal amount = request.getAmount();
+            
             Map<String, Object> result = rentalService.createAndConfirmRentalOrderAfterPayment(
                     userId,
                     amount,
@@ -299,6 +305,8 @@ public class PaymentController {
                     request.getTransactionId(),
                     request.getRentalDate(),
                     request.getReturnDate(),
+                    request.getRentalStartTime(),
+                    request.getRentalEndTime(),
                     request.getDeliveryOption(),
                     request.getDeliveryAddressId()
             );

@@ -3,6 +3,7 @@ package com.rental.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import com.rental.enums.DeliveryOption;
@@ -33,6 +34,12 @@ public class RentalOrder {
 
     @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
+    
+    @Column(name = "rental_start_time", nullable = false)
+    private LocalTime rentalStartTime; // New field
+    
+    @Column(name = "rental_end_time", nullable = false)
+    private LocalTime rentalEndTime;   // New field
 
     @Enumerated(EnumType.STRING)
     @Column(name = "delivery_option")
@@ -115,6 +122,22 @@ public class RentalOrder {
 
 	public void setReturnDate(LocalDate returnDate) {
 		this.returnDate = returnDate;
+	}
+
+	public LocalTime getRentalStartTime() {
+		return rentalStartTime;
+	}
+
+	public void setRentalStartTime(LocalTime rentalStartTime) {
+		this.rentalStartTime = rentalStartTime;
+	}
+
+	public LocalTime getRentalEndTime() {
+		return rentalEndTime;
+	}
+
+	public void setRentalEndTime(LocalTime rentalEndTime) {
+		this.rentalEndTime = rentalEndTime;
 	}
 
 	public DeliveryOption getDeliveryOption() {
@@ -204,5 +227,4 @@ public class RentalOrder {
 	public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
 		this.rentalOrderItems = rentalOrderItems;
 	}
-
 }

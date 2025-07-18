@@ -433,6 +433,7 @@
 package com.rental.globalexception;
 
 import com.rental.dto.ErrorResponse;
+import com.rental.dto.ResponseBuilder;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -444,6 +445,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -452,6 +454,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
@@ -464,18 +467,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // --- Standard Spring and Generic Exception Handlers ---
-
-//    @ExceptionHandler(MethodArgumentNotValidException.class)
-//    public ResponseEntity<Map<String, String>> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
-//        logger.error("Validation failed (MethodArgumentNotValidException): {}", ex.getMessage());
-//        Map<String, String> errors = new HashMap<>();
-//        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-//            errors.put(error.getField(), error.getDefaultMessage());
-//        }
-//        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
-//    }
-//    
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex) {
         String firstErrorMessage = ex.getBindingResult()
@@ -643,8 +634,6 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    // --- Custom Exception Handlers for Delivery Distance Rate Service ---
-
     @ExceptionHandler(DeliveryRateNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleDeliveryRateNotFoundException(DeliveryRateNotFoundException ex) {
         logger.error("Delivery rate not found (DeliveryRateNotFoundException): {}", ex.getMessage());
@@ -663,22 +652,17 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    // --- Custom Exception Handlers for Product and Cost Management ---
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleProductNotFoundException(ProductNotFoundException ex) {
         logger.error("Product not found (ProductNotFoundException): {}", ex.getMessage());
-        // Using buildErrorResponse for consistency
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(CostConfigurationException.class)
     public ResponseEntity<ErrorResponse> handleCostConfigurationException(CostConfigurationException ex) {
         logger.error("Cost configuration error (CostConfigurationException): {}", ex.getMessage());
-        // Using buildErrorResponse for consistency
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
-    
-    // --- Custom Exception Handlers for Rental Service ---
     @ExceptionHandler(InsufficientStockException.class)
     public ResponseEntity<ErrorResponse> handleInsufficientStockException(InsufficientStockException ex) {
         logger.warn("Insufficient stock (InsufficientStockException): {}", ex.getMessage());
@@ -688,21 +672,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DriverNotAvailableException.class)
     public ResponseEntity<ErrorResponse> handleDriverNotAvailableException(DriverNotAvailableException ex) {
         logger.warn("Driver not available (DriverNotAvailableException): {}", ex.getMessage());
-        return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage()); // Or BAD_REQUEST, depending on your exact scenario
+        return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage()); // Or BAD_REQUEST, depending on your exact scenario
     }
 
 
-    // --- Fallback Handlers (Keep these at the end, from most specific to most general) ---
-
-    // Catches generic IllegalArgumentException if any are still being thrown by other parts of the code
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
         logger.error("Caught IllegalArgumentException: {}", ex.getMessage(), ex);
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    // Catches any RuntimeException that hasn't been specifically handled by other @ExceptionHandler methods.
-    // Ensure this is after more specific RuntimeException handlers.
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntime(RuntimeException ex) {
         logger.error("Unhandled runtime error (RuntimeException): {}", ex.getMessage(), ex);
@@ -710,7 +689,6 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An internal server error occurred.");
     }
     
-    // Catch-all for any other unhandled Exception. This should be the last handler.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAll(Exception ex) {
         logger.error("An unexpected server error occurred (Exception): {}", ex.getMessage(), ex);
@@ -731,4 +709,68 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, status);
     }
 
-}
+        @ExceptionHandler(UsernameNotFoundException.class)
+        public ResponseEntity<ErrorResponse> handleUserNotFound(UsernameNotFoundException ex) {
+        	return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(EmailNotFoundException.class)
+        public ResponseEntity<ErrorResponse> handleEmailNotFound(EmailNotFoundException ex) {
+        	return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(InvalidTokenException.class)
+        public ResponseEntity<ErrorResponse> handleInvalidToken(InvalidTokenException ex) {
+        	return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(PaginationException.class)
+        public ResponseEntity<ErrorResponse> handlePagination(PaginationException ex) {
+        	return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(InvalidException.class)
+        public ResponseEntity<ErrorResponse> handleInvalid(InvalidException ex) {
+        	return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(SpecificationNotFoundException.class)
+        public ResponseEntity<ErrorResponse> handleSpecificationNotFound(SpecificationNotFoundException ex) {
+        	return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(InvalidFileFormatException.class)
+        public ResponseEntity<ErrorResponse> handleInvalidFileFormat(InvalidFileFormatException ex) {
+        	return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(FileUploadException.class)
+        public ResponseEntity<ErrorResponse> handleFileUpload(FileUploadException ex) {
+        	return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        	
+        }
+        
+        @ExceptionHandler(EmailAlreadyInUseException.class)
+        public ResponseEntity<ErrorResponse> handleEmailAlreadyInUse(EmailAlreadyInUseException ex) {
+            ErrorResponse error = new ErrorResponse(
+                    HttpStatus.BAD_REQUEST.value(),
+                    HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                    ex.getMessage()
+            );
+            return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+        }
+
+       
+        }
+
+
+    
+
+ 

@@ -41,11 +41,11 @@ public class StoreController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> updateStore(@PathVariable Long id,
+    public ResponseEntity<?> updateStore(@PathVariable Long id,
                                                        @Valid @RequestBody StoreLocationDTO dto,
                                                        @RequestParam(required = false) Integer radius) {
-        storeService.updateStore(id, dto, radius);
-        return ResponseBuilder.build(HttpStatus.OK, "Store updated successfully.", null);
+       Long storeId = storeService.updateStore(id, dto, radius);
+        return ResponseBuilder.build(HttpStatus.OK, "Store updated successfully.", storeId);
     }
 
 

@@ -29,9 +29,14 @@ public class AdminServiceImpl implements AdminService {
     private S3Service s3Service;
 
     @Override
-    public ResponseEntity<SuccessResponse> createContactUs(ContactUsDto contactUsDto) {
+    public ResponseEntity<?> createContactUs(ContactUsDto contactUsDto) {
         if (contactUsRepo.findTopByOrderByIdDesc().isPresent()) {
-            return ResponseBuilder.build(HttpStatus.CONFLICT, "Contact Us already exists", null);
+            ErrorResponse error = new ErrorResponse(
+                    HttpStatus.CONFLICT.value(),
+                    HttpStatus.CONFLICT.getReasonPhrase(),
+                    "Contact Us already exists"
+                );
+                return new ResponseEntity<>(error, HttpStatus.CONFLICT);
         }
 
         ContactUs contactUs = new ContactUs();
@@ -60,10 +65,16 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> updateContactUs(ContactUsDto contactUsDto) {
+    public ResponseEntity<?> updateContactUs(ContactUsDto contactUsDto) {
         Optional<ContactUs> optional = contactUsRepo.findTopByOrderByIdDesc();
         if (optional.isEmpty()) {
-            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No Contact Us entry found", null);
+        	
+        	 ErrorResponse error = new ErrorResponse(
+                     HttpStatus.NOT_FOUND.value(),
+                     HttpStatus.NOT_FOUND.getReasonPhrase(),
+                     "Contact Us already exists"
+                 );
+                 return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
         }
 
         ContactUs contactUs = optional.get();
@@ -92,17 +103,32 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public ResponseEntity<SuccessResponse> deleteContactFormField(Long contactUsId, Long fieldId) {
+    public ResponseEntity<?> deleteContactFormField(Long contactUsId, Long fieldId) {
         Optional<ContactUs> optional = contactUsRepo.findById(contactUsId);
         if (optional.isEmpty()) {
-            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "ContactUs entry not found", null);
+        	
+        	 ErrorResponse error = new ErrorResponse(
+                     HttpStatus.NOT_FOUND.value(),
+                     HttpStatus.NOT_FOUND.getReasonPhrase(),
+                     "ContactUs entry not found"
+                 );
+                 return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+        	
+//            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "ContactUs entry not found", null);
         }
 
         ContactUs contactUs = optional.get();
         boolean removed = contactUs.getFormFields().removeIf(field -> field.getId().equals(fieldId));
 
         if (!removed) {
-            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "Form field not found", null);
+        	 ErrorResponse error = new ErrorResponse(
+                     HttpStatus.NOT_FOUND.value(),
+                     HttpStatus.NOT_FOUND.getReasonPhrase(),
+                     "Form field not found"
+                 );
+                 return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+        	
+//            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "Form field not found", null);
         }
 
         contactUsRepo.save(contactUs);
@@ -111,9 +137,17 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public ResponseEntity<SuccessResponse> createAboutUs(AboutUsDto dto, MultipartFile file) {
+    public ResponseEntity<?> createAboutUs(AboutUsDto dto, MultipartFile file) {
         if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
-            return ResponseBuilder.build(HttpStatus.CONFLICT, "About Us already exists", null);
+        	 ErrorResponse error = new ErrorResponse(
+                     HttpStatus.CONFLICT.value(),
+                     HttpStatus.CONFLICT.getReasonPhrase(),
+                     "About Us already exists"
+                 );
+                 return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+        	
+        	
+//            return ResponseBuilder.build(HttpStatus.CONFLICT, "About Us already exists", null);
         }
 
         AboutUs aboutUs = new AboutUs();
@@ -123,13 +157,30 @@ public class AdminServiceImpl implements AdminService {
         if (file != null && !file.isEmpty()) {
             String extension = getFileExtension(file.getOriginalFilename());
             if (!List.of("jpg", "jpeg", "png").contains(extension)) {
-                return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid file format", null);
+            	
+            	
+            	ErrorResponse error = new ErrorResponse(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                        "Invalid file format"
+                    );
+                    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+            	
+//                return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid file format", null);
             }
             try {
                 String imageUrl = s3Service.uploadFile(file, "about-us-images");
                 aboutUs.setImage(imageUrl);
             } catch (IOException e) {
-                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "File upload error", null);
+            	
+            	ErrorResponse error = new ErrorResponse(
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                        "File upload error"
+                    );
+                    return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+            	
+//                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "File upload error", null);
             }
         }
 
@@ -143,10 +194,18 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public ResponseEntity<SuccessResponse> updateAboutUs(AboutUsDto dto, MultipartFile file) {
+    public ResponseEntity<?> updateAboutUs(AboutUsDto dto, MultipartFile file) {
         Optional<AboutUs> optional = aboutUsRepo.findTopByOrderByIdDesc();
         if (optional.isEmpty()) {
-            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No About Us entry found", null);
+        	
+        	ErrorResponse error = new ErrorResponse(
+                    HttpStatus.NOT_FOUND.value(),
+                    HttpStatus.NOT_FOUND.getReasonPhrase(),
+                    "No About Us entry found"
+                );
+                return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+        	
+//            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No About Us entry found", null);
         }
 
         AboutUs aboutUs = optional.get();
@@ -156,14 +215,31 @@ public class AdminServiceImpl implements AdminService {
         if (file != null && !file.isEmpty()) {
             String extension = getFileExtension(file.getOriginalFilename());
             if (!List.of("jpg", "jpeg", "png").contains(extension)) {
-                return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid file format", null);
+            	
+            	ErrorResponse error = new ErrorResponse(
+                        HttpStatus.BAD_REQUEST.value(),
+                        HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                        "Invalid file format"
+                    );
+                    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+            	
+//                return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid file format", null);
             }
             try {
                 if (aboutUs.getImage() != null) s3Service.deleteFile(aboutUs.getImage());
                 String imageUrl = s3Service.uploadFile(file, "about-us-images");
                 aboutUs.setImage(imageUrl);
             } catch (IOException e) {
-                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "File upload error", null);
+            	ErrorResponse error = new ErrorResponse(
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                        "File upload error"
+                    );
+                    return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+            	
+            	
+            	
+//                return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "File upload error", null);
             }
         }
 

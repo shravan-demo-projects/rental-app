@@ -7,9 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AdminService {
-    ResponseEntity<SuccessResponse> createContactUs(ContactUsDto contactUsDto);
-    ResponseEntity<SuccessResponse> updateContactUs(ContactUsDto contactUsDto);
-    ResponseEntity<SuccessResponse> deleteContactFormField(Long contactUsId, Long fieldId);
-    ResponseEntity<SuccessResponse> createAboutUs(AboutUsDto dto, MultipartFile file);
-    ResponseEntity<SuccessResponse> updateAboutUs(AboutUsDto dto, MultipartFile file);
+    ResponseEntity<?> createContactUs(ContactUsDto contactUsDto);
+    ResponseEntity<?> updateContactUs(ContactUsDto contactUsDto);
+    ResponseEntity<?> deleteContactFormField(Long contactUsId, Long fieldId);
+    ResponseEntity<?> createAboutUs(AboutUsDto dto, MultipartFile file);
+    ResponseEntity<?> updateAboutUs(AboutUsDto dto, MultipartFile file);
 }

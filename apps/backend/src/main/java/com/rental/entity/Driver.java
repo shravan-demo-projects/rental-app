@@ -52,15 +52,14 @@ public class Driver {
 
     private boolean isActive;
 
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
     @JsonManagedReference
     private List<DriverAvailability> driverAvailabilities;
 
     @JsonManagedReference
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
     private List<DriverUnavailability> driverUnavailabilities;
-
-
+    
 	public Long getId() {
 		return id;
 	}

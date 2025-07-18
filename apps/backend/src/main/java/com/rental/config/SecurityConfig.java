@@ -1,10 +1,15 @@
 package com.rental.config;
 
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.time.LocalDate;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -15,7 +20,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.cors.CorsConfigurationSource;
+
+import com.rental.dto.SuccessResponse;
 
 @Configuration
 @EnableWebSecurity
@@ -136,6 +145,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/return").hasAuthority("USER")
 
                 .requestMatchers(HttpMethod.PUT, "/rentals/{orderId}/details").hasAuthority("ADMIN")
+                
+                .requestMatchers(HttpMethod.GET, "/rentals/drivers/consolidated-available-slots").permitAll()
+                
+                .requestMatchers(HttpMethod.GET, "/rentals/driver/{driverId}/available-slots-range").permitAll()
                 
                 .requestMatchers(HttpMethod.POST, "/product/v1/checkout").hasAuthority("USER")
                 .requestMatchers(HttpMethod.GET, "/product/v1/success").permitAll()

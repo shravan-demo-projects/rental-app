@@ -150,6 +150,10 @@ public class SecurityConfig {
                 
                 .requestMatchers(HttpMethod.GET, "/rentals/driver/{driverId}/available-slots-range").permitAll()
                 
+                .requestMatchers(HttpMethod.GET, "/rentals/drivers/available-time-slots-range").permitAll()
+                
+                .requestMatchers(HttpMethod.GET, "/rentals/available-timings").permitAll()
+                
                 .requestMatchers(HttpMethod.POST, "/product/v1/checkout").hasAuthority("USER")
                 .requestMatchers(HttpMethod.GET, "/product/v1/success").permitAll()
                 .requestMatchers(HttpMethod.GET, "/product/v1/cancel").permitAll()

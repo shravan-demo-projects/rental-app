@@ -85,4 +85,12 @@ public interface RentalService {
     ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback);
 
     ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus);
+    
+    Map<LocalDate, List<Map<String, Object>>> getAllDriverAvailableTimeSlotsRange(LocalDate from, LocalDate to);
+
+    // NEW METHOD: Returns a flattened list of all available time slots (timings only)
+    List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to);
+
+
+
 }

@@ -1,6 +1,8 @@
 package com.rental.repository;
 
 import com.rental.entity.Driver;
+
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -20,7 +22,14 @@ public interface DriverRepository extends JpaRepository<Driver, Long>,
             String firstName, String lastName);
 
     List<Driver> findByIsActive(boolean isActive);
+    
+    
+    
 
+    @EntityGraph(attributePaths = {"driverAvailabilities", "driverUnavailabilities"})
+    List<Driver> findAll(); 
+    
+    
     List<Driver> findByPhoneNumberOrEmailOrLicenseNumberOrVehicleId(
             String phoneNumber,
             String email,
@@ -50,4 +59,8 @@ public interface DriverRepository extends JpaRepository<Driver, Long>,
            """)
     List<Driver> findAvailableDriversForPeriod(@Param("fromDate") LocalDate fromDate,
                                                @Param("toDate")   LocalDate toDate);
+    
+    
+    @Query("SELECT d FROM Driver d")
+    List<Driver> findAllDriversBasicData();
 }

@@ -1,88 +1,3 @@
-//package com.rental.controller;
-//import com.rental.dto.RentalOrderDTO;
-//import com.rental.dto.RentalOrderRequest;
-//import com.rental.dto.SuccessResponse;
-//import com.rental.service.RentalService;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.format.annotation.DateTimeFormat;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.*;
-//import jakarta.validation.Valid; // Ensure this import is correct for your Spring Boot version
-//import java.math.BigDecimal;
-//import java.time.LocalDate;
-//import java.util.List;
-//import java.util.Map;
-//
-//@RestController
-//@RequestMapping("/rentals")
-//public class RentalController {
-//
-//    @Autowired
-//    private RentalService rentalService;
-//
-//    @PostMapping("/initiate")
-//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid @RequestBody RentalOrderRequest request) {
-//        return rentalService.initiateRentalOrder(request);
-//    }
-//
-//    @GetMapping("/{orderId}")
-//    public ResponseEntity<RentalOrderDTO> getRentalOrderById(@PathVariable Long orderId) {
-//        return rentalService.getRentalOrderById(orderId);
-//    }
-//
-//    @GetMapping("/user/{userId}")
-//    public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(@PathVariable Long userId) {
-//        return rentalService.getRentalOrdersByUser(userId);
-//    }
-//
-//    @GetMapping
-//    public ResponseEntity<Map<String, Object>> getAllRentalOrders(
-//            @RequestParam(defaultValue = "0") int page,
-//            @RequestParam(defaultValue = "10") int size,
-//            @RequestParam(defaultValue = "id") String sortBy,
-//            @RequestParam(defaultValue = "asc") String direction,
-//            @RequestParam(required = false) String status,
-//            @RequestParam(required = false) Long userId,
-//            @RequestParam(required = false) Long driverId,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate rentalDate,
-//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate returnDate) {
-//        return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId, driverId, rentalDate, returnDate);
-//    }
-//   
-//    @PostMapping("/{orderId}/assign-driver/{driverId}")
-//    public ResponseEntity<String> assignDriverToOrder(@PathVariable Long orderId, @PathVariable Long driverId) {
-//        return rentalService.assignDriverToOrder(orderId, driverId);
-//    }
-//
-//    @PutMapping("/{orderId}/return")
-//    public ResponseEntity<String> returnRentalOrder(@PathVariable Long orderId) {
-//        return rentalService.returnRentalOrder(orderId);
-//    }
-//    
-//    @PutMapping("/{orderId}/details")
-//    public ResponseEntity<String> updateRentalDetails(
-//            @PathVariable Long orderId,
-//            @RequestParam(required = false) String damageReport,
-//            @RequestParam(required = false) BigDecimal lateFee,
-//            @RequestParam(required = false) String feedback) {
-//        return rentalService.updateRentalDetails(orderId, damageReport, lateFee, feedback);
-//    }
-//
-//    @PutMapping("/{orderId}/status")
-//    public ResponseEntity<String> updateRentalOrderStatus(@PathVariable Long orderId, @RequestParam String newStatus) {
-//        return rentalService.updateRentalOrderStatus(orderId, newStatus);
-//    }
-//    
-//    @GetMapping("/driver/{driverId}/available-slots")
-//    public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(
-//            @PathVariable Long driverId,
-//            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-//        return rentalService.getDriverAvailableTimeSlots(driverId, date);
-//    }
-//}
-
-
-//=======================NEW==============
 package com.rental.controller;
 import com.rental.dto.RentalOrderDTO;
 import com.rental.dto.RentalOrderRequest;
@@ -95,8 +10,15 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter; // Import DateTimeFormatter
+import java.util.Comparator; // Import Comparator
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set; // Import Set
+import java.util.TreeSet; // Import TreeSet
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/rentals")
@@ -104,6 +26,10 @@ public class RentalController {
 
     @Autowired
     private RentalService rentalService;
+
+    // Define a DateTimeFormatter for 12-hour format with AM/PM
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("hh:mm a");
+
 
     @PostMapping("/initiate")
     public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid @RequestBody RentalOrderRequest request) {
@@ -134,7 +60,6 @@ public class RentalController {
         return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId, driverId, rentalDate, returnDate);
     }
 
-    // NEW endpoint: Get consolidated available time slots across all drivers for a date range
     @GetMapping("/drivers/consolidated-available-slots")
     public ResponseEntity<SuccessResponse> getConsolidatedAvailableTimeSlots(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -142,8 +67,6 @@ public class RentalController {
         return rentalService.getConsolidatedAvailableTimeSlots(startDate, endDate);
     }
 
-    // This endpoint remains for specific driver's detailed schedule, possibly for admin or internal use.
-    // It's not part of the primary user selection flow described.
     @GetMapping("/driver/{driverId}/available-slots-range")
     public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(
             @PathVariable Long driverId,
@@ -151,8 +74,6 @@ public class RentalController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         return rentalService.getDriverAvailableTimeSlots(driverId, startDate, endDate);
     }
-
-    // This endpoint remains for manual/admin assignment or re-assignment
     @PostMapping("/{orderId}/assign-driver/{driverId}")
     public ResponseEntity<String> assignDriverToOrder(@PathVariable Long orderId, @PathVariable Long driverId) {
         return rentalService.assignDriverToOrder(orderId, driverId);
@@ -175,5 +96,49 @@ public class RentalController {
     @PutMapping("/{orderId}/status")
     public ResponseEntity<String> updateRentalOrderStatus(@PathVariable Long orderId, @RequestParam String newStatus) {
         return rentalService.updateRentalOrderStatus(orderId, newStatus);
+    }
+
+    @GetMapping("/drivers/available-time-slots-range")
+    public ResponseEntity<Map<String, Object>> getAvailableDriverSlotsRange(
+        @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+        @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        Map<LocalDate, List<Map<String, Object>>> slots = rentalService.getAllDriverAvailableTimeSlotsRange(from, to);
+        Map<String, Object> resp = new HashMap<>();
+        for (Map.Entry<LocalDate, List<Map<String, Object>>> e : slots.entrySet()) {
+            resp.put(e.getKey().toString(), e.getValue());
+        }
+        return ResponseEntity.ok(resp);
+    }
+
+    @GetMapping("/available-timings")
+    public ResponseEntity<List<String>> getAvailableDriverTimings( // Changed return type to List<String>
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+
+        List<Map<String, Object>> rawTimings = rentalService.getAllDriverAvailableTimings(fromDate, toDate);
+
+        // Use a TreeSet to automatically handle uniqueness and sorting
+        Set<String> uniqueFormattedSlots = new TreeSet<>(
+            (s1, s2) -> {
+                // Parse the time parts for comparison (e.g., "09:00 a.m." vs "10:00 a.m.")
+                // This custom comparator will sort by start time
+                LocalTime lt1 = LocalTime.parse(s1.substring(0, s1.indexOf(" - ")), TIME_FORMATTER);
+                LocalTime lt2 = LocalTime.parse(s2.substring(0, s2.indexOf(" - ")), TIME_FORMATTER);
+                return lt1.compareTo(lt2);
+            }
+        );
+
+        for (Map<String, Object> slot : rawTimings) {
+            LocalTime startTime = (LocalTime) slot.get("startTime");
+            LocalTime endTime = (LocalTime) slot.get("endTime");
+
+            // Format to "hh:mm a - hh:mm a"
+            String formattedSlot = startTime.format(TIME_FORMATTER) + " - " + endTime.format(TIME_FORMATTER);
+            uniqueFormattedSlots.add(formattedSlot);
+        }
+
+        // Convert the Set to a List for the final response
+        return ResponseEntity.ok(uniqueFormattedSlots.stream().collect(Collectors.toList()));
     }
 }

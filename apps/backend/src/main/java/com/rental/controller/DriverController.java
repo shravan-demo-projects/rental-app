@@ -3,6 +3,9 @@ package com.rental.controller;
 import com.rental.dto.*;
 import com.rental.service.DriverService;
 import jakarta.validation.Valid;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/drivers")
 public class DriverController {
+	
 
     @Autowired
     private DriverService driverService;
@@ -42,7 +46,7 @@ public class DriverController {
     public ResponseEntity<?> getAllDrivers() {
         return driverService.getAllDrivers();
     }
-
+    
     @GetMapping("/by-name")
     public ResponseEntity<SuccessResponse> getDriverByName(@RequestParam String name) {
         return driverService.getDriverByName(name);

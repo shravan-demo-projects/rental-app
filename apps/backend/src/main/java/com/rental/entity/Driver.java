@@ -5,6 +5,7 @@ import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -52,14 +53,21 @@ public class Driver {
 
     private boolean isActive;
 
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
-    @JsonManagedReference
-    private List<DriverAvailability> driverAvailabilities;
-
-    @JsonManagedReference
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
-    private List<DriverUnavailability> driverUnavailabilities;
+//    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
+//    @JsonManagedReference
+//    private List<DriverAvailability> driverAvailabilities;
+//
+//    @JsonManagedReference
+//    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
+//    private List<DriverUnavailability> driverUnavailabilities;
     
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DriverAvailability> driverAvailabilities = new ArrayList<>();
+
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DriverUnavailability> driverUnavailabilities = new ArrayList<>();
+
+
 	public Long getId() {
 		return id;
 	}
@@ -179,5 +187,7 @@ public class Driver {
 	public void setDriverUnavailabilities(List<DriverUnavailability> driverUnavailabilities) {
 		this.driverUnavailabilities = driverUnavailabilities;
 	}
+   
+    
     
 }

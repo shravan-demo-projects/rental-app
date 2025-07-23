@@ -178,6 +178,8 @@ public class SecurityConfig {
                 
                 .requestMatchers("/drivers/delivery-slots/unique-flat-labels").permitAll()
                 
+                .requestMatchers("/slot-config/current/slots").hasAuthority("ADMIN")
+                
                 
 
                 .anyRequest().authenticated()

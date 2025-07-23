@@ -28,7 +28,15 @@ public class DeliveryTimeSlot {
         this.slotLabel = slotLabel;
     }
 
-    public Long getId() {
+    public DeliveryTimeSlot(Long id, LocalTime startTime, LocalTime endTime, String slotLabel) {
+		super();
+		this.id = id;
+		this.startTime = startTime;
+		this.endTime = endTime;
+		this.slotLabel = slotLabel;
+	}
+
+	public Long getId() {
         return id;
     }
 

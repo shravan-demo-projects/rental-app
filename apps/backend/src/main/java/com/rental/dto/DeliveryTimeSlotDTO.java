@@ -25,7 +25,15 @@ public class DeliveryTimeSlotDTO {
         this.status = status;
         this.isAvailable = isAvailable;
     }
-    public String getSlotLabel() {
+    
+    
+    public DeliveryTimeSlotDTO(String slotLabel, LocalTime startTime, LocalTime endTime) {
+		super();
+		this.slotLabel = slotLabel;
+		this.startTime = startTime;
+		this.endTime = endTime;
+	}
+	public String getSlotLabel() {
         return slotLabel;
     }
 

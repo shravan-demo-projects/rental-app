@@ -65,4 +65,16 @@ public class DeliverySlotConfigController {
         logger.info("Successfully deleted delivery slot configuration with ID: {}", id);
         return ResponseBuilder.build(HttpStatus.OK, "Delivery slot configuration deleted successfully", id);
     }
+    
+ // DeliverySlotConfigController.java
+    @GetMapping("/current/slots")
+    public ResponseEntity<SuccessResponse> getSlotsForCurrentConfig() {
+        logger.info("Fetching delivery time slots for current config");
+        var slots = service.getSlotsForCurrentConfig();   // returns List<Map<String,String>> or List<DeliveryTimeSlotDTO>
+        logger.info("Returning {} slots for current config", slots.size());
+        return ResponseBuilder.build(HttpStatus.OK,
+                "Unique available delivery time slots retrieved successfully", slots);
+    }
+
+
 }

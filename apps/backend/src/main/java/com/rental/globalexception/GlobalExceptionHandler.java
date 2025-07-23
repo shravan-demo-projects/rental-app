@@ -786,5 +786,15 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(errorResponse, status);
     }
+    
+    @ExceptionHandler(WeeklyRateConfigNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleWeeklyRateConfigNotFound(WeeklyRateConfigNotFoundException ex) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(WeeklyRateConfigAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleWeeklyRateConfigAlreadyExists(WeeklyRateConfigAlreadyExistsException ex) {
+        return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }
 

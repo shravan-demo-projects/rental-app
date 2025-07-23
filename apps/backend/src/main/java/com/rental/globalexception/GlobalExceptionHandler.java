@@ -796,5 +796,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleWeeklyRateConfigAlreadyExists(WeeklyRateConfigAlreadyExistsException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
+    
+
+@ExceptionHandler(org.hibernate.LazyInitializationException.class)
+public ResponseEntity<ErrorResponse> handleLazyInit(org.hibernate.LazyInitializationException ex) {
+    logger.error("LazyInitializationException: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "A server error occurred while loading data. Please retry.");
+}
+
+@ExceptionHandler(org.hibernate.HibernateException.class)
+public ResponseEntity<ErrorResponse> handleHibernate(org.hibernate.HibernateException ex) {
+    logger.error("HibernateException: {}", ex.getMessage(), ex);
+    return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Database interaction failed. Please try again later.");
+}
+
 }
 

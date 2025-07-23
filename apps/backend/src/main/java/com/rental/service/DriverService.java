@@ -36,6 +36,55 @@
 //}
 
 //=========================
+//
+//package com.rental.service;
+//
+//import com.rental.dto.DriverDTO;
+//import com.rental.dto.SuccessResponse;
+//import com.rental.dto.UnavailabilityDTO;
+//import org.springframework.http.ResponseEntity;
+//
+//import java.time.LocalDate;
+//
+//public interface DriverService {
+//
+//    ResponseEntity<SuccessResponse> addDriver(DriverDTO dto);
+//
+//    ResponseEntity<SuccessResponse> updateDriver(Long id, DriverDTO dto);
+//
+//    ResponseEntity<SuccessResponse> deleteDriver(Long id);
+//
+//    ResponseEntity<?> getDriverById(Long id);
+//
+//    ResponseEntity<?> getAllDrivers();
+//
+//    ResponseEntity<SuccessResponse> getDriverByName(String name);
+//
+//    ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(String from, String to);
+//
+//    ResponseEntity<SuccessResponse> getDriversUnavailableOn(String date);
+//
+//    ResponseEntity<SuccessResponse> getDrivers(
+//            int page, int size, String sortBy, String direction,
+//            String name, String city, String state, String licenseType,
+//            Boolean active, String availableOn, String unavailableOn,
+//            String joiningDate, String licenseExpiryDate, Long vehicleId
+//    );
+//
+//    ResponseEntity<SuccessResponse> getAllUniqueAvailableDates();
+//
+//    ResponseEntity<SuccessResponse> addUnavailability(Long id, UnavailabilityDTO dto);
+//
+//    ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long id);
+//
+//    ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long id);
+//    
+//    
+//    ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate);
+//   
+//    ResponseEntity<SuccessResponse> getUniqueAvailableDeliverySlotLabels(LocalDate startDate, LocalDate endDate);
+//
+//}
 
 package com.rental.service;
 
@@ -45,51 +94,47 @@ import com.rental.dto.UnavailabilityDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface DriverService {
 
+    /* ===== CRUD ===== */
     ResponseEntity<SuccessResponse> addDriver(DriverDTO dto);
-
     ResponseEntity<SuccessResponse> updateDriver(Long id, DriverDTO dto);
-
     ResponseEntity<SuccessResponse> deleteDriver(Long id);
 
-    ResponseEntity<?> getDriverById(Long id);
+    /* ===== Fetch single / list ===== */
+    ResponseEntity<?> getDriverById(Long id);          // keeps “?” to mirror existing impl
+    ResponseEntity<?> getAllDrivers();                  // shallow list
 
-    ResponseEntity<?> getAllDrivers();
-
+    /* ===== Searches ===== */
     ResponseEntity<SuccessResponse> getDriverByName(String name);
-
     ResponseEntity<SuccessResponse> getDriversByAvailableDateRange(String from, String to);
-
     ResponseEntity<SuccessResponse> getDriversUnavailableOn(String date);
 
     ResponseEntity<SuccessResponse> getDrivers(
-            int page, int size, String sortBy, String direction,
-            String name, String city, String state, String licenseType,
-            Boolean active, String availableOn, String unavailableOn,
-            String joiningDate, String licenseExpiryDate, Long vehicleId
+            int page,
+            int size,
+            String sortBy,
+            String direction,
+            String name,
+            String city,
+            String state,
+            String licenseType,
+            Boolean active,
+            String availableOn,
+            String unavailableOn,
+            String joiningDate,
+            String licenseExpiryDate,
+            Long vehicleId
     );
 
-//    ResponseEntity<SuccessResponse> getAvailableDeliverySlotsForHomeDelivery(LocalDate startDate, LocalDate endDate);
-
+    /* ===== Availability / Unavailability ===== */
     ResponseEntity<SuccessResponse> getAllUniqueAvailableDates();
-
     ResponseEntity<SuccessResponse> addUnavailability(Long id, UnavailabilityDTO dto);
-
     ResponseEntity<SuccessResponse> getAvailableDatesForDriver(Long id);
-
     ResponseEntity<SuccessResponse> getActualAvailableDatesForDriver(Long id);
-    
-    // New method to return only available slot labels
-//    ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate);
 
-    
-    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate);
-    
-    
-    // New method for flat unique slot labels
+    /* ===== Delivery slot label helpers ===== */
+    ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate);
     ResponseEntity<SuccessResponse> getUniqueAvailableDeliverySlotLabels(LocalDate startDate, LocalDate endDate);
-
 }

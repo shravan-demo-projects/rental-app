@@ -12,11 +12,9 @@ public class AvailabilityDTO {
 
     @NotNull(message = "End date of availability is required.")
     private LocalDate availableTo;
-    
-    @NotNull(message = "Start time of availability is required.")
+   
     private LocalTime startTime;
 
-    @NotNull(message = "End time of availability is required.")
     private LocalTime endTime;
     
     

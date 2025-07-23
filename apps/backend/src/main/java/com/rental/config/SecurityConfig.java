@@ -163,6 +163,22 @@ public class SecurityConfig {
                 .requestMatchers("/weekly-rates/**").hasAuthority("ADMIN")
                 
                 .requestMatchers("/delivery-rates/**").hasAuthority("ADMIN")
+                
+                .requestMatchers(HttpMethod.POST, "/slot-config/create-config").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/slot-config/getallconfigs").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/slot-config/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/slot-config/{id}").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/slot-config/{id}").hasAuthority("ADMIN")
+                
+                .requestMatchers("/delivery-slots/generate").hasAuthority("ADMIN")
+                
+                .requestMatchers("/drivers/delivery-slots").permitAll()
+                
+                .requestMatchers("/drivers/delivery-slots/labels").permitAll()
+                
+                .requestMatchers("/drivers/delivery-slots/unique-flat-labels").permitAll()
+                
+                
 
                 .anyRequest().authenticated()
             )

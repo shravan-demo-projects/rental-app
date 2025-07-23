@@ -1,8 +1,8 @@
-//=======================================================NEW======================
 //
 //package com.rental.serviceimpl;
 //
 //import com.rental.dto.RentalOrderDTO;
+//
 //import com.rental.dto.RentalOrderRequest;
 //import com.rental.dto.ResponseBuilder;
 //import com.rental.dto.SuccessResponse;
@@ -11,884 +11,7 @@
 //import com.rental.enums.RentalStatus;
 //import com.rental.globalexception.DriverNotAvailableException;
 //import com.rental.globalexception.InsufficientStockException;
-//import com.rental.repository.*;
-//import com.rental.service.DeliveryAddressService;
-//import com.rental.service.EmailService;
-//import com.rental.service.RentalService;
-//import jakarta.persistence.criteria.Predicate;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.data.domain.Page;
-//import org.springframework.data.domain.PageRequest;
-//import org.springframework.data.domain.Pageable;
-//import org.springframework.data.domain.Sort;
-//import org.springframework.data.jpa.domain.Specification;
-//import org.springframework.http.HttpStatus;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.stereotype.Service;
-//import org.springframework.transaction.annotation.Transactional;
-//import java.math.BigDecimal;
-//import java.math.RoundingMode;
-//import java.time.LocalDate;
-//import java.time.LocalTime;
-//import java.time.temporal.ChronoUnit;
-//import java.util.ArrayList;
-//import java.util.Collections;
-//import java.util.Comparator;
-//import java.util.HashMap;
-//import java.util.List;
-//import java.util.Map;
-//import java.util.Optional;
-//import java.util.Set;
-//import java.util.stream.Collectors;
-//import java.util.TreeSet;
-//
-//@Service
-//public class RentalServiceImpl implements RentalService {
-//
-//    @Autowired
-//    private WeeklyRateRepository weeklyRateRepo;
-//
-//    @Autowired
-//    private CartItemRepository cartItemRepo;
-//
-//    @Autowired
-//    private UserRepository userRepo;
-//
-//    @Autowired
-//    private ProductRepository productRepo;
-//
-//    @Autowired
-//    private RentalOrderRepository rentalOrderRepo;
-//
-//    @Autowired
-//    private RentalOrderItemRepository rentalOrderItemRepo;
-//
-//    @Autowired
-//    private DeliveryAddressRepository deliveryAddressRepo;
-//
-//    @Autowired
-//    private DeliveryAddressService deliveryAddressService;
-//
-//    @Autowired
-//    private DriverRepository driverRepo;
-//
-//    @Autowired
-//    private StoreLocationRepository storeLocationRepo;
-//
-//    @Autowired
-//    private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
-//
-//    @Autowired
-//    private EmailService emailService;
-//
-//    @Autowired
-//    private CostManagementRepository costManagementRepo;
-//
-//    private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
-//    private static final double EARTH_RADIUS_MILES = 3958.8;
-//    
-//    
-// // Inside RentalServiceImpl
-//
-////    @Override
-////    @Transactional
-////    public ResponseEntity<Map<String, Object>> initiateRentalOrder(RentalOrderRequest request) {
-////        if (request.getUserId() == null) {
-////            Map<String, Object> errorResponse = new HashMap<>();
-////            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
-////            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
-////        }
-////
-////        User user = userRepo.findById(request.getUserId())
-////                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
-////
-////        List<CartItem> cartItems = cartItemRepo.findByUser(user);
-////
-////        if (cartItems.isEmpty()) {
-////            Map<String, Object> errorResponse = new HashMap<>();
-////            errorResponse.put("error", "Cart is empty. Cannot initiate an order.");
-////            return ResponseEntity.badRequest().body(errorResponse);
-////        }
-////
-////        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
-////        if (request.getRentalDate() == null || request.getReturnDate() == null ||
-////                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
-////            Map<String, Object> errorResponse = new HashMap<>();
-////            errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
-////            return ResponseEntity.badRequest().body(errorResponse);
-////        }
-////
-////        // Validate rental times
-////        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
-////            request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
-////            Map<String, Object> errorResponse = new HashMap<>();
-////            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
-////            return ResponseEntity.badRequest().body(errorResponse);
-////        }
-////
-////        for (CartItem item : cartItems) {
-////            Product product = item.getProduct();
-////            if (product.getAvailableQuantity() < item.getQuantity()) {
-////                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() +
-////                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
-////            }
-////        }
-////
-////        // --- Calculation Logic Start ---
-////        BigDecimal subtotalRentalCost = BigDecimal.ZERO;
-////        BigDecimal totalSecurityDeposit = BigDecimal.ZERO; // New variable to sum security deposits
-////        BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
-////
-////        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-////        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-////
-////        // Calculate base weekly rate for the entire rental duration
-////        BigDecimal applicableWeeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-////
-////        List<Map<String, Object>> rentalItemDetails = new ArrayList<>(); // To store details for each item
-////
-////        for (CartItem item : cartItems) {
-////            Product product = item.getProduct();
-////            BigDecimal itemRentalCost = applicableWeeklyRentalRate
-////                    .multiply(BigDecimal.valueOf(item.getQuantity()))
-////                    .setScale(2, RoundingMode.HALF_UP); // Scale here for individual item price
-////
-////            subtotalRentalCost = subtotalRentalCost.add(itemRentalCost);
-////
-////            // Add item details for response
-////            Map<String, Object> itemDetail = new HashMap<>();
-////            itemDetail.put("productId", product.getId());
-////            itemDetail.put("productName", product.getName());
-////            itemDetail.put("quantity", item.getQuantity());
-////            itemDetail.put("unitWeeklyRate", applicableWeeklyRentalRate.setScale(2, RoundingMode.HALF_UP)); // Rate per unit per week
-////            itemDetail.put("totalItemRentalCost", itemRentalCost); // Total cost for this item based on quantity and rental weeks
-////            rentalItemDetails.add(itemDetail);
-////        }
-////
-////        // Calculate total security deposit for all items
-////        totalSecurityDeposit = calculateSecurityDepositForCart(cartItems).setScale(2, RoundingMode.HALF_UP);
-////
-////        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
-////            if (request.getDeliveryAddressId() == null) {
-////                Map<String, Object> errorResponse = new HashMap<>();
-////                errorResponse.put("error", "Delivery address ID is required for home delivery.");
-////                return ResponseEntity.badRequest().body(errorResponse);
-////            }
-////            DeliveryAddress deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
-////                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
-////
-////            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-////                Map<String, Object> errorResponse = new HashMap<>();
-////                errorResponse.put("error", "Selected delivery address is outside the delivery range.");
-////                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-////            }
-////
-////            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress).setScale(2, RoundingMode.HALF_UP);
-////            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-////                Map<String, Object> errorResponse = new HashMap<>();
-////                errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-////                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-////            }
-////        }
-////
-////        // Calculate overall total cost
-////        BigDecimal overallTotalCost = subtotalRentalCost
-////                .add(totalSecurityDeposit)
-////                .add(currentDeliveryCharge)
-////                .setScale(2, RoundingMode.HALF_UP);
-////        // --- Calculation Logic End ---
-////
-////
-////        Map<String, Object> response = new HashMap<>();
-////        response.put("message", "Cart validated. Proceed to payment.");
-////        response.put("userId", user.getId());
-////        response.put("rentalDate", request.getRentalDate().toString());
-////        response.put("returnDate", request.getReturnDate().toString());
-////        response.put("rentalStartTime", request.getRentalStartTime().toString());
-////        response.put("rentalEndTime", request.getRentalEndTime().toString());
-////        response.put("deliveryOption", request.getDeliveryOption().name());
-////        response.put("deliveryAddressId", request.getDeliveryAddressId());
-////
-////        // --- Detailed Cost Breakdown for User ---
-////        response.put("summary", "Order Cost Breakdown");
-////        response.put("rentalPeriodDays", rentalDays);
-////        response.put("rentalPeriodWeeks", rentalWeeks); // This is helpful if weekly rates apply
-////        response.put("subtotalRentalCost", subtotalRentalCost); // Renamed for clarity
-////        response.put("securityDeposit", totalSecurityDeposit); // Renamed for clarity
-////        response.put("deliveryCharge", currentDeliveryCharge);
-////        response.put("estimatedTotalAmount", overallTotalCost); // Renamed for clarity
-////        response.put("itemRentalDetails", rentalItemDetails); // Details per item
-////
-////        return new ResponseEntity<>(response, HttpStatus.OK);
-////    }
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(RentalOrderRequest request) {
-//        if (request.getUserId() == null) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
-//        }
-//
-//        User user = userRepo.findById(request.getUserId())
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
-//
-//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
-//
-//        if (cartItems.isEmpty()) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Cart is empty. Cannot initiate an order.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//
-//        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
-//        if (request.getRentalDate() == null || request.getReturnDate() == null ||
-//                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//        // Validate rental times
-//        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
-//            request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//
-//        for (CartItem item : cartItems) {
-//            Product product = item.getProduct();
-//            if (product.getAvailableQuantity() < item.getQuantity()) {
-//                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() +
-//                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
-//            }
-//        }
-//        BigDecimal totalCost = BigDecimal.ZERO;
-//
-//        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-//        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-//
-//        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-//
-//        BigDecimal itemPrice=BigDecimal.ZERO;
-//        
-//        for (CartItem item : cartItems) {
-//           itemPrice = weeklyRentalRate
-//                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-//            totalCost = totalCost.add(itemPrice);
-//        }
-//
-//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-//        totalCost = totalCost.add(securityDeposit);
-//        
-//        BigDecimal currentDeliveryCharge=BigDecimal.ZERO;
-//        
-//        DeliveryAddress deliveryAddress =null;
-//
-//        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
-//            if (request.getDeliveryAddressId() == null) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Delivery address ID is required for home delivery.");
-//                return ResponseEntity.badRequest().body(errorResponse);
-//            }
-//             deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
-//                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
-//
-//            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Selected delivery address is outside the delivery range.");
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-//            }
-//
-//            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-//            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-//            }
-//            totalCost = totalCost.add(currentDeliveryCharge);
-//        }
-//        
-//        Map<String, Object> deliveryAddressDetails = new HashMap<>();
-//        deliveryAddressDetails.put("street", deliveryAddress.getStreet());
-//        deliveryAddressDetails.put("city", deliveryAddress.getCity());
-//        deliveryAddressDetails.put("state", deliveryAddress.getState());
-//        deliveryAddressDetails.put("zipCode", deliveryAddress.getZipCode());
-//        
-//        List<WeeklyRate> weeklyRates = weeklyRateRepo.findAll().stream()
-//                .filter(rate -> rate.getWeek() <= rentalWeeks)
-//                .sorted(Comparator.comparingInt(WeeklyRate::getWeek))
-//                .collect(Collectors.toList());
-//
-//       List<Map<String, Object>> weeklyRateBreakdown = weeklyRates.stream()
-//                                                       .map(rate -> {
-//       Map<String, Object> rateMap = new HashMap<>();
-//                                     rateMap.put("weekNumber", rate.getWeek());
-//                                     rateMap.put("rate", rate.getRate().setScale(2, RoundingMode.HALF_UP));
-//                                     return rateMap;
-//                                                  })
-//                                     .collect(Collectors.toList());
-//       
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("securityDeposit", securityDeposit);
-//        response.put("deliveryCharge",currentDeliveryCharge);
-//        response.put("rentalDate", request.getRentalDate().toString());
-//        response.put("returnDate", request.getReturnDate().toString());
-//        response.put("rentalStartTime", request.getRentalStartTime().toString());
-//        response.put("rentalEndTime", request.getRentalEndTime().toString());
-//        response.put("weeklyRateBreakdown", weeklyRateBreakdown);
-//        response.put("rentalWeeks", rentalWeeks);
-//        response.put("totalweeklyRentalRate",itemPrice);
-//        response.put("deliveryOption", request.getDeliveryOption().name());
-//        response.put("deliveryAddress", deliveryAddressDetails);
-//        response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
-//        response.put("message", "Proceed to payment");
-//
-//        return new ResponseEntity<>(response, HttpStatus.OK);
-//    }
-//    
-//    @Override
-//    @Transactional
-//    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
-//            Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
-//            LocalDate rentalDate, LocalDate returnDate, LocalTime rentalStartTime, LocalTime rentalEndTime, // Added times
-//            DeliveryOption deliveryOption, Long deliveryAddressId
-//    ) {
-//        if (userId == null) {
-//            throw new RuntimeException("User ID is required to create an order after payment. Please log in.");
-//        }
-//
-//        User user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
-//
-//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
-//
-//        if (cartItems.isEmpty()) {
-//            throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
-//        }
-//        BigDecimal calculatedTotalCost = BigDecimal.ZERO;
-//
-//        long rentalDays = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
-//        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-//
-//        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-//
-//        for (CartItem item : cartItems) {
-//            Product product = item.getProduct();
-//            if (product.getAvailableQuantity() < item.getQuantity()) {
-//                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() + ". Manual intervention/refund required.");
-//            }
-//
-//            BigDecimal itemPrice = weeklyRentalRate
-//                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-//            calculatedTotalCost = calculatedTotalCost.add(itemPrice);
-//        }
-//
-//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-//        calculatedTotalCost = calculatedTotalCost.add(securityDeposit);
-//
-//        DeliveryAddress deliveryAddress = null;
-//        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
-//            if (deliveryAddressId == null) {
-//                throw new RuntimeException("Delivery address ID is required for home delivery.");
-//            }
-//            deliveryAddress = deliveryAddressRepo.findById(deliveryAddressId)
-//                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + deliveryAddressId));
-//            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-//                throw new RuntimeException("Selected delivery address is outside the delivery range.");
-//            }
-//
-//            BigDecimal currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-//            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-//                throw new RuntimeException("Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-//            }
-//
-//            calculatedTotalCost = calculatedTotalCost.add(currentDeliveryCharge);
-//        }
-//        if (amountPaid.compareTo(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP)) != 0) {
-//            System.err.println("Amount paid mismatch! Expected: " + calculatedTotalCost.setScale(2, RoundingMode.HALF_UP) + ", Received: " + amountPaid);
-//            throw new RuntimeException("Payment amount mismatch. Please contact support.");
-//        }
-//        RentalOrder order = new RentalOrder();
-//        order.setUser(user);
-//        order.setDeliveryAddress(deliveryAddress);
-//        order.setRentalDate(rentalDate);
-//        order.setReturnDate(returnDate);
-//        order.setRentalStartTime(rentalStartTime);
-//        order.setRentalEndTime(rentalEndTime);
-//        order.setTotalCost(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP));
-//        order.setDeliveryOption(deliveryOption);
-//        order.setStripeSessionId(stripeSessionId);
-//        order.setStripePaymentIntentId(stripePaymentIntentId);
-//        order.setRentalStatus(RentalStatus.PAYMENT_SUCCESSFUL);
-//        order.setSecurityDeposit(securityDeposit);
-//
-//        rentalOrderRepo.save(order);
-//
-//        List<Map<String, Object>> emailOrderItems = new ArrayList<>();
-//
-//        for (CartItem item : cartItems) {
-//            Product product = productRepo.findById(item.getProduct().getId())
-//                    .orElseThrow(() -> new RuntimeException("Product not found."));
-//
-//            product.setAvailableQuantity(product.getAvailableQuantity() - item.getQuantity());
-//            productRepo.save(product);
-//
-//            RentalOrderItem orderItem = new RentalOrderItem();
-//            orderItem.setRentalOrder(order);
-//            orderItem.setProduct(product);
-//            orderItem.setQuantity(item.getQuantity());
-//
-//            BigDecimal itemPrice = weeklyRentalRate
-//                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-//
-//            orderItem.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
-//            rentalOrderItemRepo.save(orderItem);
-//
-//            Map<String, Object> itemDetails = new HashMap<>();
-//            itemDetails.put("productName", product.getName());
-//            itemDetails.put("quantity", item.getQuantity());
-//            itemDetails.put("rentalPrice", weeklyRentalRate.setScale(2, RoundingMode.HALF_UP));
-//            itemDetails.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
-//            emailOrderItems.add(itemDetails);
-//        }
-//        cartItemRepo.deleteByUser(order.getUser());
-//
-//        if (order.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
-//            try {
-//                assignAvailableDriverAutomatically(order, order.getRentalDate(), order.getReturnDate(), order.getRentalStartTime(), order.getRentalEndTime());
-//                order.setRentalStatus(RentalStatus.CONFIRMED);
-//            } catch (DriverNotAvailableException e) {
-//                order.setRentalStatus(RentalStatus.PENDING_DISPATCH);
-//                System.err.println("No driver assigned automatically for order " + order.getId() + ": " + e.getMessage());
-//            }
-//        } else {
-//            order.setRentalStatus(RentalStatus.CONFIRMED);
-//        }
-//        rentalOrderRepo.save(order);
-//        try {
-//            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailOrderItems);
-//        } catch (Exception e) {
-//            System.err.println("Failed to send order confirmation email for order " + order.getId() + ": " + e.getMessage());
-//        }
-//        Map<String, Object> result = new HashMap<>();
-//        result.put("orderId", order.getId());
-//        result.put("status", order.getRentalStatus().name());
-//        result.put("securityDeposit", securityDeposit);
-//        return result;
-//    }
-//
-//    private void assignAvailableDriverAutomatically(RentalOrder order, LocalDate rentalDate, LocalDate returnDate, LocalTime rentalStartTime, LocalTime rentalEndTime) {
-//       
-//        List<Driver> candidateDrivers = driverRepo.findAvailableDriversForPeriod(rentalDate, returnDate);
-//
-//        for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//            final LocalDate currentDate = date;
-//            candidateDrivers = candidateDrivers.stream()
-//                    .filter(driver -> isDriverAvailableAtTime(driver, currentDate, rentalStartTime, rentalEndTime))
-//                    .collect(Collectors.toList());
-//            if (candidateDrivers.isEmpty()) {
-//                throw new DriverNotAvailableException("No available drivers found for the period with required time slots: " + rentalDate + " " + rentalStartTime + " to " + returnDate + " " + rentalEndTime);
-//            }
-//        }
-//
-//        if (candidateDrivers.isEmpty()) {
-//            throw new DriverNotAvailableException("No available drivers found for the period with required time slots: " + rentalDate + " " + rentalStartTime + " to " + returnDate + " " + rentalEndTime);
-//        }
-//        Driver assignedDriver = candidateDrivers.get(0);
-//        order.setDriver(assignedDriver);
-//        System.out.println("Automated: Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
-//    }
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> assignDriverToOrder(Long orderId, Long driverId) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        if (order.getDeliveryOption() != DeliveryOption.HOME_DELIVERY) {
-//            return ResponseEntity.badRequest().body("Driver assignment is only applicable for HOME_DELIVERY orders.");
-//        }
-//        Driver driver = driverRepo.findById(driverId)
-//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-//
-//        LocalDate rentalDate = order.getRentalDate();
-//        LocalDate returnDate = order.getReturnDate();
-//        LocalTime rentalStartTime = order.getRentalStartTime();
-//        LocalTime rentalEndTime = order.getRentalEndTime();
-//
-//        boolean driverTrulyAvailable = true;
-//        for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//            if (!isDriverAvailableAtTime(driver, date, rentalStartTime, rentalEndTime)) {
-//                driverTrulyAvailable = false;
-//                break;
-//            }
-//        }
-//
-//        if (!driverTrulyAvailable) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
-//                    order.getRentalDate() + " " + order.getRentalStartTime() + " to " + order.getReturnDate() + " " + order.getRentalEndTime() + ") with the specified time slots.");
-//        }
-//
-//        order.setDriver(driver);
-//        if (order.getRentalStatus() == RentalStatus.PENDING_DISPATCH) {
-//            order.setRentalStatus(RentalStatus.CONFIRMED);
-//        }
-//        rentalOrderRepo.save(order);
-//        return ResponseEntity.ok("Driver " + driver.getFirstName() + " (ID: " + driverId + ") assigned to order " + orderId + " successfully.");
-//    }
-//
-//    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime requiredStartTime, LocalTime requiredEndTime) {
-//        boolean hasGeneralAvailability = driver.getDriverAvailabilities().stream()
-//                .anyMatch(av -> (!date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())) &&
-//                                (requiredStartTime.isAfter(av.getStartTime()) || requiredStartTime.equals(av.getStartTime())) &&
-//                                (requiredEndTime.isBefore(av.getEndTime()) || requiredEndTime.equals(av.getEndTime()))
-//                );
-//
-//        if (!hasGeneralAvailability) {
-//            return false;
-//        }
-//        boolean hasUnavailabilityOverlap = driver.getDriverUnavailabilities().stream()
-//                .anyMatch(un -> !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo()) &&
-//                        (
-//                            (un.getUnavailableFromTime() == null && un.getUnavailableToTime() == null) ||
-//                            (
-//                                (requiredStartTime.isBefore(un.getUnavailableToTime()) || requiredStartTime.equals(un.getUnavailableToTime())) &&
-//                                (requiredEndTime.isAfter(un.getUnavailableFromTime()) || requiredEndTime.equals(un.getUnavailableFromTime()))
-//                            )
-//                        )
-//                );
-//
-//        return !hasUnavailabilityOverlap;
-//    }
-//    public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(Long driverId, LocalDate date) {
-//        Driver driver = driverRepo.findById(driverId)
-//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-//
-//        Set<LocalTime> availableTimes = new TreeSet<>();
-//        LocalTime startOfDay = LocalTime.MIDNIGHT;
-//        LocalTime endOfDay = LocalTime.MAX.truncatedTo(ChronoUnit.MINUTES);
-//
-//        for (LocalTime time = startOfDay; time.isBefore(endOfDay); time = time.plusMinutes(30)) {
-//            availableTimes.add(time);
-//        }
-//        Set<LocalTime> filteredByAvailability = new TreeSet<>();
-//        for (DriverAvailability av : driver.getDriverAvailabilities()) {
-//            if (!date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())) {
-//                LocalTime currentBlockStart = av.getStartTime();
-//                while (currentBlockStart.isBefore(av.getEndTime()) || currentBlockStart.equals(av.getEndTime())) {
-//                    if (availableTimes.contains(currentBlockStart)) {
-//                        filteredByAvailability.add(currentBlockStart);
-//                    }
-//                    currentBlockStart = currentBlockStart.plusMinutes(30);
-//                }
-//            }
-//        }
-//        if (filteredByAvailability.isEmpty()) {
-//            return ResponseBuilder.build(HttpStatus.OK, "No general availability found for this date.", Collections.emptyList());
-//        }
-//        for (DriverUnavailability un : driver.getDriverUnavailabilities()) {
-//            if (!date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo())) {
-//                if (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null) {
-//                    return ResponseBuilder.build(HttpStatus.OK, "Driver is unavailable all day on " + date, Collections.emptyList());
-//                } else {
-//                    LocalTime currentBlockStart = un.getUnavailableFromTime().truncatedTo(ChronoUnit.MINUTES);
-//                    LocalTime unavailableEnd = un.getUnavailableToTime().truncatedTo(ChronoUnit.MINUTES);
-//                    while (currentBlockStart.isBefore(unavailableEnd) || currentBlockStart.equals(unavailableEnd)) {
-//                        filteredByAvailability.remove(currentBlockStart);
-//                        currentBlockStart = currentBlockStart.plusMinutes(30);
-//                    }
-//                }
-//            }
-//        }
-//        List<Map<String, LocalTime>> consolidatedSlots = new ArrayList<>();
-//        if (filteredByAvailability.isEmpty()) {
-//            return ResponseBuilder.build(HttpStatus.OK, "No available slots found for this date.", Collections.emptyList());
-//        }
-//
-//        List<LocalTime> sortedAvailableTimes = new ArrayList<>(filteredByAvailability);
-//        LocalTime currentRangeStart = sortedAvailableTimes.get(0);
-//        LocalTime currentRangeEnd = sortedAvailableTimes.get(0).plusMinutes(30);
-//
-//        for (int i = 1; i < sortedAvailableTimes.size(); i++) {
-//            LocalTime nextSlot = sortedAvailableTimes.get(i);
-//            if (nextSlot.equals(currentRangeEnd)) {
-//                currentRangeEnd = nextSlot.plusMinutes(30);
-//            } else {
-//                Map<String, LocalTime> range = new HashMap<>();
-//                range.put("startTime", currentRangeStart);
-//                range.put("endTime", currentRangeEnd);
-//                consolidatedSlots.add(range);
-//
-//                currentRangeStart = nextSlot;
-//                currentRangeEnd = nextSlot.plusMinutes(30);
-//            }
-//        }
-//        Map<String, LocalTime> lastRange = new HashMap<>();
-//        lastRange.put("startTime", currentRangeStart);
-//        lastRange.put("endTime", currentRangeEnd);
-//        consolidatedSlots.add(lastRange);
-//
-//        return ResponseBuilder.build(HttpStatus.OK, "Available time slots retrieved for driver on " + date, consolidatedSlots);
-//    }
-//
-//
-//    @Override
-//    public ResponseEntity<RentalOrderDTO> getRentalOrderById(Long orderId) {
-//        return rentalOrderRepo.findById(orderId)
-//                .map(this::mapEntityToDto)
-//                .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
-//                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
-//    }
-//    @Override
-//    public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(Long userId) {
-//        User user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
-//        List<RentalOrder> orders = rentalOrderRepo.findByUser(user);
-//        List<RentalOrderDTO> dtos = orders.stream()
-//                .map(this::mapEntityToDto)
-//                .collect(Collectors.toList());
-//        return ResponseEntity.ok(dtos);
-//    }
-//    @Override
-//    public ResponseEntity<Map<String, Object>> getAllRentalOrders(
-//            int page, int size, String sortBy, String direction,
-//            String status, Long userId, Long driverId, LocalDate rentalDate, LocalDate returnDate) {
-//        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
-//        Pageable pageable = PageRequest.of(page, size, sort);
-//        Specification<RentalOrder> spec = (root, query, cb) -> {
-//            List<Predicate> predicates = new ArrayList<>();
-//            if (status != null && !status.isEmpty()) {
-//                predicates.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
-//            }
-//            if (userId != null) {
-//                predicates.add(cb.equal(root.get("user").get("id"), userId));
-//            }
-//            if (driverId != null) {
-//                predicates.add(cb.equal(root.get("driver").get("id"), driverId));
-//            }
-//            if (rentalDate != null) {
-//                predicates.add(cb.greaterThanOrEqualTo(root.get("rentalDate"), rentalDate));
-//            }
-//            if (returnDate != null) {
-//                predicates.add(cb.lessThanOrEqualTo(root.get("returnDate"), returnDate));
-//            }
-//
-//            return cb.and(predicates.toArray(new Predicate[0]));
-//        };
-//        Page<RentalOrder> rentalOrderPage = rentalOrderRepo.findAll(spec, pageable);
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("orders", rentalOrderPage.getContent().stream()
-//                .map(this::mapEntityToDto)
-//                .collect(Collectors.toList()));
-//        response.put("currentPage", rentalOrderPage.getNumber());
-//        response.put("totalItems", rentalOrderPage.getTotalElements());
-//        response.put("totalPages", rentalOrderPage.getTotalPages());
-//
-//        return new ResponseEntity<>(response, HttpStatus.OK);
-//    }
-//    @Override
-//    public ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        try {
-//            RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
-//            order.setRentalStatus(status);
-//            rentalOrderRepo.save(order);
-//            return ResponseEntity.ok("Rental order status updated to " + newStatus);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.badRequest().body("Invalid status: " + newStatus + ". Valid statuses are: " +
-//                    java.util.Arrays.toString(RentalStatus.values()));
-//        }
-//    }
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> returnRentalOrder(Long orderId) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//
-//        if (order.getRentalStatus() == RentalStatus.RETURNED) {
-//            return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
-//        }
-//        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
-//        BigDecimal lateFee = calculateLateFee(order);
-//        order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-//        order.setRentalStatus(RentalStatus.RETURNED);
-//        rentalOrderRepo.save(order);
-//        List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
-//        for (RentalOrderItem item : orderItems) {
-//            Product product = item.getProduct();
-//            product.setAvailableQuantity(product.getAvailableQuantity() + item.getQuantity());
-//            productRepo.save(product);
-//        }
-//        String responseMessage = "Rental order " + orderId + " returned successfully.";
-//        if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
-//            responseMessage += " A late fee of $" + lateFee.setScale(2, RoundingMode.HALF_UP) + " has been applied.";
-//        }
-//        return ResponseEntity.ok(responseMessage);
-//    }
-//    @Override
-//    public ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        if (damageReport != null) {
-//            order.setDamageReport(damageReport);
-//        }
-//        if (lateFee != null) {
-//            order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-//        }
-//        if (feedback != null) {
-//            order.setFeedback(feedback);
-//        }
-//        rentalOrderRepo.save(order);
-//        return ResponseEntity.ok("Rental order details updated successfully for order " + orderId + ".");
-//    }
-//    private BigDecimal calculateLateFee(RentalOrder order) {
-//        if (order.getActualReturnDate() == null || order.getActualReturnDate().isBefore(order.getReturnDate())) {
-//            return BigDecimal.ZERO;
-//        }
-//        long daysLate = ChronoUnit.DAYS.between(order.getReturnDate(), order.getActualReturnDate());
-//        if (daysLate <= 0) {
-//            return BigDecimal.ZERO;
-//        }
-//        long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
-//        if (weeksLate == 0 && daysLate > 0) {
-//            weeksLate = 1; // If less than a full week late, still charge for a week's worth of late fees
-//        }
-//        long originalRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
-//        long originalRentalWeeks = (long) Math.ceil((double) originalRentalDays / 7.0);
-//        BigDecimal baseWeeklyRentalRate = calculateWeeklyRentalRate(originalRentalWeeks);
-//
-//
-//        BigDecimal totalBaseCostPerWeek = BigDecimal.ZERO;
-//        for (RentalOrderItem item : rentalOrderItemRepo.findByRentalOrder(order)) {
-//            totalBaseCostPerWeek = totalBaseCostPerWeek.add(
-//                    baseWeeklyRentalRate.multiply(BigDecimal.valueOf(item.getQuantity()))
-//            );
-//        }
-//        return totalBaseCostPerWeek.multiply(BigDecimal.valueOf(weeksLate))
-//                .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
-//                .setScale(2, RoundingMode.HALF_UP);
-//    }
-//    private RentalOrderDTO mapEntityToDto(RentalOrder rentalOrder) {
-//        RentalOrderDTO dto = new RentalOrderDTO();
-//        dto.setId(rentalOrder.getId());
-//        dto.setUserId(rentalOrder.getUser() != null ? rentalOrder.getUser().getId() : null);
-//        dto.setDeliveryAddressId(rentalOrder.getDeliveryAddress() != null ? rentalOrder.getDeliveryAddress().getId() : null);
-//        dto.setDriverId(rentalOrder.getDriver() != null ? rentalOrder.getDriver().getId() : null);
-//        dto.setRentalDate(rentalOrder.getRentalDate());
-//        dto.setReturnDate(rentalOrder.getReturnDate());
-//        dto.setRentalStartTime(rentalOrder.getRentalStartTime()); 
-//        dto.setRentalEndTime(rentalOrder.getRentalEndTime()); 
-//        dto.setActualReturnDate(rentalOrder.getActualReturnDate());
-//        dto.setDeliveryOption(rentalOrder.getDeliveryOption());
-//        dto.setTotalCost(rentalOrder.getTotalCost());
-//        dto.setDeliveryStatus(rentalOrder.getRentalStatus());
-//        dto.setDamageReport(rentalOrder.getDamageReport());
-//        dto.setLateFee(rentalOrder.getLateFee());
-//        dto.setFeedback(rentalOrder.getFeedback());
-//        dto.setSecurityDeposit(rentalOrder.getSecurityDeposit());
-//
-//        List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(rentalOrder);
-//        dto.setOrderItems(items.stream()
-//                .map(item -> new RentalOrderDTO.OrderItemDTO(
-//                        item.getProduct().getId(),
-//                        item.getQuantity(),
-//                        item.getRentalPrice()
-//                ))
-//                .collect(Collectors.toList()));
-//
-//        return dto;
-//    }
-//    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
-//        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
-//        if (storeLocations.isEmpty()) {
-//            return BigDecimal.ZERO;
-//        }
-//        Optional<StoreLocation> nearestStore = storeLocations.stream()
-//                .min(Comparator.comparingDouble(store ->
-//                        calculateDistance(store.getLatitude(), store.getLongitude(), deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
-//                ));
-//
-//        if (nearestStore.isEmpty()) {
-//            return BigDecimal.valueOf(-1);
-//        }
-//
-//        double distance = calculateDistance(
-//                nearestStore.get().getLatitude(), nearestStore.get().getLongitude(),
-//                deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
-//        );
-//
-//        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
-//                .filter(rate -> distance <= rate.getMaxMiles())
-//                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
-//
-//        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
-//    }
-//    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
-//        double rLat1 = Math.toRadians(lat1);
-//        double rLon1 = Math.toRadians(lon1);
-//        double rLat2 = Math.toRadians(lat2.doubleValue());
-//        double rLon2 = Math.toRadians(lon2.doubleValue());
-//
-//        double dLat = rLat2 - rLat1;
-//        double dLon = rLon2 - rLon1;
-//
-//        double a = Math.pow(Math.sin(dLat / 2), 2) +
-//                Math.cos(rLat1) * Math.cos(rLat2) *
-//                Math.pow(Math.sin(dLon / 2), 2);
-//
-//        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-//
-//        return EARTH_RADIUS_MILES * c;
-//    }
-//    private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
-//        return weeklyRateRepo.findAll().stream()
-//                .filter(rate -> rate.getWeek() <= rentalWeeks)
-//                .map(WeeklyRate::getRate)
-//                .reduce(BigDecimal.ZERO, BigDecimal::add);
-//    }
-//    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
-//        Set<String> productCategories = cartItems.stream()
-//                .map(item -> item.getProduct().getCategory())
-//                .collect(Collectors.toSet());
-//
-//        BigDecimal totalSecurityDeposit = BigDecimal.ZERO;
-//        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
-//        if (costConfigurations.isEmpty()) {
-//            System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
-//            return BigDecimal.ZERO;
-//        }
-//        for (String category : productCategories) {
-//            Optional<CostManagement> config = costConfigurations.stream()
-//                    .filter(c -> c.getCategory().equalsIgnoreCase(category))
-//                    .findFirst();
-//
-//            BigDecimal categoryDeposit = config.map(CostManagement::getSecurityDeposit).orElse(BigDecimal.ZERO);
-//            totalSecurityDeposit = totalSecurityDeposit.add(categoryDeposit);
-//        }
-//        return totalSecurityDeposit;
-//    }
-//}
-
-
-//================================NEW=============================
-
-
-//package com.rental.serviceimpl;
-//
-//import com.rental.dto.RentalOrderDTO;
-//import com.rental.dto.RentalOrderRequest;
-//import com.rental.dto.ResponseBuilder;
-//import com.rental.dto.SuccessResponse;
-//import com.rental.entity.*;
-//import com.rental.enums.DeliveryOption;
-//import com.rental.enums.RentalStatus;
-//import com.rental.globalexception.DriverNotAvailableException;
-//import com.rental.globalexception.InsufficientStockException;
+//import com.rental.globalexception.InvalidDeliverySlotConfigException;
 //import com.rental.repository.*;
 //import com.rental.service.DeliveryAddressService;
 //import com.rental.service.EmailService;
@@ -908,1027 +31,24 @@
 //import org.springframework.http.ResponseEntity;
 //import org.springframework.stereotype.Service;
 //import org.springframework.transaction.annotation.Transactional;
-//import java.math.BigDecimal;
-//import java.math.RoundingMode;
-//import java.time.LocalDate;
-//import java.time.LocalTime;
-//import java.time.temporal.ChronoUnit;
-//import java.util.*;
-//import java.util.stream.Collectors;
-//
-//@Service
-//public class RentalServiceImpl implements RentalService {
-//	
-//	private static final Logger log=LoggerFactory.getLogger(RentalServiceImpl.class);
-//	
-//	@Autowired
-//	private DriverAvailabilityRepository driverAvailabilityRepo;
-//	
-//	@Autowired
-//	private DriverUnavailabilityRepository driverUnavailabilityRepo;
-//
-//    @Autowired
-//    private WeeklyRateRepository weeklyRateRepo;
-//
-//    @Autowired
-//    private CartItemRepository cartItemRepo;
-//
-//    @Autowired
-//    private UserRepository userRepo;
-//
-//    @Autowired
-//    private ProductRepository productRepo;
-//
-//    @Autowired
-//    private RentalOrderRepository rentalOrderRepo;
-//
-//    @Autowired
-//    private RentalOrderItemRepository rentalOrderItemRepo;
-//
-//    @Autowired
-//    private DeliveryAddressRepository deliveryAddressRepo;
-//
-//    @Autowired
-//    private DeliveryAddressService deliveryAddressService;
-//
-//    @Autowired
-//    private DriverRepository driverRepo;
-//
-//    @Autowired
-//    private StoreLocationRepository storeLocationRepo;
-//
-//    @Autowired
-//    private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
-//
-//    @Autowired
-//    private EmailService emailService;
-//
-//    @Autowired
-//    private CostManagementRepository costManagementRepo;
-//
-//    private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
-//    private static final double EARTH_RADIUS_MILES = 3958.8;
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(RentalOrderRequest request) {
-//        if (request.getUserId() == null) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
-//        }
-//
-//        User user = userRepo.findById(request.getUserId())
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
-//
-//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
-//
-//        if (cartItems.isEmpty()) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Cart is empty. Cannot initiate an order.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
-//        if (request.getRentalDate() == null || request.getReturnDate() == null ||
-//                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
-//                request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
-//            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
-//            return ResponseEntity.badRequest().body(errorResponse);
-//        }
-//
-//        for (CartItem item : cartItems) {
-//            Product product = item.getProduct();
-//            if (product.getAvailableQuantity() < item.getQuantity()) {
-//                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() +
-//                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
-//            }
-//        }
-//        BigDecimal totalCost = BigDecimal.ZERO;
-//
-//        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-//        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-//
-//        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-//
-//        BigDecimal itemPrice = BigDecimal.ZERO;
-//       
-//        int quantity = 0;
-//
-//        for (CartItem item : cartItems) {
-//            int itemQty = item.getQuantity();
-//            quantity += itemQty;
-//
-//            BigDecimal productTotal = weeklyRentalRate.multiply(BigDecimal.valueOf(itemQty));
-//            itemPrice = itemPrice.add(productTotal);
-//        }
-//
-//        totalCost = totalCost.add(itemPrice);
-//
-//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-//        totalCost = totalCost.add(securityDeposit);
-//
-//        BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
-//
-//        DeliveryAddress deliveryAddress = null;
-//
-//        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
-//            if (request.getDeliveryAddressId() == null) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Delivery address ID is required for home delivery.");
-//                return ResponseEntity.badRequest().body(errorResponse);
-//            }
-//            deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
-//                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
-//
-//            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Selected delivery address is outside the delivery range.");
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-//            }
-//
-//            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-//            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-//                Map<String, Object> errorResponse = new HashMap<>();
-//                errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-//                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-//            }
-//            totalCost = totalCost.add(currentDeliveryCharge);
-//        }
-//
-//        Map<String, Object> deliveryAddressDetails = new HashMap<>();
-//        if (deliveryAddress != null) {
-//            deliveryAddressDetails.put("street", deliveryAddress.getStreet());
-//            deliveryAddressDetails.put("city", deliveryAddress.getCity());
-//            deliveryAddressDetails.put("state", deliveryAddress.getState());
-//            deliveryAddressDetails.put("zipCode", deliveryAddress.getZipCode());
-//        }
-//
-//        List<WeeklyRate> weeklyRates = weeklyRateRepo.findAll().stream()
-//                .filter(rate -> rate.getWeek() <= rentalWeeks)
-//                .sorted(Comparator.comparingInt(WeeklyRate::getWeek))
-//                .collect(Collectors.toList());
-//
-//        List<Map<String, Object>> weeklyRateBreakdown = weeklyRates.stream()
-//                .map(rate -> {
-//                    Map<String, Object> rateMap = new HashMap<>();
-//                    rateMap.put("weekNumber", rate.getWeek());
-//                    rateMap.put("rate", rate.getRate().setScale(2, RoundingMode.HALF_UP));
-//                    return rateMap;
-//                })
-//                .collect(Collectors.toList());
-//
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
-//        response.put("deliveryCharge", currentDeliveryCharge.setScale(2, RoundingMode.HALF_UP));
-//        response.put("rentalDate", request.getRentalDate().toString());
-//        response.put("returnDate", request.getReturnDate().toString());
-//        response.put("rentalStartTime", request.getRentalStartTime().toString());
-//        response.put("rentalEndTime", request.getRentalEndTime().toString());
-//        response.put("weeklyRateBreakdown", weeklyRateBreakdown);
-//        response.put("rentalWeeks", rentalWeeks);
-//        response.put("totalweeklyRentalRate", itemPrice.setScale(2, RoundingMode.HALF_UP));
-//        response.put("Quantity",quantity);
-//        response.put("deliveryOption", request.getDeliveryOption().name());
-//        response.put("deliveryAddress", deliveryAddressDetails);
-//        response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
-//        response.put("message", "Proceed to payment");
-//
-//        return new ResponseEntity<>(response, HttpStatus.OK);
-//    }
-//
-//    @Override
-//    @Transactional
-//    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
-//            Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
-//            LocalDate rentalDate, LocalDate returnDate, LocalTime rentalStartTime, LocalTime rentalEndTime,
-//            DeliveryOption deliveryOption, Long deliveryAddressId
-//    ) {
-//        if (userId == null) {
-//            throw new RuntimeException("User ID is required to create an order after payment. Please log in.");
-//        }
-//
-//        User user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
-//
-//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
-//
-//        if (cartItems.isEmpty()) {
-//            throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
-//        }
-//        BigDecimal calculatedTotalCost = BigDecimal.ZERO;
-//
-//        long rentalDays = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
-//        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-//
-//        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-//
-//        for (CartItem item : cartItems) {
-//            Product product = item.getProduct();
-//            if (product.getAvailableQuantity() < item.getQuantity()) {
-//                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() + ". Manual intervention/refund required.");
-//            }
-//
-//            BigDecimal itemPrice = weeklyRentalRate
-//                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-//            calculatedTotalCost = calculatedTotalCost.add(itemPrice);
-//        }
-//
-//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-//        calculatedTotalCost = calculatedTotalCost.add(securityDeposit);
-//
-//        DeliveryAddress deliveryAddress = null;
-//        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
-//            if (deliveryAddressId == null) {
-//                throw new RuntimeException("Delivery address ID is required for home delivery.");
-//            }
-//            deliveryAddress = deliveryAddressRepo.findById(deliveryAddressId)
-//                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + deliveryAddressId));
-//            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-//                throw new RuntimeException("Selected delivery address is outside the delivery range.");
-//            }
-//
-//            BigDecimal currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-//            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-//                throw new RuntimeException("Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-//            }
-//
-//            calculatedTotalCost = calculatedTotalCost.add(currentDeliveryCharge);
-//        }
-//        if (amountPaid.compareTo(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP)) != 0) {
-//            System.err.println("Amount paid mismatch! Expected: " + calculatedTotalCost.setScale(2, RoundingMode.HALF_UP) + ", Received: " + amountPaid);
-//            throw new RuntimeException("Payment amount mismatch. Please contact support.");
-//        }
-//        RentalOrder order = new RentalOrder();
-//        order.setUser(user);
-//        order.setDeliveryAddress(deliveryAddress);
-//        order.setRentalDate(rentalDate);
-//        order.setReturnDate(returnDate);
-//        order.setRentalStartTime(rentalStartTime);
-//        order.setRentalEndTime(rentalEndTime);
-//        order.setTotalCost(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP));
-//        order.setDeliveryOption(deliveryOption);
-//        order.setStripeSessionId(stripeSessionId);
-//        order.setStripePaymentIntentId(stripePaymentIntentId);
-//        order.setSecurityDeposit(securityDeposit);
-//
-//        if (order.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
-//            try {
-//                Driver assignedDriver = findAndAssignDriverForOrder(order.getRentalDate(), order.getReturnDate(),
-//                        order.getRentalStartTime(), order.getRentalEndTime());
-//                order.setDriver(assignedDriver);
-//                order.setRentalStatus(RentalStatus.CONFIRMED);
-//                System.out.println("Automated Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
-//            } catch (DriverNotAvailableException e) {
-//                order.setRentalStatus(RentalStatus.PENDING_DISPATCH);
-//                System.err.println("No driver assigned automatically for order " + order.getId() + ": " + e.getMessage());
-//            }
-//        } else {
-//            order.setRentalStatus(RentalStatus.CONFIRMED);
-//        }
-//
-//        rentalOrderRepo.save(order);
-//
-//        List<Map<String, Object>> emailOrderItems = new ArrayList<>();
-//
-//        for (CartItem item : cartItems) {
-//            Product product = productRepo.findById(item.getProduct().getId())
-//                    .orElseThrow(() -> new RuntimeException("Product not found."));
-//
-//            product.setAvailableQuantity(product.getAvailableQuantity() - item.getQuantity());
-//            productRepo.save(product);
-//
-//            RentalOrderItem orderItem = new RentalOrderItem();
-//            orderItem.setRentalOrder(order);
-//            orderItem.setProduct(product);
-//            orderItem.setQuantity(item.getQuantity());
-//
-//            BigDecimal itemPrice = weeklyRentalRate
-//                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-//
-//            orderItem.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
-//            rentalOrderItemRepo.save(orderItem);
-//
-//            Map<String, Object> itemDetails = new HashMap<>();
-//            itemDetails.put("productName", product.getName());
-//            itemDetails.put("quantity", item.getQuantity());
-//            itemDetails.put("rentalPrice", weeklyRentalRate.setScale(2, RoundingMode.HALF_UP));
-//            itemDetails.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
-//            emailOrderItems.add(itemDetails);
-//        }
-//        cartItemRepo.deleteByUser(order.getUser());
-//
-//        try {
-//            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailOrderItems);
-//        } catch (Exception e) {
-//            System.err.println("Failed to send order confirmation email for order " + order.getId() + ": " + e.getMessage());
-//        }
-//        Map<String, Object> result = new HashMap<>();
-//        result.put("orderId", order.getId());
-//        result.put("status", order.getRentalStatus().name());
-//        result.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
-//        result.put("assignedDriverId", order.getDriver() != null ? order.getDriver().getId() : null); // Return assigned driver ID
-//        return result;
-//    }
-//
-//    private Driver findAndAssignDriverForOrder(LocalDate rentalDate, LocalDate returnDate,
-//                                               LocalTime rentalStartTime, LocalTime rentalEndTime) {
-//        List<Driver> allDrivers = driverRepo.findAll();
-//        List<Driver> eligibleDrivers = new ArrayList<>();
-//
-//        for (Driver driver : allDrivers) {
-//            boolean driverTrulyAvailableForPeriod = true;
-//            for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//                if (!isDriverAvailableAtTime(driver, date, rentalStartTime, rentalEndTime)) {
-//                    driverTrulyAvailableForPeriod = false;
-//                    break;
-//                }
-//            }
-//            if (driverTrulyAvailableForPeriod) {
-//                eligibleDrivers.add(driver);
-//            }
-//        }
-//
-//        if (eligibleDrivers.isEmpty()) {
-//            throw new DriverNotAvailableException("No drivers found available for the entire rental period (" +
-//                    rentalDate + " " + rentalStartTime + " to " + returnDate + " " + rentalEndTime + ").");
-//        }
-//        return eligibleDrivers.get(0);
-//    }
-//
-//
-//    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime requiredStartTime, LocalTime requiredEndTime) {
-//        boolean hasGeneralAvailability = driver.getDriverAvailabilities().stream()
-//                .anyMatch(av -> (!date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())) &&
-//                                (requiredStartTime.isAfter(av.getStartTime()) || requiredStartTime.equals(av.getStartTime())) &&
-//                                (requiredEndTime.isBefore(av.getEndTime()) || requiredEndTime.equals(av.getEndTime()))
-//                );
-//
-//        if (!hasGeneralAvailability) {
-//            return false;
-//        }
-//        boolean hasUnavailabilityOverlap = driver.getDriverUnavailabilities().stream()
-//                .anyMatch(un -> !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo()) &&
-//                        (
-//                            (un.getUnavailableFromTime() == null && un.getUnavailableToTime() == null) ||
-//                            (
-//                                (requiredStartTime.isBefore(un.getUnavailableToTime()) || requiredStartTime.equals(un.getUnavailableToTime())) &&
-//                                (requiredEndTime.isAfter(un.getUnavailableFromTime()) || requiredEndTime.equals(un.getUnavailableFromTime()))
-//                            )
-//                        )
-//                );
-//
-//        return !hasUnavailabilityOverlap;
-//    }
-//    
-//    @Override
-//    public ResponseEntity<SuccessResponse> getConsolidatedAvailableTimeSlots(LocalDate startDate, LocalDate endDate) {
-//        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid date range.", Collections.emptyMap());
-//        }
-//
-//        log.info("Fetching consolidated available time slots from {} to {}", startDate, endDate);
-//
-//        List<Driver> allDrivers = driverRepo.findAll();
-//        for (Driver driver : allDrivers) {
-//            Hibernate.initialize(driver.getDriverAvailabilities());
-//            Hibernate.initialize(driver.getDriverUnavailabilities());
-//        }
-//
-//        log.info("Total drivers found: {}", allDrivers.size());
-//
-//        Map<String, Set<LocalTime>> allDriversAvailableSlotsByDate = new HashMap<>();
-//
-//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//            allDriversAvailableSlotsByDate.put(date.toString(), new TreeSet<>());
-//        }
-//
-//        for (Driver driver : allDrivers) {
-//            log.info("Processing driver ID: {}", driver.getId());
-//
-//            List<DriverAvailability> availabilities = driver.getDriverAvailabilities();
-//            List<DriverUnavailability> unavailabilities = driver.getDriverUnavailabilities();
-//
-//            log.info("  -> Availabilities: {}", availabilities != null ? availabilities.size() : "null");
-//            log.info("  -> Unavailabilities: {}", unavailabilities != null ? unavailabilities.size() : "null");
-//
-//            for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//                Set<LocalTime> driverAvailableSlotsForDay = new TreeSet<>();
-//
-//                for (LocalTime time = LocalTime.MIDNIGHT; time.isBefore(LocalTime.MAX); time = time.plusMinutes(30)) {
-//                    driverAvailableSlotsForDay.add(time);
-//                }
-//
-//                Set<LocalTime> filteredByAvailability = new TreeSet<>();
-//
-//                if (availabilities != null) {
-//                    for (DriverAvailability av : availabilities) {
-//                        if (av.getAvailableFrom() != null && av.getAvailableTo() != null &&
-//                            av.getStartTime() != null && av.getEndTime() != null &&
-//                            !date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo()) &&
-//                            av.getStartTime().isBefore(av.getEndTime())) {
-//
-//                            LocalTime currentBlockStart = av.getStartTime();
-//                            int safetyCounter = 0;
-//
-//                            while ((currentBlockStart.isBefore(av.getEndTime()) || currentBlockStart.equals(av.getEndTime()))
-//                                    && safetyCounter++ < 48) {
-//                                if (driverAvailableSlotsForDay.contains(currentBlockStart)) {
-//                                    filteredByAvailability.add(currentBlockStart);
-//                                }
-//                                currentBlockStart = currentBlockStart.plusMinutes(30);
-//                            }
-//                        }
-//                    }
-//                }
-//
-//                if (filteredByAvailability.isEmpty()) {
-//                    continue;
-//                }
-//
-//                if (unavailabilities != null) {
-//                    for (DriverUnavailability un : unavailabilities) {
-//                        if (un.getUnavailableFrom() != null && un.getUnavailableTo() != null &&
-//                            !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo())) {
-//
-//                            if (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null) {
-//                                filteredByAvailability.clear(); // Unavailable all day
-//                                break;
-//                            } else if (un.getUnavailableFromTime().isBefore(un.getUnavailableToTime())) {
-//                                LocalTime currentBlockStart = un.getUnavailableFromTime().truncatedTo(ChronoUnit.MINUTES);
-//                                LocalTime unavailableEnd = un.getUnavailableToTime().truncatedTo(ChronoUnit.MINUTES);
-//                                int safetyCounter = 0;
-//
-//                                while ((currentBlockStart.isBefore(unavailableEnd) || currentBlockStart.equals(unavailableEnd))
-//                                        && safetyCounter++ < 48) {
-//                                    filteredByAvailability.remove(currentBlockStart);
-//                                    currentBlockStart = currentBlockStart.plusMinutes(30);
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//
-//                allDriversAvailableSlotsByDate.get(date.toString()).addAll(filteredByAvailability);
-//            }
-//        }
-//
-//        Map<String, List<Map<String, LocalTime>>> finalConsolidatedSlots = new HashMap<>();
-//
-//        for (Map.Entry<String, Set<LocalTime>> entry : allDriversAvailableSlotsByDate.entrySet()) {
-//            String dateString = entry.getKey();
-//            Set<LocalTime> availableSlotsForDate = entry.getValue();
-//
-//            List<Map<String, LocalTime>> consolidatedSlotsForDay = new ArrayList<>();
-//            if (!availableSlotsForDate.isEmpty()) {
-//                List<LocalTime> sortedAvailableTimes = new ArrayList<>(availableSlotsForDate);
-//                Collections.sort(sortedAvailableTimes);
-//
-//                LocalTime currentRangeStart = sortedAvailableTimes.get(0);
-//                LocalTime currentRangeEnd = sortedAvailableTimes.get(0).plusMinutes(30);
-//
-//                for (int i = 1; i < sortedAvailableTimes.size(); i++) {
-//                    LocalTime nextSlot = sortedAvailableTimes.get(i);
-//                    if (nextSlot.equals(currentRangeEnd)) {
-//                        currentRangeEnd = nextSlot.plusMinutes(30);
-//                    } else {
-//                        Map<String, LocalTime> range = new HashMap<>();
-//                        range.put("startTime", currentRangeStart);
-//                        range.put("endTime", currentRangeEnd);
-//                        consolidatedSlotsForDay.add(range);
-//
-//                        currentRangeStart = nextSlot;
-//                        currentRangeEnd = nextSlot.plusMinutes(30);
-//                    }
-//                }
-//
-//                Map<String, LocalTime> lastRange = new HashMap<>();
-//                lastRange.put("startTime", currentRangeStart);
-//                lastRange.put("endTime", currentRangeEnd);
-//                consolidatedSlotsForDay.add(lastRange);
-//            }
-//
-//            finalConsolidatedSlots.put(dateString, consolidatedSlotsForDay);
-//        }
-//
-//        if (finalConsolidatedSlots.values().stream().allMatch(List::isEmpty)) {
-//            log.info("No consolidated available slots found for the specified date range.");
-//            return ResponseBuilder.build(HttpStatus.OK, "No consolidated available slots found for the specified date range.", Collections.emptyMap());
-//        }
-//
-//        log.info("Successfully fetched consolidated available slots.");
-//        return ResponseBuilder.build(HttpStatus.OK, "Consolidated available time slots retrieved for selected dates.", finalConsolidatedSlots);
-//    }
-//
-//    @Override
-//    public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(Long driverId, LocalDate startDate, LocalDate endDate) {
-//        Driver driver = driverRepo.findById(driverId)
-//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-//
-//        Map<String, List<Map<String, LocalTime>>> availableSlotsByDate = new HashMap<>();
-//
-//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//            Set<LocalTime> potentialSlotsForDay = new TreeSet<>();
-//            LocalTime startOfDay = LocalTime.MIDNIGHT;
-//            LocalTime endOfDay = LocalTime.MAX.truncatedTo(ChronoUnit.MINUTES);
-//
-//            for (LocalTime time = startOfDay; !time.isAfter(endOfDay); time = time.plusMinutes(30)) {
-//                potentialSlotsForDay.add(time);
-//            }
-//
-//            Set<LocalTime> filteredByAvailability = new TreeSet<>();
-//            for (DriverAvailability av : driver.getDriverAvailabilities()) {
-//                if (!date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())) {
-//                    LocalTime currentBlockStart = av.getStartTime();
-//                    while (currentBlockStart.isBefore(av.getEndTime()) || currentBlockStart.equals(av.getEndTime())) {
-//                        if (potentialSlotsForDay.contains(currentBlockStart)) {
-//                            filteredByAvailability.add(currentBlockStart);
-//                        }
-//                        currentBlockStart = currentBlockStart.plusMinutes(30);
-//                    }
-//                }
-//            }
-//
-//            if (filteredByAvailability.isEmpty()) {
-//                availableSlotsByDate.put(date.toString(), Collections.emptyList());
-//                continue;
-//            }
-//
-//            for (DriverUnavailability un : driver.getDriverUnavailabilities()) {
-//                if (!date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo())) {
-//                    if (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null) {
-//                        filteredByAvailability.clear();
-//                        break;
-//                    } else {
-//                        LocalTime currentBlockStart = un.getUnavailableFromTime().truncatedTo(ChronoUnit.MINUTES);
-//                        LocalTime unavailableEnd = un.getUnavailableToTime().truncatedTo(ChronoUnit.MINUTES);
-//                        while (currentBlockStart.isBefore(unavailableEnd) || currentBlockStart.equals(unavailableEnd)) {
-//                            filteredByAvailability.remove(currentBlockStart);
-//                            currentBlockStart = currentBlockStart.plusMinutes(30);
-//                        }
-//                    }
-//                }
-//            }
-//
-//            List<Map<String, LocalTime>> consolidatedSlots = new ArrayList<>();
-//            if (!filteredByAvailability.isEmpty()) {
-//                List<LocalTime> sortedAvailableTimes = new ArrayList<>(filteredByAvailability);
-//                Collections.sort(sortedAvailableTimes);
-//
-//                LocalTime currentRangeStart = sortedAvailableTimes.get(0);
-//                LocalTime currentRangeEnd = sortedAvailableTimes.get(0).plusMinutes(30);
-//
-//                for (int i = 1; i < sortedAvailableTimes.size(); i++) {
-//                    LocalTime nextSlot = sortedAvailableTimes.get(i);
-//                    if (nextSlot.equals(currentRangeEnd)) {
-//                        currentRangeEnd = nextSlot.plusMinutes(30);
-//                    } else {
-//                        Map<String, LocalTime> range = new HashMap<>();
-//                        range.put("startTime", currentRangeStart);
-//                        range.put("endTime", currentRangeEnd);
-//                        consolidatedSlots.add(range);
-//
-//                        currentRangeStart = nextSlot;
-//                        currentRangeEnd = nextSlot.plusMinutes(30);
-//                    }
-//                }
-//                Map<String, LocalTime> lastRange = new HashMap<>();
-//                lastRange.put("startTime", currentRangeStart);
-//                lastRange.put("endTime", currentRangeEnd);
-//                consolidatedSlots.add(lastRange);
-//            }
-//            availableSlotsByDate.put(date.toString(), consolidatedSlots);
-//        }
-//
-//        if (availableSlotsByDate.values().stream().allMatch(List::isEmpty)) {
-//            return ResponseBuilder.build(HttpStatus.OK, "No available slots found for the specified date range for this driver.", Collections.emptyMap());
-//        }
-//
-//        return ResponseBuilder.build(HttpStatus.OK, "Available time slots retrieved for driver on selected dates.", availableSlotsByDate);
-//    }
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> assignDriverToOrder(Long orderId, Long driverId) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        if (order.getDeliveryOption() != DeliveryOption.HOME_DELIVERY) {
-//            return ResponseEntity.badRequest().body("Driver assignment is only applicable for HOME_DELIVERY orders.");
-//        }
-//        Driver driver = driverRepo.findById(driverId)
-//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-//
-//        LocalDate rentalDate = order.getRentalDate();
-//        LocalDate returnDate = order.getReturnDate();
-//        LocalTime rentalStartTime = order.getRentalStartTime();
-//        LocalTime rentalEndTime = order.getRentalEndTime();
-//
-//        boolean driverTrulyAvailable = true;
-//        for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//            if (!isDriverAvailableAtTime(driver, date, rentalStartTime, rentalEndTime)) {
-//                driverTrulyAvailable = false;
-//                break;
-//            }
-//        }
-//
-//        if (!driverTrulyAvailable) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
-//                    order.getRentalDate() + " " + order.getRentalStartTime() + " to " + order.getReturnDate() + " " + order.getRentalEndTime() + ") with the specified time slots.");
-//        }
-//
-//        order.setDriver(driver);
-//        if (order.getRentalStatus() == RentalStatus.PENDING_DISPATCH) {
-//            order.setRentalStatus(RentalStatus.CONFIRMED);
-//        }
-//        rentalOrderRepo.save(order);
-//        return ResponseEntity.ok("Driver " + driver.getFirstName() + " (ID: " + driverId + ") assigned to order " + orderId + " successfully.");
-//    }
-//
-//    @Override
-//    public ResponseEntity<RentalOrderDTO> getRentalOrderById(Long orderId) {
-//        return rentalOrderRepo.findById(orderId)
-//                .map(this::mapEntityToDto)
-//                .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
-//                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
-//    }
-//    @Override
-//    public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(Long userId) {
-//        User user = userRepo.findById(userId)
-//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
-//        List<RentalOrder> orders = rentalOrderRepo.findByUser(user);
-//        List<RentalOrderDTO> dtos = orders.stream()
-//                .map(this::mapEntityToDto)
-//                .collect(Collectors.toList());
-//        return ResponseEntity.ok(dtos);
-//    }
-//    @Override
-//    public ResponseEntity<Map<String, Object>> getAllRentalOrders(
-//            int page, int size, String sortBy, String direction,
-//            String status, Long userId, Long driverId, LocalDate rentalDate, LocalDate returnDate) {
-//        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
-//        Pageable pageable = PageRequest.of(page, size, sort);
-//        Specification<RentalOrder> spec = (root, query, cb) -> {
-//            List<Predicate> predicates = new ArrayList<>();
-//            if (status != null && !status.isEmpty()) {
-//                predicates.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
-//            }
-//            if (userId != null) {
-//                predicates.add(cb.equal(root.get("user").get("id"), userId));
-//            }
-//            if (driverId != null) {
-//                predicates.add(cb.equal(root.get("driver").get("id"), driverId));
-//            }
-//            if (rentalDate != null) {
-//                predicates.add(cb.greaterThanOrEqualTo(root.get("rentalDate"), rentalDate));
-//            }
-//            if (returnDate != null) {
-//                predicates.add(cb.lessThanOrEqualTo(root.get("returnDate"), returnDate));
-//            }
-//
-//            return cb.and(predicates.toArray(new Predicate[0]));
-//        };
-//        Page<RentalOrder> rentalOrderPage = rentalOrderRepo.findAll(spec, pageable);
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("orders", rentalOrderPage.getContent().stream()
-//                .map(this::mapEntityToDto)
-//                .collect(Collectors.toList()));
-//        response.put("currentPage", rentalOrderPage.getNumber());
-//        response.put("totalItems", rentalOrderPage.getTotalElements());
-//        response.put("totalPages", rentalOrderPage.getTotalPages());
-//
-//        return new ResponseEntity<>(response, HttpStatus.OK);
-//    }
-//    @Override
-//    public ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        try {
-//            RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
-//            order.setRentalStatus(status);
-//            rentalOrderRepo.save(order);
-//            return ResponseEntity.ok("Rental order status updated to " + newStatus);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.badRequest().body("Invalid status: " + newStatus + ". Valid statuses are: " +
-//                    java.util.Arrays.toString(RentalStatus.values()));
-//        }
-//    }
-//    @Override
-//    @Transactional
-//    public ResponseEntity<String> returnRentalOrder(Long orderId) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//
-//        if (order.getRentalStatus() == RentalStatus.RETURNED) {
-//            return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
-//        }
-//        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
-//        BigDecimal lateFee = calculateLateFee(order);
-//        order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-//        order.setRentalStatus(RentalStatus.RETURNED);
-//        rentalOrderRepo.save(order);
-//        List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
-//        for (RentalOrderItem item : orderItems) {
-//            Product product = item.getProduct();
-//            product.setAvailableQuantity(product.getAvailableQuantity() + item.getQuantity());
-//            productRepo.save(product);
-//        }
-//        String responseMessage = "Rental order " + orderId + " returned successfully.";
-//        if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
-//            responseMessage += " A late fee of $" + lateFee.setScale(2, RoundingMode.HALF_UP) + " has been applied.";
-//        }
-//        return ResponseEntity.ok(responseMessage);
-//    }
-//    @Override
-//    public ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
-//        RentalOrder order = rentalOrderRepo.findById(orderId)
-//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-//        if (damageReport != null) {
-//            order.setDamageReport(damageReport);
-//        }
-//        if (lateFee != null) {
-//            order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-//        }
-//        if (feedback != null) {
-//            order.setFeedback(feedback);
-//        }
-//        rentalOrderRepo.save(order);
-//        return ResponseEntity.ok("Rental order details updated successfully for order " + orderId + ".");
-//    }
-//    private BigDecimal calculateLateFee(RentalOrder order) {
-//        if (order.getActualReturnDate() == null || order.getActualReturnDate().isBefore(order.getReturnDate())) {
-//            return BigDecimal.ZERO;
-//        }
-//        long daysLate = ChronoUnit.DAYS.between(order.getReturnDate(), order.getActualReturnDate());
-//        if (daysLate <= 0) {
-//            return BigDecimal.ZERO;
-//        }
-//        long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
-//        if (weeksLate == 0 && daysLate > 0) {
-//            weeksLate = 1;
-//        }
-//        long originalRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
-//        long originalRentalWeeks = (long) Math.ceil((double) originalRentalDays / 7.0);
-//        BigDecimal baseWeeklyRentalRate = calculateWeeklyRentalRate(originalRentalWeeks);
-//
-//
-//        BigDecimal totalBaseCostPerWeek = BigDecimal.ZERO;
-//        for (RentalOrderItem item : rentalOrderItemRepo.findByRentalOrder(order)) {
-//            totalBaseCostPerWeek = totalBaseCostPerWeek.add(
-//                    baseWeeklyRentalRate.multiply(BigDecimal.valueOf(item.getQuantity()))
-//            );
-//        }
-//        return totalBaseCostPerWeek.multiply(BigDecimal.valueOf(weeksLate))
-//                .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
-//                .setScale(2, RoundingMode.HALF_UP);
-//    }
-//    private RentalOrderDTO mapEntityToDto(RentalOrder rentalOrder) {
-//        RentalOrderDTO dto = new RentalOrderDTO();
-//        dto.setId(rentalOrder.getId());
-//        dto.setUserId(rentalOrder.getUser() != null ? rentalOrder.getUser().getId() : null);
-//        dto.setDeliveryAddressId(rentalOrder.getDeliveryAddress() != null ? rentalOrder.getDeliveryAddress().getId() : null);
-//        dto.setDriverId(rentalOrder.getDriver() != null ? rentalOrder.getDriver().getId() : null);
-//        dto.setRentalDate(rentalOrder.getRentalDate());
-//        dto.setReturnDate(rentalOrder.getReturnDate());
-//        dto.setRentalStartTime(rentalOrder.getRentalStartTime());
-//        dto.setRentalEndTime(rentalOrder.getRentalEndTime());
-//        dto.setActualReturnDate(rentalOrder.getActualReturnDate());
-//        dto.setDeliveryOption(rentalOrder.getDeliveryOption());
-//        dto.setTotalCost(rentalOrder.getTotalCost());
-//        dto.setDeliveryStatus(rentalOrder.getRentalStatus());
-//        dto.setDamageReport(rentalOrder.getDamageReport());
-//        dto.setLateFee(rentalOrder.getLateFee());
-//        dto.setFeedback(rentalOrder.getFeedback());
-//        dto.setSecurityDeposit(rentalOrder.getSecurityDeposit());
-//
-//        List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(rentalOrder);
-//        dto.setOrderItems(items.stream()
-//                .map(item -> new RentalOrderDTO.OrderItemDTO(
-//                        item.getProduct().getId(),
-//                        item.getQuantity(),
-//                        item.getRentalPrice()
-//                ))
-//                .collect(Collectors.toList()));
-//
-//        return dto;
-//    }
-//    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
-//        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
-//        if (storeLocations.isEmpty()) {
-//            return BigDecimal.ZERO;
-//        }
-//        Optional<StoreLocation> nearestStore = storeLocations.stream()
-//                .min(Comparator.comparingDouble(store ->
-//                        calculateDistance(store.getLatitude(), store.getLongitude(), deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
-//                ));
-//
-//        if (nearestStore.isEmpty()) {
-//            return BigDecimal.valueOf(-1);
-//        }
-//
-//        double distance = calculateDistance(
-//                nearestStore.get().getLatitude(), nearestStore.get().getLongitude(),
-//                deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
-//        );
-//
-//        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
-//                .filter(rate -> distance <= rate.getMaxMiles())
-//                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
-//
-//        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
-//    }
-//    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
-//        double rLat1 = Math.toRadians(lat1);
-//        double rLon1 = Math.toRadians(lon1);
-//        double rLat2 = Math.toRadians(lat2.doubleValue());
-//        double rLon2 = Math.toRadians(lon2.doubleValue());
-//
-//        double dLat = rLat2 - rLat1;
-//        double dLon = rLon2 - rLon1;
-//
-//        double a = Math.pow(Math.sin(dLat / 2), 2) +
-//                Math.cos(rLat1) * Math.cos(rLat2) *
-//                Math.pow(Math.sin(dLon / 2), 2);
-//
-//        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-//
-//        return EARTH_RADIUS_MILES * c;
-//    }
-//    private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
-//        return weeklyRateRepo.findAll().stream()
-//                .filter(rate -> rate.getWeek() <= rentalWeeks)
-//                .map(WeeklyRate::getRate)
-//                .reduce(BigDecimal.ZERO, BigDecimal::add);
-//    }
-//    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
-//        Set<String> productCategories = cartItems.stream()
-//                .map(item -> item.getProduct().getCategory())
-//                .collect(Collectors.toSet());
-//
-//        BigDecimal totalSecurityDeposit = BigDecimal.ZERO;
-//        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
-//        if (costConfigurations.isEmpty()) {
-//            System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
-//            return BigDecimal.ZERO;
-//        }
-//        for (String category : productCategories) {
-//            Optional<CostManagement> config = costConfigurations.stream()
-//                    .filter(c -> c.getCategory().equalsIgnoreCase(category))
-//                    .findFirst();
-//
-//            BigDecimal categoryDeposit = config.map(CostManagement::getSecurityDeposit).orElse(BigDecimal.ZERO);
-//            totalSecurityDeposit = totalSecurityDeposit.add(categoryDeposit);
-//        }
-//        return totalSecurityDeposit;
-//    }
-//
-//    @Override
-//    public Map<LocalDate, List<Map<String, Object>>> getAllDriverAvailableTimeSlotsRange(LocalDate from, LocalDate to) {
-//        Map<LocalDate, List<Map<String, Object>>> result = new LinkedHashMap<>();
-//
-//        // Use the custom method from DriverRepository
-//        List<Driver> drivers = driverRepo.findAllDriversBasicData();
-//
-//        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-//            List<Map<String, Object>> slotsForDay = new ArrayList<>();
-//
-//            for (Driver driver : drivers) {
-//                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), date);
-//                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), date);
-//
-//                for (DriverAvailability avail : avails) {
-//                    LocalTime availStart = avail.getStartTime();
-//                    LocalTime availEnd = avail.getEndTime();
-//
-//                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-//
-//                    for (LocalTime[] slot : freeIntervals) {
-//                        Map<String, Object> slotMap = new HashMap<>();
-//                        slotMap.put("startTime", slot[0]);
-//                        slotMap.put("endTime", slot[1]);
-//                        slotsForDay.add(slotMap);
-//                    }
-//                }
-//            }
-//            slotsForDay.sort(Comparator.comparing(m -> (LocalTime) m.get("startTime")));
-//            result.put(date, slotsForDay);
-//        }
-//        return result;
-//    }
-//    
-//    @Override
-//    public List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to) {
-//        List<Map<String, Object>> allTimings = new ArrayList<>();
-//        List<Driver> drivers = driverRepo.findAllDriversBasicData();
-//
-//        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-//            for (Driver driver : drivers) {
-//                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), date);
-//                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), date);
-//
-//                for (DriverAvailability avail : avails) {
-//                    LocalTime availStart = avail.getStartTime();
-//                    LocalTime availEnd = avail.getEndTime();
-//
-//                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-//
-//                    for (LocalTime[] slot : freeIntervals) {
-//                        Map<String, Object> slotMap = new HashMap<>();
-//                        slotMap.put("startTime", slot[0]);
-//                        slotMap.put("endTime", slot[1]);
-//                        allTimings.add(slotMap);
-//                    }
-//                }
-//            }
-//        }
-//        allTimings.sort(Comparator.comparing(m -> (LocalTime) m.get("startTime")));
-//        return allTimings;
-//    }
-//
-//    private List<LocalTime[]> subtractUnavailabilities(LocalTime availStart, LocalTime availEnd, List<DriverUnavailability> unavails) {
-//        List<LocalTime[]> intervals = new ArrayList<>();
-//        intervals.add(new LocalTime[]{availStart, availEnd});
-//
-//        for (DriverUnavailability unavail : unavails) {
-//            LocalTime uStart = unavail.getUnavailableFromTime();
-//            LocalTime uEnd = unavail.getUnavailableToTime();
-//
-//            List<LocalTime[]> next = new ArrayList<>();
-//
-//            for (LocalTime[] rng : intervals) {
-//                if (uEnd.isBefore(rng[0]) || uStart.isAfter(rng[1]) || uStart.equals(rng[1]) || uEnd.equals(rng[0])) {
-//                    next.add(rng);
-//                }
-//                else {
-//                    if (uStart.isAfter(rng[0])) {
-//                        next.add(new LocalTime[]{rng[0], uStart});
-//                    }
-//                    if (uEnd.isBefore(rng[1])) {
-//                        next.add(new LocalTime[]{uEnd, rng[1]});
-//                    }
-//                }
-//            }
-//            intervals = next;
-//        }
-//        intervals.removeIf(arr -> !arr[0].isBefore(arr[1]));
-//
-//        return intervals;
-//    }
-//}
-
-//================2nd one is updated=================
-//package com.rental.serviceimpl;
-//
-//import com.rental.dto.RentalOrderDTO;
-//import com.rental.dto.RentalOrderRequest;
-//import com.rental.dto.ResponseBuilder;
-//import com.rental.dto.SuccessResponse;
-//import com.rental.entity.*;
-//import com.rental.enums.DeliveryOption;
-//import com.rental.enums.RentalStatus;
-//import com.rental.globalexception.DriverNotAvailableException;
-//import com.rental.globalexception.InsufficientStockException;
-//import com.rental.repository.*;
-//import com.rental.service.DeliveryAddressService;
-//import com.rental.service.EmailService;
-//import com.rental.service.RentalService;
-//import jakarta.persistence.criteria.Predicate;
-//
-//import org.hibernate.Hibernate;
-//import org.slf4j.Logger;
-//import org.slf4j.LoggerFactory;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.data.domain.Page;
-//import org.springframework.data.domain.PageRequest;
-//import org.springframework.data.domain.Pageable;
-//import org.springframework.data.domain.Sort;
-//import org.springframework.data.jpa.domain.Specification;
-//import org.springframework.http.HttpStatus;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.stereotype.Service;
-//import org.springframework.transaction.annotation.Transactional;
-//import org.springframework.web.bind.annotation.RequestBody;
-//import jakarta.validation.Valid;
+//import jakarta.validation.Valid; // Ensure this import is present if using @Valid
 //
 //import java.math.BigDecimal;
 //import java.math.RoundingMode;
 //import java.time.LocalDate;
 //import java.time.LocalTime;
+//import java.time.format.DateTimeFormatter;
+//import java.time.format.DateTimeParseException;
 //import java.time.temporal.ChronoUnit;
 //import java.util.*;
+//import java.util.regex.Matcher;
+//import java.util.regex.Pattern;
 //import java.util.stream.Collectors;
 //
 //@Service
 //public class RentalServiceImpl implements RentalService {
 //
 //    private static final Logger log = LoggerFactory.getLogger(RentalServiceImpl.class);
-//    private static final int SLOT_DURATION_HOURS = 2; // Define your slot duration here (e.g., 2 for 2 hours)
 //
 //    @Autowired
 //    private DriverAvailabilityRepository driverAvailabilityRepo;
@@ -1975,12 +95,182 @@
 //    @Autowired
 //    private CostManagementRepository costManagementRepo;
 //
+//    @Autowired
+//    private DeliverySlotConfigRepository deliverySlotConfigRepo;
+//
 //    private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
 //    private static final double EARTH_RADIUS_MILES = 3958.8;
 //
+//    private DeliverySlotConfig getDeliverySlotConfig() {
+//        List<DeliverySlotConfig> configs = deliverySlotConfigRepo.findAll();
+//        if (configs.isEmpty()) {
+//            log.error("No DeliverySlotConfig found in the database. Please configure delivery slots.");
+//            throw new InvalidDeliverySlotConfigException("Delivery slot configuration not found. Please contact support.");
+//        }
+//        return configs.get(0); 
+//    }
+//
+////    @Override
+////    @Transactional
+////    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid RentalOrderRequest request) { 
+////        if (request.getUserId() == null) {
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
+////            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+////        }
+////
+////        User user = userRepo.findById(request.getUserId())
+////                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
+////
+////        List<CartItem> cartItems = cartItemRepo.findByUser(user);
+////
+////        if (cartItems.isEmpty()) {
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "Cart is empty. Cannot initiate an order.");
+////            return ResponseEntity.badRequest().body(errorResponse);
+////        }
+////
+////        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")); // Changed to Asia/Kolkata for Hyderabad location
+////        if (request.getRentalDate() == null || request.getReturnDate() == null ||
+////                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
+////            return ResponseEntity.badRequest().body(errorResponse);
+////        }
+////        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+////        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+////        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+////        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
+////
+////        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
+////            request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
+////            return ResponseEntity.badRequest().body(errorResponse);
+////        }
+////        if (request.getRentalStartTime().isBefore(serviceStartTime) || request.getRentalEndTime().isAfter(serviceEndTime)) {
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "Requested rental times (" + request.getRentalStartTime() + " - " + request.getRentalEndTime() +
+////                    ") are outside the delivery service hours (" + serviceStartTime + " - " + serviceEndTime + ").");
+////            return ResponseEntity.badRequest().body(errorResponse);
+////        }
+////        long durationMinutes = ChronoUnit.MINUTES.between(request.getRentalStartTime(), request.getRentalEndTime());
+////        if (durationMinutes <= 0 || durationMinutes % slotIntervalMinutes != 0) { // Added durationMinutes <= 0 check
+////            Map<String, Object> errorResponse = new HashMap<>();
+////            errorResponse.put("error", "Rental duration must be positive and in multiples of " + slotIntervalMinutes + " minutes. Requested duration is " + durationMinutes + " minutes.");
+////            return ResponseEntity.badRequest().body(errorResponse);
+////        }
+////        for (CartItem item : cartItems) {
+////            Product product = item.getProduct();
+////            if (product.getAvailableQuantity() < item.getQuantity()) {
+////                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() +
+////                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
+////            }
+////        }
+////        BigDecimal totalCost = BigDecimal.ZERO;
+////
+////        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
+////        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
+////
+////        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
+////
+////        BigDecimal itemPrice = BigDecimal.ZERO;
+////
+////        int quantity = 0;
+////
+////        for (CartItem item : cartItems) {
+////            int itemQty = item.getQuantity();
+////            quantity += itemQty;
+////
+////            BigDecimal productTotal = weeklyRentalRate.multiply(BigDecimal.valueOf(itemQty));
+////            itemPrice = itemPrice.add(productTotal);
+////        }
+////
+////        totalCost = totalCost.add(itemPrice);
+////
+////        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+////        totalCost = totalCost.add(securityDeposit);
+////
+////        BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
+////
+////        DeliveryAddress deliveryAddress = null;
+////
+////        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
+////            if (request.getDeliveryAddressId() == null) {
+////                Map<String, Object> errorResponse = new HashMap<>();
+////                errorResponse.put("error", "Delivery address ID is required for home delivery.");
+////                return ResponseEntity.badRequest().body(errorResponse);
+////            }
+////            deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
+////                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
+////
+////            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
+////                Map<String, Object> errorResponse = new HashMap<>();
+////                errorResponse.put("error", "Selected delivery address is outside the delivery range.");
+////                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+////            }
+////
+////            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
+////            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
+////                Map<String, Object> errorResponse = new HashMap<>();
+////                errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
+////                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+////            }
+////            totalCost = totalCost.add(currentDeliveryCharge);
+////        }
+////
+////        Map<String, Object> deliveryAddressDetails = new HashMap<>();
+////        if (deliveryAddress != null) {
+////            deliveryAddressDetails.put("street", deliveryAddress.getStreet());
+////            deliveryAddressDetails.put("city", deliveryAddress.getCity());
+////            deliveryAddressDetails.put("state", deliveryAddress.getState());
+////            deliveryAddressDetails.put("zipCode", deliveryAddress.getZipCode());
+////        }
+////
+////        List<WeeklyRate> weeklyRates = weeklyRateRepo.findAll().stream()
+////                .filter(rate -> rate.getWeek() <= rentalWeeks)
+////                .sorted(Comparator.comparingInt(WeeklyRate::getWeek))
+////                .collect(Collectors.toList());
+////
+////        List<Map<String, Object>> weeklyRateBreakdown = weeklyRates.stream()
+////                .map(rate -> {
+////                    Map<String, Object> rateMap = new HashMap<>();
+////                    rateMap.put("weekNumber", rate.getWeek());
+////                    rateMap.put("rate", rate.getRate().setScale(2, RoundingMode.HALF_UP));
+////                    return rateMap;
+////                })
+////                .collect(Collectors.toList());
+////
+////        Map<String, Object> response = new HashMap<>();
+////        response.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
+////        response.put("deliveryCharge", currentDeliveryCharge.setScale(2, RoundingMode.HALF_UP));
+////        response.put("rentalDate", request.getRentalDate().toString());
+////        response.put("returnDate", request.getReturnDate().toString());
+////        response.put("rentalStartTime", request.getRentalStartTime().toString());
+////        response.put("rentalEndTime", request.getRentalEndTime().toString());
+////        response.put("weeklyRateBreakdown", weeklyRateBreakdown);
+////        response.put("rentalWeeks", rentalWeeks);
+////        response.put("totalweeklyRentalRate", itemPrice.setScale(2, RoundingMode.HALF_UP));
+////        response.put("Quantity", quantity);
+////        response.put("deliveryOption", request.getDeliveryOption().name());
+////        response.put("deliveryAddress", deliveryAddressDetails);
+////        response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
+////        response.put("message", "Proceed to payment");
+////
+////        return new ResponseEntity<>(response, HttpStatus.OK);
+////    }
+//
+//    
+//    
+//
+//    // Regex pattern to extract times (HH:MM) from a slot label like "09:00 - 11:00" or "09:00 am - 11:00 am"
+//    private static final Pattern SLOT_LABEL_PATTERN = Pattern.compile("(\\d{2}:\\d{2})\\s*(?:am|pm)?\\s*-\\s*(\\d{2}:\\d{2})\\s*(?:am|pm)?");
+//    private static final DateTimeFormatter TIME_FORMATTER_HHMM = DateTimeFormatter.ofPattern("HH:mm");
+//
+//
 //    @Override
 //    @Transactional
-//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid @RequestBody RentalOrderRequest request) {
+//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid RentalOrderRequest request) {
 //        if (request.getUserId() == null) {
 //            Map<String, Object> errorResponse = new HashMap<>();
 //            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
@@ -1998,7 +288,7 @@
 //            return ResponseEntity.badRequest().body(errorResponse);
 //        }
 //
-//        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
+//        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"));
 //        if (request.getRentalDate() == null || request.getReturnDate() == null ||
 //                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
 //            Map<String, Object> errorResponse = new HashMap<>();
@@ -2006,12 +296,45 @@
 //            return ResponseEntity.badRequest().body(errorResponse);
 //        }
 //
-//        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
-//                request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
+//        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+//        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+//        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+//        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
+//
+//        // --- NEW LOGIC: Parse deliveryTimeSlotLabel ---
+//        LocalTime rentalStartTime;
+//        LocalTime rentalEndTime;
+//        try {
+//            LocalTime[] parsedTimes = parseSlotLabel(request.getDeliveryTimeSlotLabel());
+//            rentalStartTime = parsedTimes[0];
+//            rentalEndTime = parsedTimes[1];
+//        } catch (IllegalArgumentException e) {
 //            Map<String, Object> errorResponse = new HashMap<>();
-//            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
+//            errorResponse.put("error", "Invalid delivery time slot label format: " + e.getMessage());
 //            return ResponseEntity.badRequest().body(errorResponse);
 //        }
+//
+//        // --- Existing time validations, now using parsed times ---
+//        if (rentalStartTime.isAfter(rentalEndTime)) {
+//            Map<String, Object> errorResponse = new HashMap<>();
+//            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time, as parsed from delivery slot.");
+//            return ResponseEntity.badRequest().body(errorResponse);
+//        }
+//        if (rentalStartTime.isBefore(serviceStartTime) || rentalEndTime.isAfter(serviceEndTime)) {
+//            Map<String, Object> errorResponse = new HashMap<>();
+//            errorResponse.put("error", "Requested rental times (" + rentalStartTime.format(TIME_FORMATTER_HHMM) + " - " + rentalEndTime.format(TIME_FORMATTER_HHMM) +
+//                    ") are outside the delivery service hours (" + serviceStartTime.format(TIME_FORMATTER_HHMM) + " - " + serviceEndTime.format(TIME_FORMATTER_HHMM) + ").");
+//            return ResponseEntity.badRequest().body(errorResponse);
+//        }
+//
+//        long durationMinutes = ChronoUnit.MINUTES.between(rentalStartTime, rentalEndTime);
+//        if (durationMinutes <= 0 || durationMinutes % slotIntervalMinutes != 0) {
+//            Map<String, Object> errorResponse = new HashMap<>();
+//            errorResponse.put("error", "Rental duration must be positive and in multiples of " + slotIntervalMinutes + " minutes. Requested duration is " + durationMinutes + " minutes.");
+//            return ResponseEntity.badRequest().body(errorResponse);
+//        }
+//        // --- End NEW LOGIC for time parsing and validation ---
+//
 //
 //        for (CartItem item : cartItems) {
 //            Product product = item.getProduct();
@@ -2020,32 +343,26 @@
 //                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
 //            }
 //        }
-//        BigDecimal totalCost = BigDecimal.ZERO;
 //
+//        BigDecimal totalCost = BigDecimal.ZERO;
 //        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
 //        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-//
 //        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-//
 //        BigDecimal itemPrice = BigDecimal.ZERO;
-//
 //        int quantity = 0;
 //
 //        for (CartItem item : cartItems) {
 //            int itemQty = item.getQuantity();
 //            quantity += itemQty;
-//
 //            BigDecimal productTotal = weeklyRentalRate.multiply(BigDecimal.valueOf(itemQty));
 //            itemPrice = itemPrice.add(productTotal);
 //        }
-//
 //        totalCost = totalCost.add(itemPrice);
 //
 //        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
 //        totalCost = totalCost.add(securityDeposit);
 //
 //        BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
-//
 //        DeliveryAddress deliveryAddress = null;
 //
 //        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
@@ -2099,8 +416,9 @@
 //        response.put("deliveryCharge", currentDeliveryCharge.setScale(2, RoundingMode.HALF_UP));
 //        response.put("rentalDate", request.getRentalDate().toString());
 //        response.put("returnDate", request.getReturnDate().toString());
-//        response.put("rentalStartTime", request.getRentalStartTime().toString());
-//        response.put("rentalEndTime", request.getRentalEndTime().toString());
+//        // --- Changed: Return deliveryTimeSlotLabel instead of separate start/end times ---
+//        response.put("deliveryTimeSlotLabel", request.getDeliveryTimeSlotLabel());
+//        // --- End Change ---
 //        response.put("weeklyRateBreakdown", weeklyRateBreakdown);
 //        response.put("rentalWeeks", rentalWeeks);
 //        response.put("totalweeklyRentalRate", itemPrice.setScale(2, RoundingMode.HALF_UP));
@@ -2112,7 +430,7 @@
 //
 //        return new ResponseEntity<>(response, HttpStatus.OK);
 //    }
-//
+//    
 //    @Override
 //    @Transactional
 //    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
@@ -2131,6 +449,20 @@
 //
 //        if (cartItems.isEmpty()) {
 //            throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
+//        }
+//        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+//        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+//        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+//        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
+//
+//        if (rentalStartTime.isBefore(serviceStartTime) || rentalEndTime.isAfter(serviceEndTime)) {
+//            throw new RuntimeException("Requested rental times (" + rentalStartTime + " - " + rentalEndTime +
+//                    ") are outside the delivery service hours (" + serviceStartTime + " - " + serviceEndTime + ").");
+//        }
+//
+//        long durationMinutes = ChronoUnit.MINUTES.between(rentalStartTime, rentalEndTime);
+//        if (durationMinutes <= 0 || durationMinutes % slotIntervalMinutes != 0) {
+//            throw new RuntimeException("Rental duration must be positive and in multiples of " + slotIntervalMinutes + " minutes. Requested duration is " + durationMinutes + " minutes.");
 //        }
 //        BigDecimal calculatedTotalCost = BigDecimal.ZERO;
 //
@@ -2194,10 +526,10 @@
 //                        order.getRentalStartTime(), order.getRentalEndTime());
 //                order.setDriver(assignedDriver);
 //                order.setRentalStatus(RentalStatus.CONFIRMED);
-//                System.out.println("Automated Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
+//                log.info("Automated Driver {} (ID: {}) assigned to order {} successfully.", assignedDriver.getFirstName(), assignedDriver.getId(), order.getId());
 //            } catch (DriverNotAvailableException e) {
 //                order.setRentalStatus(RentalStatus.PENDING_DISPATCH);
-//                System.err.println("No driver assigned automatically for order " + order.getId() + ": " + e.getMessage());
+//                log.warn("No driver assigned automatically for order {}: {}", order.getId(), e.getMessage());
 //            }
 //        } else {
 //            order.setRentalStatus(RentalStatus.CONFIRMED);
@@ -2237,7 +569,7 @@
 //        try {
 //            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailOrderItems);
 //        } catch (Exception e) {
-//            System.err.println("Failed to send order confirmation email for order " + order.getId() + ": " + e.getMessage());
+//            log.error("Failed to send order confirmation email for order {}: {}", order.getId(), e.getMessage());
 //        }
 //        Map<String, Object> result = new HashMap<>();
 //        result.put("orderId", order.getId());
@@ -2250,12 +582,16 @@
 //    private Driver findAndAssignDriverForOrder(LocalDate rentalDate, LocalDate returnDate,
 //                                               LocalTime rentalStartTime, LocalTime rentalEndTime) {
 //        List<Driver> allDrivers = driverRepo.findAll();
+//        for (Driver driver : allDrivers) {
+//            Hibernate.initialize(driver.getDriverAvailabilities());
+//            Hibernate.initialize(driver.getDriverUnavailabilities());
+//        }
+//
 //        List<Driver> eligibleDrivers = new ArrayList<>();
 //
 //        for (Driver driver : allDrivers) {
 //            boolean driverTrulyAvailableForPeriod = true;
 //            for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//                // Create a new effectively final variable for the loop's current date
 //                final LocalDate currentDateInLoop = date;
 //                if (!isDriverAvailableAtTime(driver, currentDateInLoop, rentalStartTime, rentalEndTime)) {
 //                    driverTrulyAvailableForPeriod = false;
@@ -2271,38 +607,31 @@
 //            throw new DriverNotAvailableException("No drivers found available for the entire rental period (" +
 //                    rentalDate + " " + rentalStartTime + " to " + returnDate + " " + rentalEndTime + ").");
 //        }
-//        // For simplicity, return the first eligible driver found
 //        return eligibleDrivers.get(0);
 //    }
 //
-//
-//    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime requiredStartTime, LocalTime requiredEndTime) {
-//        // Create a new effectively final variable for the method's date parameter
-//        final LocalDate methodDate = date;
-//
+//    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime from, LocalTime to) {
 //        boolean hasGeneralAvailability = driver.getDriverAvailabilities().stream()
-//                .anyMatch(av -> (!methodDate.isBefore(av.getAvailableFrom()) && !methodDate.isAfter(av.getAvailableTo())) &&
-//                        (requiredStartTime.isAfter(av.getStartTime()) || requiredStartTime.equals(av.getStartTime())) &&
-//                        (requiredEndTime.isBefore(av.getEndTime()) || requiredEndTime.equals(av.getEndTime()))
-//                );
+//            .anyMatch(av -> !date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())
+//                    && (from.equals(av.getStartTime()) || from.isAfter(av.getStartTime()))
+//                    && (to.equals(av.getEndTime()) || to.isBefore(av.getEndTime())));
 //
 //        if (!hasGeneralAvailability) {
+//            log.debug("Driver {} not available on {} from {} to {} due to general availability.", driver.getId(), date, from, to);
 //            return false;
 //        }
+//
 //        boolean hasUnavailabilityOverlap = driver.getDriverUnavailabilities().stream()
-//                .anyMatch(un -> !methodDate.isBefore(un.getUnavailableFrom()) && !methodDate.isAfter(un.getUnavailableTo()) &&
-//                        (
-//                                (un.getUnavailableFromTime() == null && un.getUnavailableToTime() == null) || // Full day unavailability
-//                                        (
-//                                                (requiredStartTime.isBefore(un.getUnavailableToTime()) || requiredStartTime.equals(un.getUnavailableToTime())) &&
-//                                                        (requiredEndTime.isAfter(un.getUnavailableFromTime()) || requiredEndTime.equals(un.getUnavailableFromTime()))
-//                                        )
-//                        )
-//                );
+//            .anyMatch(un -> !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo()) &&
+//                    (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null || // Full day unavailability
+//                     !(to.isBefore(un.getUnavailableFromTime()) || from.isAfter(un.getUnavailableToTime())))); // Check for overlap
+//
+//        if (hasUnavailabilityOverlap) {
+//            log.debug("Driver {} not available on {} from {} to {} due to unavailability overlap.", driver.getId(), date, from, to);
+//        }
 //
 //        return !hasUnavailabilityOverlap;
 //    }
-//
 //    @Override
 //    public ResponseEntity<SuccessResponse> getConsolidatedAvailableTimeSlots(LocalDate startDate, LocalDate endDate) {
 //        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
@@ -2312,125 +641,79 @@
 //        log.info("Fetching consolidated available time slots from {} to {}", startDate, endDate);
 //
 //        List<Driver> allDrivers = driverRepo.findAll();
-//        // Explicitly initialize lazy collections if not using OpenSessionInViewFilter
 //        for (Driver driver : allDrivers) {
 //            Hibernate.initialize(driver.getDriverAvailabilities());
 //            Hibernate.initialize(driver.getDriverUnavailabilities());
 //        }
 //
+//        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+//        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+//        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+//        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
+//
+//
 //        log.info("Total drivers found: {}", allDrivers.size());
+//        Map<String, Set<LocalTime>> consolidatedTimePointsByDate = new HashMap<>();
 //
-//        // Map to store aggregated 30-minute slots for each date across all drivers
-//        Map<String, Set<LocalTime>> consolidated30MinSlotsByDate = new HashMap<>();
-//
-//        // Initialize map with all dates in the range
 //        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//            consolidated30MinSlotsByDate.put(date.toString(), new TreeSet<>());
+//            consolidatedTimePointsByDate.put(date.toString(), new TreeSet<>());
 //        }
 //
 //        for (Driver driver : allDrivers) {
 //            log.debug("Processing driver ID: {}", driver.getId());
-//
-//            List<DriverAvailability> availabilities = driver.getDriverAvailabilities();
-//            List<DriverUnavailability> unavailabilities = driver.getDriverUnavailabilities();
-//
 //            for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//                // Create an effectively final copy of 'date' for use in the lambda
 //                final LocalDate currentDateForLambda = date;
-//
-//                // Get general availability for the current date for this driver
-//                List<DriverAvailability> dailyDriverAvailabilities = availabilities.stream()
-//                        .filter(av -> av.getAvailableFrom() != null && av.getAvailableTo() != null &&
-//                                !currentDateForLambda.isBefore(av.getAvailableFrom()) && !currentDateForLambda.isAfter(av.getAvailableTo()) &&
-//                                av.getStartTime() != null && av.getEndTime() != null &&
-//                                av.getStartTime().isBefore(av.getEndTime()))
-//                        .collect(Collectors.toList());
-//
-//                // Get unavailabilities for the current date for this driver
-//                List<DriverUnavailability> dailyDriverUnavailabilities = unavailabilities.stream()
-//                        .filter(un -> un.getUnavailableFrom() != null && un.getUnavailableTo() != null &&
-//                                !currentDateForLambda.isBefore(un.getUnavailableFrom()) && !currentDateForLambda.isAfter(un.getUnavailableTo()))
-//                        .collect(Collectors.toList());
-//
-//                Set<LocalTime> driverAvailable30MinSlotsForDay = new TreeSet<>();
-//
-//                for (DriverAvailability avail : dailyDriverAvailabilities) {
-//                    LocalTime currentSlotStart = avail.getStartTime();
-//                    while (currentSlotStart.isBefore(avail.getEndTime()) || currentSlotStart.equals(avail.getEndTime())) {
-//                        driverAvailable30MinSlotsForDay.add(currentSlotStart);
-//                        currentSlotStart = currentSlotStart.plusMinutes(30);
+//                Set<LocalTime> driverPotentialSlotsForDay = new TreeSet<>();
+//                LocalTime current = serviceStartTime;
+//                while (!current.plusMinutes(slotIntervalMinutes).isAfter(serviceEndTime)) {
+//                    LocalTime slotFrom = current;
+//                    LocalTime slotTo = current.plusMinutes(slotIntervalMinutes);
+//                    if (isDriverAvailableAtTime(driver, currentDateForLambda, slotFrom, slotTo)) {
+//                        driverPotentialSlotsForDay.add(slotFrom);
 //                    }
+//                    current = slotTo;
 //                }
-//
-//                // Apply unavailabilities
-//                for (DriverUnavailability unavail : dailyDriverUnavailabilities) {
-//                    if (unavail.getUnavailableFromTime() == null || unavail.getUnavailableToTime() == null) {
-//                        driverAvailable30MinSlotsForDay.clear(); // Entire day is unavailable
-//                        break;
-//                    } else {
-//                        LocalTime unavailStart = unavail.getUnavailableFromTime().truncatedTo(ChronoUnit.MINUTES);
-//                        LocalTime unavailEnd = unavail.getUnavailableToTime().truncatedTo(ChronoUnit.MINUTES);
-//
-//                        LocalTime currentSlotToRemove = unavailStart;
-//                        while (currentSlotToRemove.isBefore(unavailEnd) || currentSlotToRemove.equals(unavailEnd)) {
-//                            driverAvailable30MinSlotsForDay.remove(currentSlotToRemove);
-//                            currentSlotToRemove = currentSlotToRemove.plusMinutes(30);
-//                        }
-//                    }
-//                }
-//
-//                // Add this driver's filtered 30-min slots to the consolidated set for the current date
-//                consolidated30MinSlotsByDate.get(currentDateForLambda.toString()).addAll(driverAvailable30MinSlotsForDay);
+//                consolidatedTimePointsByDate.get(currentDateForLambda.toString()).addAll(driverPotentialSlotsForDay);
 //            }
 //        }
 //
-//        // Now, consolidate the 30-minute slots into larger blocks (e.g., 2-hour blocks)
 //        Map<String, List<Map<String, LocalTime>>> finalConsolidatedSlots = new HashMap<>();
 //
-//        for (Map.Entry<String, Set<LocalTime>> entry : consolidated30MinSlotsByDate.entrySet()) {
+//        for (Map.Entry<String, Set<LocalTime>> entry : consolidatedTimePointsByDate.entrySet()) {
 //            String dateString = entry.getKey();
-//            Set<LocalTime> available30MinSlots = entry.getValue();
+//            Set<LocalTime> availableStartTimes = entry.getValue();
 //
 //            List<Map<String, LocalTime>> dailyConsolidatedSlots = new ArrayList<>();
-//            if (!available30MinSlots.isEmpty()) {
-//                List<LocalTime> sortedSlots = new ArrayList<>(available30MinSlots);
-//                Collections.sort(sortedSlots);
-//
+//            if (!availableStartTimes.isEmpty()) {
+//                List<LocalTime> sortedStartTimes = new ArrayList<>(availableStartTimes);
+//                Collections.sort(sortedStartTimes);
 //                List<LocalTime[]> mergedIntervals = new ArrayList<>();
-//                if (!sortedSlots.isEmpty()) {
-//                    LocalTime currentIntervalStart = sortedSlots.get(0);
-//                    LocalTime currentIntervalEnd = sortedSlots.get(0).plusMinutes(30);
+//                if (!sortedStartTimes.isEmpty()) {
+//                    LocalTime currentIntervalStart = sortedStartTimes.get(0);
+//                    LocalTime currentIntervalEnd = sortedStartTimes.get(0).plusMinutes(slotIntervalMinutes);
 //
-//                    for (int i = 1; i < sortedSlots.size(); i++) {
-//                        LocalTime nextSlot = sortedSlots.get(i);
-//                        // If the next slot is contiguous, extend the current interval
-//                        if (nextSlot.equals(currentIntervalEnd)) {
-//                            currentIntervalEnd = nextSlot.plusMinutes(30);
+//                    for (int i = 1; i < sortedStartTimes.size(); i++) {
+//                        LocalTime nextSlotStart = sortedStartTimes.get(i);
+//                        if (nextSlotStart.equals(currentIntervalEnd)) {
+//                            currentIntervalEnd = nextSlotStart.plusMinutes(slotIntervalMinutes);
 //                        } else {
-//                            // Current interval ends, add it to merged list
 //                            mergedIntervals.add(new LocalTime[]{currentIntervalStart, currentIntervalEnd});
-//                            // Start a new interval
-//                            currentIntervalStart = nextSlot;
-//                            currentIntervalEnd = nextSlot.plusMinutes(30);
+//                            currentIntervalStart = nextSlotStart;
+//                            currentIntervalEnd = nextSlotStart.plusMinutes(slotIntervalMinutes);
 //                        }
 //                    }
-//                    mergedIntervals.add(new LocalTime[]{currentIntervalStart, currentIntervalEnd}); // Add the last interval
+//                    mergedIntervals.add(new LocalTime[]{currentIntervalStart, currentIntervalEnd});
 //                }
-//
-//                // Now, break down merged intervals into SLOT_DURATION_HOURS chunks
 //                for (LocalTime[] mergedInterval : mergedIntervals) {
 //                    LocalTime currentChunkStart = mergedInterval[0];
 //                    LocalTime intervalEnd = mergedInterval[1];
 //
 //                    while (currentChunkStart.isBefore(intervalEnd)) {
-//                        LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
+//                        LocalTime chunkEnd = currentChunkStart.plusMinutes(slotIntervalMinutes);
 //                        if (chunkEnd.isAfter(intervalEnd)) {
-//                            chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the merged interval
+//                            chunkEnd = intervalEnd;
 //                        }
-//
-//                        // Only add if the chunk has a positive duration (e.g., at least 30 minutes, or longer for full chunks)
-//                        // A chunk is considered valid if its start is strictly before its end.
-//                        if (currentChunkStart.isBefore(chunkEnd)) {
+//                        if (currentChunkStart.isBefore(chunkEnd)) { 
 //                            Map<String, LocalTime> slotMap = new HashMap<>();
 //                            slotMap.put("startTime", currentChunkStart);
 //                            slotMap.put("endTime", chunkEnd);
@@ -2444,7 +727,7 @@
 //        }
 //
 //        if (finalConsolidatedSlots.values().stream().allMatch(List::isEmpty)) {
-//            log.info("No consolidated available slots found for the specified date range.");
+//            log.info("No consolidated available slots found for the specified date range within configured service hours.");
 //            return ResponseBuilder.build(HttpStatus.OK, "No consolidated available slots found for the specified date range.", Collections.emptyMap());
 //        }
 //
@@ -2456,67 +739,38 @@
 //    public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(Long driverId, LocalDate startDate, LocalDate endDate) {
 //        Driver driver = driverRepo.findById(driverId)
 //                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
-//
-//        // Ensure lazy collections are initialized if not using OpenSessionInViewFilter
 //        Hibernate.initialize(driver.getDriverAvailabilities());
 //        Hibernate.initialize(driver.getDriverUnavailabilities());
+//
+//        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+//        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+//        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+//        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
 //
 //        Map<String, List<Map<String, LocalTime>>> availableSlotsByDate = new HashMap<>();
 //
 //        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-//            // Create an effectively final copy of 'date' for use in the lambda
 //            final LocalDate currentDateForLambda = date;
-//
-//            List<DriverAvailability> dailyDriverAvailabilities = driver.getDriverAvailabilities().stream()
-//                    .filter(av -> av.getAvailableFrom() != null && av.getAvailableTo() != null &&
-//                            !currentDateForLambda.isBefore(av.getAvailableFrom()) && !currentDateForLambda.isAfter(av.getAvailableTo()) &&
-//                            av.getStartTime() != null && av.getEndTime() != null &&
-//                            av.getStartTime().isBefore(av.getEndTime()))
-//                    .collect(Collectors.toList());
-//
-//            List<DriverUnavailability> dailyDriverUnavailabilities = driver.getDriverUnavailabilities().stream()
-//                    .filter(un -> un.getUnavailableFrom() != null && un.getUnavailableTo() != null &&
-//                            !currentDateForLambda.isBefore(un.getUnavailableFrom()) && !currentDateForLambda.isAfter(un.getUnavailableTo()))
-//                    .collect(Collectors.toList());
-//
-//            // Get free intervals for this driver on this specific day
-//            List<LocalTime[]> freeIntervalsForDay = new ArrayList<>();
-//            for (DriverAvailability avail : dailyDriverAvailabilities) {
-//                // Use the existing subtractUnavailabilities logic for this driver and day
-//                freeIntervalsForDay.addAll(subtractUnavailabilities(avail.getStartTime(), avail.getEndTime(), dailyDriverUnavailabilities));
-//            }
-//
 //            List<Map<String, LocalTime>> dailyConsolidatedSlots = new ArrayList<>();
-//            // Now, break down these free intervals into SLOT_DURATION_HOURS chunks
-//            for (LocalTime[] interval : freeIntervalsForDay) {
-//                LocalTime currentChunkStart = interval[0];
-//                LocalTime intervalEnd = interval[1];
 //
-//                while (currentChunkStart.isBefore(intervalEnd)) {
-//                    LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-//                    if (chunkEnd.isAfter(intervalEnd)) {
-//                        chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the merged interval
-//                    }
+//            LocalTime current = serviceStartTime;
+//            while (!current.plusMinutes(slotIntervalMinutes).isAfter(serviceEndTime)) {
+//                LocalTime slotFrom = current;
+//                LocalTime slotTo = current.plusMinutes(slotIntervalMinutes);
 //
-//                    // Only add if the chunk has a positive duration
-//                    if (currentChunkStart.isBefore(chunkEnd)) {
-//                        Map<String, LocalTime> slotMap = new HashMap<>();
-//                        slotMap.put("startTime", currentChunkStart);
-//                        slotMap.put("endTime", chunkEnd);
-//                        dailyConsolidatedSlots.add(slotMap);
-//                    }
-//                    currentChunkStart = chunkEnd;
+//                if (isDriverAvailableAtTime(driver, currentDateForLambda, slotFrom, slotTo)) {
+//                    Map<String, LocalTime> slotMap = new HashMap<>();
+//                    slotMap.put("startTime", slotFrom);
+//                    slotMap.put("endTime", slotTo);
+//                    dailyConsolidatedSlots.add(slotMap);
 //                }
+//                current = slotTo;
 //            }
-//
-//            // Sort the slots for the day
-//            dailyConsolidatedSlots.sort(Comparator.comparing(m -> m.get("startTime")));
-//
 //            availableSlotsByDate.put(currentDateForLambda.toString(), dailyConsolidatedSlots);
 //        }
 //
 //        if (availableSlotsByDate.values().stream().allMatch(List::isEmpty)) {
-//            return ResponseBuilder.build(HttpStatus.OK, "No available slots found for the specified date range for this driver.", Collections.emptyMap());
+//            return ResponseBuilder.build(HttpStatus.OK, "No available slots found for the specified date range for this driver within configured service hours.", Collections.emptyMap());
 //        }
 //
 //        return ResponseBuilder.build(HttpStatus.OK, "Available time slots retrieved for driver on selected dates.", availableSlotsByDate);
@@ -2537,10 +791,9 @@
 //        LocalDate returnDate = order.getReturnDate();
 //        LocalTime rentalStartTime = order.getRentalStartTime();
 //        LocalTime rentalEndTime = order.getRentalEndTime();
-//
 //        boolean driverTrulyAvailable = true;
 //        for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-//            final LocalDate currentDateInLoop = date; // Effectively final copy
+//            final LocalDate currentDateInLoop = date;
 //            if (!isDriverAvailableAtTime(driver, currentDateInLoop, rentalStartTime, rentalEndTime)) {
 //                driverTrulyAvailable = false;
 //                break;
@@ -2549,7 +802,7 @@
 //
 //        if (!driverTrulyAvailable) {
 //            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
-//                    order.getRentalDate() + " " + order.getRentalStartTime() + " to " + order.getReturnDate() + " " + order.getRentalEndTime() + ") with the specified time slots.");
+//                    order.getRentalDate() + " " + order.getRentalStartTime() + " to " + order.getReturnDate() + " " + order.getRentalEndTime() + ").");
 //        }
 //
 //        order.setDriver(driver);
@@ -2641,7 +894,7 @@
 //        if (order.getRentalStatus() == RentalStatus.RETURNED) {
 //            return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
 //        }
-//        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
+//        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))); // Changed to Asia/Kolkata
 //        BigDecimal lateFee = calculateLateFee(order);
 //        order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
 //        order.setRentalStatus(RentalStatus.RETURNED);
@@ -2684,22 +937,29 @@
 //        if (daysLate <= 0) {
 //            return BigDecimal.ZERO;
 //        }
-//        long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
-//        if (weeksLate == 0 && daysLate > 0) { // If less than a week late, still count as 1 week for calculation
-//            weeksLate = 1;
-//        }
+//        
 //        long originalRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
 //        long originalRentalWeeks = (long) Math.ceil((double) originalRentalDays / 7.0);
-//        BigDecimal baseWeeklyRentalRate = calculateWeeklyRentalRate(originalRentalWeeks);
 //
-//        BigDecimal totalBaseCostPerWeek = BigDecimal.ZERO;
-//        for (RentalOrderItem item : rentalOrderItemRepo.findByRentalOrder(order)) {
-//            totalBaseCostPerWeek = totalBaseCostPerWeek.add(
-//                    baseWeeklyRentalRate.multiply(BigDecimal.valueOf(item.getQuantity()))
-//            );
+//        BigDecimal totalBaseCostForItems = BigDecimal.ZERO;
+//        List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
+//        for (RentalOrderItem item : orderItems) {
+//            totalBaseCostForItems = totalBaseCostForItems.add(item.getRentalPrice());
 //        }
-//        return totalBaseCostPerWeek.multiply(BigDecimal.valueOf(weeksLate))
-//                .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
+//
+//        BigDecimal effectiveWeeklyItemCost = BigDecimal.ZERO;
+//        if (originalRentalWeeks > 0) {
+//            effectiveWeeklyItemCost = totalBaseCostForItems.divide(BigDecimal.valueOf(originalRentalWeeks), 2, RoundingMode.HALF_UP);
+//        } else if (originalRentalDays > 0) {
+//            effectiveWeeklyItemCost = totalBaseCostForItems;
+//        }
+//
+//        long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
+//        if (weeksLate == 0 && daysLate > 0) {
+//            weeksLate = 1;
+//        }
+//        return effectiveWeeklyItemCost.multiply(BigDecimal.valueOf(weeksLate))
+//                .multiply(LATE_FEE_PER_DAY_PERCENTAGE) 
 //                .setScale(2, RoundingMode.HALF_UP);
 //    }
 //
@@ -2737,8 +997,8 @@
 //    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
 //        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
 //        if (storeLocations.isEmpty()) {
-//            // Handle case where no store locations are defined, perhaps return a default or throw an exception
-//            return BigDecimal.ZERO; // Or throw new RuntimeException("No store locations defined for delivery calculation.");
+//            log.warn("No store locations found. Cannot calculate delivery charge accurately. Returning zero.");
+//            return BigDecimal.ZERO;
 //        }
 //        Optional<StoreLocation> nearestStore = storeLocations.stream()
 //                .min(Comparator.comparingDouble(store ->
@@ -2746,7 +1006,8 @@
 //                ));
 //
 //        if (nearestStore.isEmpty()) {
-//            return BigDecimal.valueOf(-1); // Indicate error or no nearest store found
+//            log.error("Could not find a nearest store for delivery address. Returning -1.");
+//            return BigDecimal.valueOf(-1);
 //        }
 //
 //        double distance = calculateDistance(
@@ -2756,13 +1017,16 @@
 //
 //        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
 //                .filter(rate -> distance <= rate.getMaxMiles())
-//                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles)); // Get the rate for the smallest applicable max miles
+//                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
 //
-//        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1)); // Return charge or -1 if no rate found
+//        if (applicableRate.isEmpty()) {
+//            log.warn("No applicable delivery distance rate found for distance {}. Returning -1.", distance);
+//            return BigDecimal.valueOf(-1);
+//        }
+//        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
 //    }
 //
 //    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
-//        // Haversine formula
 //        double rLat1 = Math.toRadians(lat1);
 //        double rLon1 = Math.toRadians(lon1);
 //        double rLat2 = Math.toRadians(lat2.doubleValue());
@@ -2781,9 +1045,6 @@
 //    }
 //
 //    private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
-//        // Sums up rates for each week up to rentalWeeks.
-//        // This logic assumes weekly rates are cumulative or represent distinct pricing tiers.
-//        // If it's a single rate based on the longest duration, adjust this logic.
 //        return weeklyRateRepo.findAll().stream()
 //                .filter(rate -> rate.getWeek() <= rentalWeeks)
 //                .map(WeeklyRate::getRate)
@@ -2799,7 +1060,7 @@
 //        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
 //
 //        if (costConfigurations.isEmpty()) {
-//            System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
+//            log.warn("No security deposit configuration found for any product categories. Defaulting to 0.");
 //            return BigDecimal.ZERO;
 //        }
 //
@@ -2815,120 +1076,53 @@
 //    }
 //
 //    @Override
-//    public Map<LocalDate, List<Map<String, Object>>> getAllDriverAvailableTimeSlotsRange(LocalDate from, LocalDate to) {
-//        Map<LocalDate, List<Map<String, Object>>> result = new LinkedHashMap<>();
-//
-//        // Use the custom method from DriverRepository (assuming it eager loads or you handle initialization)
-//        List<Driver> drivers = driverRepo.findAllDriversBasicData();
-//
-//        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-//            final LocalDate currentDateInLoop = date; // Create an effectively final copy
-//
-//            List<Map<String, Object>> slotsForDay = new ArrayList<>();
-//
-//            for (Driver driver : drivers) {
-//                // Fetch availabilities and unavailabilities specific to this driver and date
-//                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-//                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-//
-//                for (DriverAvailability avail : avails) {
-//                    LocalTime availStart = avail.getStartTime();
-//                    LocalTime availEnd = avail.getEndTime();
-//
-//                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-//
-//                    // Break down free intervals into SLOT_DURATION_HOURS chunks
-//                    for (LocalTime[] interval : freeIntervals) {
-//                        LocalTime currentChunkStart = interval[0];
-//                        LocalTime intervalEnd = interval[1];
-//
-//                        while (currentChunkStart.isBefore(intervalEnd)) {
-//                            LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-//                            if (chunkEnd.isAfter(intervalEnd)) {
-//                                chunkEnd = intervalEnd;
-//                            }
-//
-//                            if (currentChunkStart.isBefore(chunkEnd)) { // Ensure chunk has a positive duration
-//                                Map<String, Object> slotMap = new HashMap<>();
-//                                slotMap.put("driverId", driver.getId()); // Add driver ID
-//                                slotMap.put("startTime", currentChunkStart);
-//                                slotMap.put("endTime", chunkEnd);
-//                                slotsForDay.add(slotMap);
-//                            }
-//                            currentChunkStart = chunkEnd;
-//                        }
-//                    }
-//                }
-//            }
-//            // Sort slots for the day by start time
-//            slotsForDay.sort(Comparator.comparing(m -> (LocalTime) m.get("startTime")));
-//            result.put(currentDateInLoop, slotsForDay);
-//        }
-//        return result;
-//    }
-//
-//    @Override
 //    public List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to) {
 //        List<Map<String, Object>> allTimings = new ArrayList<>();
-//        // Assuming findAllDriversBasicData correctly initializes necessary associations or you handle it.
-//        List<Driver> drivers = driverRepo.findAllDriversBasicData();
+//        List<Driver> drivers = driverRepo.findAll(); 
+//        for (Driver driver : drivers) {
+//            Hibernate.initialize(driver.getDriverAvailabilities());
+//            Hibernate.initialize(driver.getDriverUnavailabilities());
+//        }
+//
+//        DeliverySlotConfig deliveryConfig = getDeliverySlotConfig();
+//        LocalTime serviceStartTime = deliveryConfig.getDeliveryServicesStartTime();
+//        LocalTime serviceEndTime = deliveryConfig.getDeliveryServicesEndTime();
+//        int slotIntervalMinutes = deliveryConfig.getSlotInterval();
 //
 //        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-//            final LocalDate currentDateInLoop = date; // Create an effectively final copy
+//            final LocalDate currentDateInLoop = date;
 //
 //            for (Driver driver : drivers) {
-//                // Fetch availabilities and unavailabilities specific to this driver and date
-//                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-//                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
+//                LocalTime current = serviceStartTime;
+//                while (!current.plusMinutes(slotIntervalMinutes).isAfter(serviceEndTime)) {
+//                    LocalTime slotFrom = current;
+//                    LocalTime slotTo = current.plusMinutes(slotIntervalMinutes);
 //
-//                for (DriverAvailability avail : avails) {
-//                    LocalTime availStart = avail.getStartTime();
-//                    LocalTime availEnd = avail.getEndTime();
-//
-//                    // Get the free intervals after subtracting unavailabilities
-//                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-//
-//                    // Now, break down these free intervals into SLOT_DURATION_HOURS chunks
-//                    for (LocalTime[] interval : freeIntervals) {
-//                        LocalTime currentChunkStart = interval[0];
-//                        LocalTime intervalEnd = interval[1];
-//
-//                        while (currentChunkStart.isBefore(intervalEnd)) {
-//                            LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-//                            if (chunkEnd.isAfter(intervalEnd)) {
-//                                chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the interval
-//                            }
-//
-//                            // Only add if the chunk has a positive duration
-//                            if (currentChunkStart.isBefore(chunkEnd)) {
-//                                Map<String, Object> slotMap = new HashMap<>();
-//                                slotMap.put("date", currentDateInLoop.toString()); // Use the effectively final copy
-//                                slotMap.put("driverId", driver.getId()); // Add driverId for context
-//                                slotMap.put("startTime", currentChunkStart);
-//                                slotMap.put("endTime", chunkEnd);
-//                                allTimings.add(slotMap);
-//                            }
-//                            currentChunkStart = chunkEnd;
-//                        }
+//                    if (isDriverAvailableAtTime(driver, currentDateInLoop, slotFrom, slotTo)) {
+//                        Map<String, Object> slotMap = new HashMap<>();
+//                        slotMap.put("date", currentDateInLoop.toString());
+//                        slotMap.put("driverId", driver.getId());
+//                        slotMap.put("startTime", slotFrom);
+//                        slotMap.put("endTime", slotTo);
+//                        allTimings.add(slotMap);
 //                    }
+//                    current = slotTo;
 //                }
 //            }
 //        }
-//        // Sorting should now be by date first, then by start time
 //        allTimings.sort(Comparator.comparing((Map<String, Object> m) -> LocalDate.parse((String) m.get("date")))
-//                .thenComparing(m -> (LocalTime) m.get("startTime")));
+//                .thenComparing(m -> (LocalTime) m.get("startTime"))
+//                .thenComparing(m -> (Long) m.get("driverId")));
 //        return allTimings;
 //    }
-//
 //    private List<LocalTime[]> subtractUnavailabilities(LocalTime availStart, LocalTime availEnd, List<DriverUnavailability> unavails) {
 //        List<LocalTime[]> intervals = new ArrayList<>();
 //        intervals.add(new LocalTime[]{availStart, availEnd});
 //
-//        // Filter unavailabilities to only those with defined times and within the current availability's range
 //        List<DriverUnavailability> relevantUnavails = unavails.stream()
 //                .filter(un -> un.getUnavailableFromTime() != null && un.getUnavailableToTime() != null &&
-//                        !un.getUnavailableFromTime().isAfter(un.getUnavailableToTime())) // Ensure valid unavail interval
-//                .sorted(Comparator.comparing(DriverUnavailability::getUnavailableFromTime)) // Sort for easier processing
+//                        !un.getUnavailableFromTime().isAfter(un.getUnavailableToTime()))
+//                .sorted(Comparator.comparing(DriverUnavailability::getUnavailableFromTime))
 //                .collect(Collectors.toList());
 //
 //        for (DriverUnavailability unavail : relevantUnavails) {
@@ -2938,17 +1132,13 @@
 //            List<LocalTime[]> next = new ArrayList<>();
 //
 //            for (LocalTime[] rng : intervals) {
-//                // No overlap
 //                if (uEnd.isBefore(rng[0]) || uEnd.equals(rng[0]) || uStart.isAfter(rng[1]) || uStart.equals(rng[1])) {
 //                    next.add(rng);
 //                }
-//                // Overlap exists
 //                else {
-//                    // Part of current interval before unavailability
 //                    if (uStart.isAfter(rng[0])) {
 //                        next.add(new LocalTime[]{rng[0], uStart});
 //                    }
-//                    // Part of current interval after unavailability
 //                    if (uEnd.isBefore(rng[1])) {
 //                        next.add(new LocalTime[]{uEnd, rng[1]});
 //                    }
@@ -2956,53 +1146,1017 @@
 //            }
 //            intervals = next;
 //        }
-//        // Remove intervals where start time is not strictly before end time (e.g., empty or inverted intervals)
 //        intervals.removeIf(arr -> !arr[0].isBefore(arr[1]));
 //
 //        return intervals;
 //    }
+//
+//    @Override
+//    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotsForHomeDelivery(LocalDate startDate, LocalDate endDate) {
+//        List<DeliverySlotConfig> configs = deliverySlotConfigRepo.findAll();
+//        if (configs.isEmpty()) {
+//            throw new InvalidDeliverySlotConfigException("Delivery slot configuration not found.");
+//        }
+//
+//        DeliverySlotConfig config = configs.get(0);
+//        int interval = config.getSlotInterval();
+//        LocalTime slotStart = config.getDeliveryServicesStartTime();
+//        LocalTime slotEnd = config.getDeliveryServicesEndTime();
+//
+//        Map<String, List<Map<String, LocalTime>>> result = new LinkedHashMap<>();
+//        List<Driver> allDrivers = driverRepo.findAll();
+//        for (Driver driver : allDrivers) {
+//            Hibernate.initialize(driver.getDriverAvailabilities());
+//            Hibernate.initialize(driver.getDriverUnavailabilities());
+//        }
+//
+//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+//            final LocalDate loopDate = date;
+//            List<Map<String, LocalTime>> slotList = new ArrayList<>();
+//            LocalTime current = slotStart;
+//
+//            while (!current.plusMinutes(interval).isAfter(slotEnd)) {
+//                final LocalTime slotFrom = current;
+//                final LocalTime slotTo = current.plusMinutes(interval);
+//
+//                boolean isAvailable = allDrivers.stream().anyMatch(driver ->
+//                    isDriverAvailableAtTime(driver, loopDate, slotFrom, slotTo)
+//                );
+//
+//                if (isAvailable) {
+//                    Map<String, LocalTime> map = new HashMap<>();
+//                    map.put("startTime", slotFrom);
+//                    map.put("endTime", slotTo);
+//                    slotList.add(map);
+//                }
+//
+//                current = slotTo;
+//            }
+//
+//            result.put(loopDate.toString(), slotList);
+//        }
+//
+//        if (result.values().stream().allMatch(List::isEmpty)) {
+//            return ResponseBuilder.build(HttpStatus.OK, "No slots available in selected range.", Collections.emptyMap());
+//        }
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "Available delivery slots fetched successfully", result);
+//    }
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<SuccessResponse> updateDeliverySlotConfig(LocalTime startTime, LocalTime endTime, Integer slotInterval) {
+//        if (startTime == null || endTime == null || slotInterval == null || startTime.isAfter(endTime) || slotInterval <= 0) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid delivery slot configuration parameters. Start time, end time, and slot interval must be provided. Start time must be before end time, and slot interval must be positive.", null);
+//        }
+//
+//        List<DeliverySlotConfig> configs = deliverySlotConfigRepo.findAll();
+//        DeliverySlotConfig config;
+//        if (configs.isEmpty()) {
+//            config = new DeliverySlotConfig();
+//            log.info("Creating new DeliverySlotConfig as none found.");
+//        } else {
+//            config = configs.get(0);
+//            log.info("Updating existing DeliverySlotConfig (ID: {}).", config.getId());
+//        }
+//
+//        config.setDeliveryServicesStartTime(startTime);
+//        config.setDeliveryServicesEndTime(endTime);
+//        config.setSlotInterval(slotInterval);
+//        deliverySlotConfigRepo.save(config);
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "Delivery slot configuration updated successfully.", null);
+//    }
+//    private LocalTime[] parseSlotLabel(String slotLabel) {
+//        Matcher matcher = SLOT_LABEL_PATTERN.matcher(slotLabel);
+//        if (matcher.matches() && matcher.groupCount() == 2) {
+//            try {
+//                LocalTime startTime = LocalTime.parse(matcher.group(1), TIME_FORMATTER_HHMM);
+//                LocalTime endTime = LocalTime.parse(matcher.group(2), TIME_FORMATTER_HHMM);
+//                return new LocalTime[]{startTime, endTime};
+//            } catch (DateTimeParseException e) {
+//                throw new IllegalArgumentException("Could not parse times from slot label: " + slotLabel, e);
+//            }
+//        }
+//        throw new IllegalArgumentException("Slot label does not match expected format 'HH:MM - HH:MM': " + slotLabel);
+//    }
+//}
+//
+//
+//
+////--==============================================Keep this For Future=====================
+///
+//
+//package com.rental.serviceimpl;
+//
+//import com.rental.dto.RentalOrderDTO;
+//import com.rental.dto.RentalOrderRequest;
+//import com.rental.dto.ResponseBuilder;
+//import com.rental.dto.SuccessResponse;
+//import com.rental.entity.*;
+//import com.rental.enums.DeliveryOption;
+//import com.rental.enums.RentalStatus;
+//import com.rental.globalexception.DriverNotAvailableException;
+//import com.rental.globalexception.InsufficientStockException;
+//import com.rental.globalexception.InvalidDeliverySlotConfigException;
+//import com.rental.repository.*;
+//import com.rental.service.DeliveryAddressService;
+//import com.rental.service.EmailService;
+//import com.rental.service.RentalService;
+//import com.rental.util.SlotLabelUtil;
+//import jakarta.persistence.criteria.Predicate;
+//import jakarta.validation.Valid;
+//import org.hibernate.Hibernate;
+//import org.slf4j.Logger;
+//import org.slf4j.LoggerFactory;
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.data.domain.*;
+//import org.springframework.data.jpa.domain.Specification;
+//import org.springframework.http.HttpStatus;
+//import org.springframework.http.ResponseEntity;
+//import org.springframework.stereotype.Service;
+//import org.springframework.transaction.annotation.Transactional;
+//
+//import java.math.BigDecimal;
+//import java.math.RoundingMode;
+//import java.time.*;
+//import java.time.temporal.ChronoUnit;
+//import java.util.*;
+//import java.util.stream.Collectors;
+//
+///**
+// * FULLY COMPIlABLE RentalServiceImpl
+// * - No Map.of() (to avoid type inference problems)
+// * - All helper/private methods are present
+// * - Lambdas use effectively-final locals
+// */
+//@Service
+//public class RentalServiceImpl implements RentalService {
+//
+//    private static final Logger log = LoggerFactory.getLogger(RentalServiceImpl.class);
+//
+//    // ===================== Repositories & Services ===================== //
+//    @Autowired private WeeklyRateRepository weeklyRateRepo;
+//    @Autowired private CartItemRepository cartItemRepo;
+//    @Autowired private UserRepository userRepo;
+//    @Autowired private ProductRepository productRepo;
+//    @Autowired private RentalOrderRepository rentalOrderRepo;
+//    @Autowired private RentalOrderItemRepository rentalOrderItemRepo;
+//    @Autowired private DeliveryAddressRepository deliveryAddressRepo;
+//    @Autowired private DeliveryAddressService deliveryAddressService;
+//    @Autowired private DriverRepository driverRepo;
+//    @Autowired private StoreLocationRepository storeLocationRepo;
+//    @Autowired private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
+//    @Autowired private EmailService emailService;
+//    @Autowired private CostManagementRepository costManagementRepo;
+//    @Autowired private DeliverySlotConfigRepository deliverySlotConfigRepo;
+//
+//    // ===================== Constants ===================== //
+//    private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
+//    private static final double EARTH_RADIUS_MILES = 3958.8;
+//    private static final ZoneId ZONE_ID = ZoneId.of("Asia/Kolkata");
+//
+//    // ===================== Public API Methods ===================== //
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid RentalOrderRequest request) {
+//        log.info("Initiating rental order for user {}", request.getUserId());
+//
+//        if (request.getUserId() == null) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", "User ID is required to initiate a rental order. Please log in.");
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(err);
+//        }
+//
+//        User user = userRepo.findById(request.getUserId())
+//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
+//
+//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
+//        if (cartItems.isEmpty()) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", "Cart is empty. Cannot initiate an order.");
+//            return ResponseEntity.badRequest().body(err);
+//        }
+//
+//        LocalDate today = LocalDate.now(ZONE_ID);
+//        if (request.getRentalDate() == null || request.getReturnDate() == null ||
+//                request.getRentalDate().isAfter(request.getReturnDate()) ||
+//                request.getRentalDate().isBefore(today)) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", "Invalid rental dates. Rental date must be today/future and before return date.");
+//            return ResponseEntity.badRequest().body(err);
+//        }
+//
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+//        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+//        int intervalMin        = cfg.getSlotInterval();
+//
+//        LocalTime[] times;
+//        try {
+//            times = SlotLabelUtil.parseSlotLabel(request.getDeliveryTimeSlotLabel());
+//        } catch (IllegalArgumentException e) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", e.getMessage());
+//            return ResponseEntity.badRequest().body(err);
+//        }
+//        LocalTime rentalStart = times[0];
+//        LocalTime rentalEnd   = times[1];
+//
+//        if (rentalStart.isBefore(serviceStart) || rentalEnd.isAfter(serviceEnd)) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", "Slot outside service hours (" + serviceStart + "-" + serviceEnd + ").");
+//            return ResponseEntity.badRequest().body(err);
+//        }
+//
+//        long duration = ChronoUnit.MINUTES.between(rentalStart, rentalEnd);
+//        if (duration <= 0 || duration % intervalMin != 0) {
+//            Map<String, Object> err = new HashMap<>();
+//            err.put("error", "Duration must be positive and multiple of " + intervalMin + " mins.");
+//            return ResponseEntity.badRequest().body(err);
+//        }
+//
+//        // Validate stock
+//        for (CartItem item : cartItems) {
+//            Product p = item.getProduct();
+//            if (p.getAvailableQuantity() < item.getQuantity()) {
+//                throw new InsufficientStockException("Insufficient stock for product: " + p.getName());
+//            }
+//        }
+//
+//        long rentalDays  = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
+//        long rentalWeeks = (long) Math.ceil(rentalDays / 7.0);
+//        BigDecimal weeklyRate = calculateWeeklyRentalRate(rentalWeeks);
+//
+//        int quantity = 0;
+//        BigDecimal itemsCost = BigDecimal.ZERO;
+//        for (CartItem item : cartItems) {
+//            quantity += item.getQuantity();
+//            itemsCost = itemsCost.add(weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity())));
+//        }
+//
+//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+//        BigDecimal deliveryCharge  = BigDecimal.ZERO;
+//        DeliveryAddress address    = null;
+//
+//        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
+//            if (request.getDeliveryAddressId() == null) {
+//                Map<String, Object> err = new HashMap<>();
+//                err.put("error", "Delivery address ID required for HOME_DELIVERY.");
+//                return ResponseEntity.badRequest().body(err);
+//            }
+//            address = deliveryAddressRepo.findById(request.getDeliveryAddressId())
+//                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
+//
+//            if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
+//                Map<String, Object> err = new HashMap<>();
+//                err.put("error", "Selected delivery address is outside delivery range.");
+//                return ResponseEntity.badRequest().body(err);
+//            }
+//            deliveryCharge = calculateDeliveryChargeForAddress(address);
+//            if (deliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
+//                Map<String, Object> err = new HashMap<>();
+//                err.put("error", "Could not determine delivery charge for address.");
+//                return ResponseEntity.badRequest().body(err);
+//            }
+//        }
+//
+//        BigDecimal totalCost = itemsCost.add(securityDeposit).add(deliveryCharge);
+//
+//        Map<String, Object> addrMap = new HashMap<>();
+//        if (address != null) {
+//            addrMap.put("street", address.getStreet());
+//            addrMap.put("city", address.getCity());
+//            addrMap.put("state", address.getState());
+//            addrMap.put("zipCode", address.getZipCode());
+//        }
+//
+//        List<WeeklyRate> weeklyRates = weeklyRateRepo.findAll().stream()
+//                .filter(r -> r.getWeek() <= rentalWeeks)
+//                .sorted(Comparator.comparingInt(WeeklyRate::getWeek))
+//                .collect(Collectors.toList());
+//
+//        List<Map<String, Object>> weeklyBreakdown = new ArrayList<>();
+//        for (WeeklyRate r : weeklyRates) {
+//            Map<String, Object> m = new HashMap<>();
+//            m.put("weekNumber", r.getWeek());
+//            m.put("rate", r.getRate().setScale(2, RoundingMode.HALF_UP));
+//            weeklyBreakdown.add(m);
+//        }
+//
+//        Map<String, Object> resp = new HashMap<>();
+//        resp.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
+//        resp.put("deliveryCharge", deliveryCharge.setScale(2, RoundingMode.HALF_UP));
+//        resp.put("rentalDate", request.getRentalDate().toString());
+//        resp.put("returnDate", request.getReturnDate().toString());
+//        resp.put("deliveryTimeSlotLabel", request.getDeliveryTimeSlotLabel());
+//        resp.put("weeklyRateBreakdown", weeklyBreakdown);
+//        resp.put("rentalWeeks", rentalWeeks);
+//        resp.put("totalweeklyRentalRate", itemsCost.setScale(2, RoundingMode.HALF_UP));
+//        resp.put("Quantity", quantity);
+//        resp.put("deliveryOption", request.getDeliveryOption().name());
+//        resp.put("deliveryAddress", addrMap);
+//        resp.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
+//        resp.put("message", "Proceed to payment");
+//
+//        log.info("Initiate order success for user {}", request.getUserId());
+//        return new ResponseEntity<>(resp, HttpStatus.OK);
+//    }
+//
+//    @Override
+//    @Transactional
+//    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
+//            Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
+//            LocalDate rentalDate, LocalDate returnDate, String deliveryTimeSlotLabel,
+//            DeliveryOption deliveryOption, Long deliveryAddressId) {
+//
+//        if (userId == null) throw new RuntimeException("User ID required.");
+//
+//        User user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+//
+//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
+//        if (cartItems.isEmpty()) throw new RuntimeException("Cart is empty.");
+//
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime[] times = SlotLabelUtil.parseSlotLabel(deliveryTimeSlotLabel);
+//        LocalTime rentalStart = times[0];
+//        LocalTime rentalEnd   = times[1];
+//
+//        if (rentalStart.isBefore(cfg.getDeliveryServicesStartTime()) || rentalEnd.isAfter(cfg.getDeliveryServicesEndTime())) {
+//            throw new RuntimeException("Slot outside service hours.");
+//        }
+//        long dur = ChronoUnit.MINUTES.between(rentalStart, rentalEnd);
+//        if (dur <= 0 || dur % cfg.getSlotInterval() != 0) {
+//            throw new RuntimeException("Duration not aligned with slot interval.");
+//        }
+//
+//        BigDecimal calcTotal = BigDecimal.ZERO;
+//        long days = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
+//        long weeks = (long) Math.ceil(days / 7.0);
+//        BigDecimal weeklyRate = calculateWeeklyRentalRate(weeks);
+//
+//        for (CartItem item : cartItems) {
+//            Product p = item.getProduct();
+//            if (p.getAvailableQuantity() < item.getQuantity()) {
+//                throw new InsufficientStockException("Insufficient stock for product: " + p.getName());
+//            }
+//            calcTotal = calcTotal.add(weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity())));
+//        }
+//
+//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+//        calcTotal = calcTotal.add(securityDeposit);
+//
+//        DeliveryAddress address = null;
+//        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
+//            if (deliveryAddressId == null) throw new RuntimeException("Delivery address ID required.");
+//            address = deliveryAddressRepo.findById(deliveryAddressId)
+//                    .orElseThrow(() -> new RuntimeException("Delivery address not found."));
+//            if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
+//                throw new RuntimeException("Address outside delivery range.");
+//            }
+//            BigDecimal charge = calculateDeliveryChargeForAddress(address);
+//            if (charge.compareTo(BigDecimal.ZERO) < 0) {
+//                throw new RuntimeException("No delivery charge for address.");
+//            }
+//            calcTotal = calcTotal.add(charge);
+//        }
+//
+//        if (amountPaid.compareTo(calcTotal.setScale(2, RoundingMode.HALF_UP)) != 0) {
+//            throw new RuntimeException("Payment amount mismatch.");
+//        }
+//
+//        RentalOrder order = new RentalOrder();
+//        order.setUser(user);
+//        order.setDeliveryAddress(address);
+//        order.setRentalDate(rentalDate);
+//        order.setReturnDate(returnDate);
+//        order.setDeliveryTimeSlotLabel(deliveryTimeSlotLabel);
+//        order.setTotalCost(calcTotal.setScale(2, RoundingMode.HALF_UP));
+//        order.setDeliveryOption(deliveryOption);
+//        order.setStripeSessionId(stripeSessionId);
+//        order.setStripePaymentIntentId(stripePaymentIntentId);
+//        order.setSecurityDeposit(securityDeposit);
+//
+//        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
+//            try {
+//                Driver assigned = findAndAssignDriverForOrder(rentalDate, returnDate, rentalStart, rentalEnd);
+//                order.setDriver(assigned);
+//                order.setRentalStatus(RentalStatus.CONFIRMED);
+//                log.info("Driver {} assigned to order.", assigned.getId());
+//            } catch (DriverNotAvailableException e) {
+//                order.setRentalStatus(RentalStatus.PENDING_DISPATCH);
+//                log.warn("No driver auto-assigned: {}", e.getMessage());
+//            }
+//        } else {
+//            order.setRentalStatus(RentalStatus.CONFIRMED);
+//        }
+//
+//        rentalOrderRepo.save(order);
+//
+//        List<Map<String, Object>> emailItems = new ArrayList<>();
+//        for (CartItem item : cartItems) {
+//            Product product = productRepo.findById(item.getProduct().getId())
+//                    .orElseThrow(() -> new RuntimeException("Product not found."));
+//
+//            product.setAvailableQuantity(product.getAvailableQuantity() - item.getQuantity());
+//            productRepo.save(product);
+//
+//            RentalOrderItem roi = new RentalOrderItem();
+//            roi.setRentalOrder(order);
+//            roi.setProduct(product);
+//            roi.setQuantity(item.getQuantity());
+//            BigDecimal itemPrice = weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity()));
+//            roi.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
+//            rentalOrderItemRepo.save(roi);
+//
+//            Map<String, Object> itemMap = new HashMap<>();
+//            itemMap.put("productName", product.getName());
+//            itemMap.put("quantity", item.getQuantity());
+//            itemMap.put("rentalPrice", weeklyRate.setScale(2, RoundingMode.HALF_UP));
+//            itemMap.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
+//            emailItems.add(itemMap);
+//        }
+//        cartItemRepo.deleteByUser(order.getUser());
+//
+//        try {
+//            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailItems);
+//        } catch (Exception e) {
+//            log.error("Failed to send confirmation email: {}", e.getMessage());
+//        }
+//
+//        Map<String, Object> result = new HashMap<>();
+//        result.put("orderId", order.getId());
+//        result.put("status", order.getRentalStatus().name());
+//        result.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
+//        result.put("assignedDriverId", order.getDriver() != null ? order.getDriver().getId() : null);
+//        return result;
+//    }
+//
+//    @Override
+//    public ResponseEntity<SuccessResponse> getConsolidatedAvailableTimeSlots(LocalDate startDate, LocalDate endDate) {
+//        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid date range.", Collections.emptyMap());
+//        }
+//
+//        log.info("Fetching consolidated slots from {} to {}", startDate, endDate);
+//
+//        List<Driver> drivers = driverRepo.findAll();
+//        for (Driver d : drivers) {
+//            Hibernate.initialize(d.getDriverAvailabilities());
+//            Hibernate.initialize(d.getDriverUnavailabilities());
+//        }
+//
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+//        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+//        int interval           = cfg.getSlotInterval();
+//
+//        Map<String, Set<LocalTime>> pointsByDate = new HashMap<>();
+//        for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+//            pointsByDate.put(d.toString(), new TreeSet<>());
+//        }
+//
+//        for (Driver driver : drivers) {
+//            for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+//                final LocalDate loopDate = d; // effectively final for lambda
+//                Set<LocalTime> possible = new TreeSet<>();
+//                LocalTime current = serviceStart;
+//                while (!current.plusMinutes(interval).isAfter(serviceEnd)) {
+//                    LocalTime s = current;
+//                    LocalTime e = current.plusMinutes(interval);
+//                    if (isDriverAvailableAtTime(driver, loopDate, s, e)) {
+//                        possible.add(s);
+//                    }
+//                    current = e;
+//                }
+//                pointsByDate.get(loopDate.toString()).addAll(possible);
+//            }
+//        }
+//
+//        Map<String, List<Map<String, LocalTime>>> finalMap = new HashMap<>();
+//        for (Map.Entry<String, Set<LocalTime>> entry : pointsByDate.entrySet()) {
+//            List<Map<String, LocalTime>> list = new ArrayList<>();
+//            List<LocalTime> sorted = new ArrayList<>(entry.getValue());
+//            if (!sorted.isEmpty()) {
+//                List<LocalTime[]> merged = new ArrayList<>();
+//                LocalTime cs = sorted.get(0);
+//                LocalTime ce = cs.plusMinutes(interval);
+//                for (int i = 1; i < sorted.size(); i++) {
+//                    LocalTime ns = sorted.get(i);
+//                    if (ns.equals(ce)) {
+//                        ce = ns.plusMinutes(interval);
+//                    } else {
+//                        merged.add(new LocalTime[]{cs, ce});
+//                        cs = ns;
+//                        ce = ns.plusMinutes(interval);
+//                    }
+//                }
+//                merged.add(new LocalTime[]{cs, ce});
+//
+//                for (LocalTime[] m : merged) {
+//                    LocalTime start = m[0];
+//                    while (start.isBefore(m[1])) {
+//                        LocalTime end = start.plusMinutes(interval);
+//                        if (end.isAfter(m[1])) end = m[1];
+//                        if (start.isBefore(end)) {
+//                            Map<String, LocalTime> map = new HashMap<>();
+//                            map.put("startTime", start);
+//                            map.put("endTime", end);
+//                            list.add(map);
+//                        }
+//                        start = end;
+//                    }
+//                }
+//            }
+//            finalMap.put(entry.getKey(), list);
+//        }
+//
+//        if (finalMap.values().stream().allMatch(List::isEmpty)) {
+//            return ResponseBuilder.build(HttpStatus.OK, "No slots found.", Collections.emptyMap());
+//        }
+//        return ResponseBuilder.build(HttpStatus.OK, "Consolidated available time slots retrieved.", finalMap);
+//    }
+//
+//    @Override
+//    public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(Long driverId, LocalDate startDate, LocalDate endDate) {
+//        Driver driver = driverRepo.findById(driverId)
+//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
+//        Hibernate.initialize(driver.getDriverAvailabilities());
+//        Hibernate.initialize(driver.getDriverUnavailabilities());
+//
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+//        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+//        int interval           = cfg.getSlotInterval();
+//
+//        Map<String, List<Map<String, LocalTime>>> result = new HashMap<>();
+//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+//            List<Map<String, LocalTime>> slots = new ArrayList<>();
+//            LocalTime cur = serviceStart;
+//            while (!cur.plusMinutes(interval).isAfter(serviceEnd)) {
+//                LocalTime s = cur;
+//                LocalTime e = cur.plusMinutes(interval);
+//                if (isDriverAvailableAtTime(driver, date, s, e)) {
+//                    Map<String, LocalTime> map = new HashMap<>();
+//                    map.put("startTime", s);
+//                    map.put("endTime", e);
+//                    slots.add(map);
+//                }
+//                cur = e;
+//            }
+//            result.put(date.toString(), slots);
+//        }
+//
+//        if (result.values().stream().allMatch(List::isEmpty)) {
+//            return ResponseBuilder.build(HttpStatus.OK, "No slots in range for driver.", Collections.emptyMap());
+//        }
+//        return ResponseBuilder.build(HttpStatus.OK, "Driver time slots retrieved.", result);
+//    }
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> assignDriverToOrder(Long orderId, Long driverId) {
+//        RentalOrder order = rentalOrderRepo.findById(orderId)
+//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+//
+//        if (order.getDeliveryOption() != DeliveryOption.HOME_DELIVERY) {
+//            return ResponseEntity.badRequest().body("Driver assignment only for HOME_DELIVERY orders.");
+//        }
+//
+//        Driver driver = driverRepo.findById(driverId)
+//                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
+//
+//        LocalTime[] times = SlotLabelUtil.parseSlotLabel(order.getDeliveryTimeSlotLabel());
+//        LocalTime start = times[0], end = times[1];
+//
+//        boolean available = true;
+//        for (LocalDate d = order.getRentalDate(); !d.isAfter(order.getReturnDate()); d = d.plusDays(1)) {
+//            if (!isDriverAvailableAtTime(driver, d, start, end)) {
+//                available = false;
+//                break;
+//            }
+//        }
+//        if (!available) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//                    .body("Driver " + driver.getFirstName() + " (ID: " + driverId + ") not available for period.");
+//        }
+//
+//        order.setDriver(driver);
+//        if (order.getRentalStatus() == RentalStatus.PENDING_DISPATCH) {
+//            order.setRentalStatus(RentalStatus.CONFIRMED);
+//        }
+//        rentalOrderRepo.save(order);
+//        return ResponseEntity.ok("Driver " + driver.getFirstName() + " assigned to order " + orderId + ".");
+//    }
+//
+//    @Override
+//    public ResponseEntity<RentalOrderDTO> getRentalOrderById(Long orderId) {
+//        return rentalOrderRepo.findById(orderId)
+//                .map(this::mapEntityToDto)
+//                .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
+//                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+//    }
+//
+//    @Override
+//    public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(Long userId) {
+//        User user = userRepo.findById(userId)
+//                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+//        List<RentalOrderDTO> dtos = rentalOrderRepo.findByUser(user).stream()
+//                .map(this::mapEntityToDto)
+//                .collect(Collectors.toList());
+//        return ResponseEntity.ok(dtos);
+//    }
+//
+//    @Override
+//    public ResponseEntity<Map<String, Object>> getAllRentalOrders(
+//            int page, int size, String sortBy, String direction,
+//            String status, Long userId, Long driverId, LocalDate rentalDate, LocalDate returnDate) {
+//
+//        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy));
+//        Specification<RentalOrder> spec = (root, query, cb) -> {
+//            List<Predicate> preds = new ArrayList<>();
+//            if (status != null && !status.isEmpty()) {
+//                preds.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
+//            }
+//            if (userId != null)   preds.add(cb.equal(root.get("user").get("id"), userId));
+//            if (driverId != null) preds.add(cb.equal(root.get("driver").get("id"), driverId));
+//            if (rentalDate != null) preds.add(cb.greaterThanOrEqualTo(root.get("rentalDate"), rentalDate));
+//            if (returnDate != null) preds.add(cb.lessThanOrEqualTo(root.get("returnDate"), returnDate));
+//            return cb.and(preds.toArray(new Predicate[0]));
+//        };
+//
+//        Page<RentalOrder> pageRes = rentalOrderRepo.findAll(spec, pageable);
+//        Map<String, Object> resp = new HashMap<>();
+//        resp.put("orders", pageRes.getContent().stream().map(this::mapEntityToDto).collect(Collectors.toList()));
+//        resp.put("currentPage", pageRes.getNumber());
+//        resp.put("totalItems", pageRes.getTotalElements());
+//        resp.put("totalPages", pageRes.getTotalPages());
+//
+//        return new ResponseEntity<>(resp, HttpStatus.OK);
+//    }
+//
+//    @Override
+//    public ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus) {
+//        RentalOrder order = rentalOrderRepo.findById(orderId)
+//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+//        try {
+//            RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
+//            order.setRentalStatus(status);
+//            rentalOrderRepo.save(order);
+//            return ResponseEntity.ok("Status updated to " + newStatus);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest()
+//                    .body("Invalid status: " + newStatus + ". Valid values: " + Arrays.toString(RentalStatus.values()));
+//        }
+//    }
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<String> returnRentalOrder(Long orderId) {
+//        RentalOrder order = rentalOrderRepo.findById(orderId)
+//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+//
+//        if (order.getRentalStatus() == RentalStatus.RETURNED) {
+//            return ResponseEntity.badRequest().body("Order already returned.");
+//        }
+//        order.setActualReturnDate(LocalDate.now(ZONE_ID));
+//        BigDecimal lateFee = calculateLateFee(order);
+//        order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
+//        order.setRentalStatus(RentalStatus.RETURNED);
+//        rentalOrderRepo.save(order);
+//
+//        List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
+//        for (RentalOrderItem item : orderItems) {
+//            Product p = item.getProduct();
+//            p.setAvailableQuantity(p.getAvailableQuantity() + item.getQuantity());
+//            productRepo.save(p);
+//        }
+//
+//        String msg = "Order " + orderId + " returned successfully.";
+//        if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
+//            msg += " Late fee: $" + lateFee.setScale(2, RoundingMode.HALF_UP);
+//        }
+//        return ResponseEntity.ok(msg);
+//    }
+//
+//    @Override
+//    public ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
+//        RentalOrder order = rentalOrderRepo.findById(orderId)
+//                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+//        if (damageReport != null) order.setDamageReport(damageReport);
+//        if (lateFee != null) order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
+//        if (feedback != null) order.setFeedback(feedback);
+//        rentalOrderRepo.save(order);
+//        return ResponseEntity.ok("Order " + orderId + " details updated.");
+//    }
+//
+//    @Override
+//    public List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to) {
+//        List<Map<String, Object>> timings = new ArrayList<>();
+//        List<Driver> drivers = driverRepo.findAll();
+//        for (Driver d : drivers) {
+//            Hibernate.initialize(d.getDriverAvailabilities());
+//            Hibernate.initialize(d.getDriverUnavailabilities());
+//        }
+//
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime start = cfg.getDeliveryServicesStartTime();
+//        LocalTime end   = cfg.getDeliveryServicesEndTime();
+//        int interval    = cfg.getSlotInterval();
+//
+//        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+//            final LocalDate loopDate = date; // effectively final
+//            for (Driver driver : drivers) {
+//                LocalTime cur = start;
+//                while (!cur.plusMinutes(interval).isAfter(end)) {
+//                    LocalTime s = cur;
+//                    LocalTime e = cur.plusMinutes(interval);
+//                    if (isDriverAvailableAtTime(driver, loopDate, s, e)) {
+//                        Map<String, Object> map = new HashMap<>();
+//                        map.put("date", loopDate.toString());
+//                        map.put("driverId", driver.getId());
+//                        map.put("startTime", s);
+//                        map.put("endTime", e);
+//                        timings.add(map);
+//                    }
+//                    cur = e;
+//                }
+//            }
+//        }
+//        timings.sort(Comparator.comparing((Map<String, Object> m) -> LocalDate.parse((String) m.get("date")))
+//                .thenComparing(m -> (LocalTime) m.get("startTime"))
+//                .thenComparing(m -> (Long) m.get("driverId")));
+//        return timings;
+//    }
+//
+//    @Override
+//    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotsForHomeDelivery(LocalDate startDate, LocalDate endDate) {
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        int interval = cfg.getSlotInterval();
+//        LocalTime slotStart = cfg.getDeliveryServicesStartTime();
+//        LocalTime slotEnd   = cfg.getDeliveryServicesEndTime();
+//
+//        Map<String, List<Map<String, LocalTime>>> result = new LinkedHashMap<>();
+//        List<Driver> drivers = driverRepo.findAll();
+//        for (Driver d : drivers) {
+//            Hibernate.initialize(d.getDriverAvailabilities());
+//            Hibernate.initialize(d.getDriverUnavailabilities());
+//        }
+//
+//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+//            List<Map<String, LocalTime>> slotList = new ArrayList<>();
+//            LocalTime cur = slotStart;
+//            while (!cur.plusMinutes(interval).isAfter(slotEnd)) {
+//                LocalTime s = cur;
+//                LocalTime e = cur.plusMinutes(interval);
+//                boolean available = false;
+//                for (Driver dr : drivers) {
+//                    if (isDriverAvailableAtTime(dr, date, s, e)) {
+//                        available = true;
+//                        break;
+//                    }
+//                }
+//                if (available) {
+//                    Map<String, LocalTime> map = new HashMap<>();
+//                    map.put("startTime", s);
+//                    map.put("endTime", e);
+//                    slotList.add(map);
+//                }
+//                cur = e;
+//            }
+//            result.put(date.toString(), slotList);
+//        }
+//
+//        if (result.values().stream().allMatch(List::isEmpty)) {
+//            return ResponseBuilder.build(HttpStatus.OK, "No slots available in selected range.", Collections.emptyMap());
+//        }
+//        return ResponseBuilder.build(HttpStatus.OK, "Available delivery slots fetched successfully", result);
+//    }
+//
+//    @Override
+//    @Transactional
+//    public ResponseEntity<SuccessResponse> updateDeliverySlotConfig(LocalTime startTime, LocalTime endTime, Integer slotInterval) {
+//        if (startTime == null || endTime == null || slotInterval == null || startTime.isAfter(endTime) || slotInterval <= 0) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
+//                    "Invalid delivery slot configuration parameters.", null);
+//        }
+//
+//        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream().findFirst().orElse(new DeliverySlotConfig());
+//        cfg.setDeliveryServicesStartTime(startTime);
+//        cfg.setDeliveryServicesEndTime(endTime);
+//        cfg.setSlotInterval(slotInterval);
+//        deliverySlotConfigRepo.save(cfg);
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "Delivery slot configuration updated successfully.", null);
+//    }
+//
+//    // ===================== Private Helpers ===================== //
+//
+//    private DeliverySlotConfig getDeliverySlotConfig() {
+//        return deliverySlotConfigRepo.findAll().stream()
+//                .findFirst()
+//                .orElseThrow(() -> {
+//                    log.error("No DeliverySlotConfig found.");
+//                    return new InvalidDeliverySlotConfigException("Delivery slot configuration not found.");
+//                });
+//    }
+//
+//    private Driver findAndAssignDriverForOrder(LocalDate rentalDate, LocalDate returnDate,
+//                                                LocalTime start, LocalTime end) {
+//        List<Driver> drivers = driverRepo.findAll();
+//        for (Driver d : drivers) {
+//            Hibernate.initialize(d.getDriverAvailabilities());
+//            Hibernate.initialize(d.getDriverUnavailabilities());
+//        }
+//
+//        List<Driver> eligible = new ArrayList<>();
+//        for (Driver d : drivers) {
+//            boolean availableAllDays = true;
+//            for (LocalDate day = rentalDate; !day.isAfter(returnDate); day = day.plusDays(1)) {
+//                if (!isDriverAvailableAtTime(d, day, start, end)) {
+//                    availableAllDays = false;
+//                    break;
+//                }
+//            }
+//            if (availableAllDays) {
+//                eligible.add(d);
+//            }
+//        }
+//        if (eligible.isEmpty()) {
+//            throw new DriverNotAvailableException("No drivers available for full period.");
+//        }
+//        return eligible.get(0); // choose first or implement better strategy
+//    }
+//
+//    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime from, LocalTime to) {
+//        boolean hasGeneral = driver.getDriverAvailabilities().stream()
+//                .anyMatch(av -> !date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())
+//                        && !from.isBefore(av.getStartTime()) && !to.isAfter(av.getEndTime()));
+//        if (!hasGeneral) return false;
+//
+//        boolean hasUnavailOverlap = driver.getDriverUnavailabilities().stream()
+//                .anyMatch(un -> !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo()) &&
+//                        (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null ||
+//                                !(to.isBefore(un.getUnavailableFromTime()) || from.isAfter(un.getUnavailableToTime()))));
+//        return !hasUnavailOverlap;
+//    }
+//
+//    private BigDecimal calculateLateFee(RentalOrder order) {
+//        if (order.getActualReturnDate() == null || order.getActualReturnDate().isBefore(order.getReturnDate())) {
+//            return BigDecimal.ZERO;
+//        }
+//        long daysLate = ChronoUnit.DAYS.between(order.getReturnDate(), order.getActualReturnDate());
+//        if (daysLate <= 0) return BigDecimal.ZERO;
+//
+//        long origDays  = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
+//        long origWeeks = (long) Math.ceil(origDays / 7.0);
+//
+//        BigDecimal totalBaseCost = rentalOrderItemRepo.findByRentalOrder(order).stream()
+//                .map(RentalOrderItem::getRentalPrice)
+//                .reduce(BigDecimal.ZERO, BigDecimal::add);
+//
+//        BigDecimal weeklyCost = origWeeks > 0
+//                ? totalBaseCost.divide(BigDecimal.valueOf(origWeeks), 2, RoundingMode.HALF_UP)
+//                : totalBaseCost;
+//
+//        long weeksLate = (long) Math.ceil(daysLate / 7.0);
+//        if (weeksLate == 0 && daysLate > 0) weeksLate = 1;
+//
+//        return weeklyCost.multiply(BigDecimal.valueOf(weeksLate))
+//                .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
+//                .setScale(2, RoundingMode.HALF_UP);
+//    }
+//
+//    private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
+//        return weeklyRateRepo.findAll().stream()
+//                .filter(rate -> rate.getWeek() <= rentalWeeks)
+//                .map(WeeklyRate::getRate)
+//                .reduce(BigDecimal.ZERO, BigDecimal::add);
+//    }
+//
+//    private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
+//        Set<String> categories = cartItems.stream()
+//                .map(i -> i.getProduct().getCategory())
+//                .collect(Collectors.toSet());
+//        BigDecimal total = BigDecimal.ZERO;
+//        List<CostManagement> configs = costManagementRepo.findByCategoryIn(categories);
+//        if (configs.isEmpty()) {
+//            log.warn("No security deposit config found. Defaulting to 0.");
+//            return BigDecimal.ZERO;
+//        }
+//        for (String cat : categories) {
+//            BigDecimal dep = configs.stream()
+//                    .filter(c -> c.getCategory().equalsIgnoreCase(cat))
+//                    .map(CostManagement::getSecurityDeposit)
+//                    .findFirst().orElse(BigDecimal.ZERO);
+//            total = total.add(dep);
+//        }
+//        return total;
+//    }
+//
+//    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
+//        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
+//        if (storeLocations.isEmpty()) {
+//            log.warn("No store locations found. Cannot calculate delivery charge accurately. Returning zero.");
+//            return BigDecimal.ZERO;
+//        }
+//        Optional<StoreLocation> nearestStore = storeLocations.stream()
+//                .min(Comparator.comparingDouble(store ->
+//                        calculateDistance(store.getLatitude(), store.getLongitude(),
+//                                deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
+//                ));
+//        if (nearestStore.isEmpty()) {
+//            log.error("Could not find a nearest store for delivery address. Returning -1.");
+//            return BigDecimal.valueOf(-1);
+//        }
+//        double distance = calculateDistance(
+//                nearestStore.get().getLatitude(), nearestStore.get().getLongitude(),
+//                deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
+//        );
+//        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
+//                .filter(rate -> distance <= rate.getMaxMiles())
+//                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
+//        if (applicableRate.isEmpty()) {
+//            log.warn("No applicable delivery distance rate found for distance {}. Returning -1.", distance);
+//            return BigDecimal.valueOf(-1);
+//        }
+//        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
+//    }
+//
+//    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
+//        double rLat1 = Math.toRadians(lat1);
+//        double rLon1 = Math.toRadians(lon1);
+//        double rLat2 = Math.toRadians(lat2.doubleValue());
+//        double rLon2 = Math.toRadians(lon2.doubleValue());
+//        double dLat = rLat2 - rLat1;
+//        double dLon = rLon2 - rLon1;
+//        double a = Math.pow(Math.sin(dLat / 2), 2) +
+//                Math.cos(rLat1) * Math.cos(rLat2) *
+//                        Math.pow(Math.sin(dLon / 2), 2);
+//        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+//        return EARTH_RADIUS_MILES * c;
+//    }
+//
+//    private RentalOrderDTO mapEntityToDto(RentalOrder ro) {
+//        RentalOrderDTO dto = new RentalOrderDTO();
+//        dto.setId(ro.getId());
+//        dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
+//        dto.setDeliveryAddressId(ro.getDeliveryAddress() != null ? ro.getDeliveryAddress().getId() : null);
+//        dto.setDriverId(ro.getDriver() != null ? ro.getDriver().getId() : null);
+//        dto.setRentalDate(ro.getRentalDate());
+//        dto.setReturnDate(ro.getReturnDate());
+//        dto.setDeliveryTimeSlotLabel(ro.getDeliveryTimeSlotLabel());
+//        dto.setActualReturnDate(ro.getActualReturnDate());
+//        dto.setDeliveryOption(ro.getDeliveryOption());
+//        dto.setTotalCost(ro.getTotalCost());
+//        dto.setDeliveryStatus(ro.getRentalStatus());
+//        dto.setDamageReport(ro.getDamageReport());
+//        dto.setLateFee(ro.getLateFee());
+//        dto.setFeedback(ro.getFeedback());
+//        dto.setSecurityDeposit(ro.getSecurityDeposit());
+//
+//        List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(ro);
+//        dto.setOrderItems(items.stream()
+//                .map(i -> new RentalOrderDTO.OrderItemDTO(
+//                        i.getProduct().getId(),
+//                        i.getQuantity(),
+//                        i.getRentalPrice()))
+//                .collect(Collectors.toList()));
+//        return dto;
+//    }
 //}
 
-
-///3rd one is time slots
+//============================
 package com.rental.serviceimpl;
 
-import com.rental.dto.RentalOrderDTO;
-import com.rental.dto.RentalOrderRequest;
-import com.rental.dto.ResponseBuilder;
-import com.rental.dto.SuccessResponse;
+import com.rental.dto.*;
 import com.rental.entity.*;
 import com.rental.enums.DeliveryOption;
 import com.rental.enums.RentalStatus;
-import com.rental.globalexception.DriverNotAvailableException;
-import com.rental.globalexception.InsufficientStockException;
+import com.rental.globalexception.*;
 import com.rental.repository.*;
 import com.rental.service.DeliveryAddressService;
 import com.rental.service.EmailService;
 import com.rental.service.RentalService;
+import com.rental.util.SlotLabelUtil;
 import jakarta.persistence.criteria.Predicate;
-
+import jakarta.validation.Valid;
 import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestBody;
-import jakarta.validation.Valid;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter; // Import DateTimeFormatter
+import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -3011,278 +2165,237 @@ import java.util.stream.Collectors;
 public class RentalServiceImpl implements RentalService {
 
     private static final Logger log = LoggerFactory.getLogger(RentalServiceImpl.class);
-    private static final int SLOT_DURATION_HOURS = 1; // Changed to 1 hour
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("hh:mm a"); // For 12-hour format
 
-
-    @Autowired
-    private DriverAvailabilityRepository driverAvailabilityRepo;
-
-    @Autowired
-    private DriverUnavailabilityRepository driverUnavailabilityRepo;
-
-    @Autowired
-    private WeeklyRateRepository weeklyRateRepo;
-
-    @Autowired
-    private CartItemRepository cartItemRepo;
-
-    @Autowired
-    private UserRepository userRepo;
-
-    @Autowired
-    private ProductRepository productRepo;
-
-    @Autowired
-    private RentalOrderRepository rentalOrderRepo;
-
-    @Autowired
-    private RentalOrderItemRepository rentalOrderItemRepo;
-
-    @Autowired
-    private DeliveryAddressRepository deliveryAddressRepo;
-
-    @Autowired
-    private DeliveryAddressService deliveryAddressService;
-
-    @Autowired
-    private DriverRepository driverRepo;
-
-    @Autowired
-    private StoreLocationRepository storeLocationRepo;
-
-    @Autowired
-    private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private CostManagementRepository costManagementRepo;
+    @Autowired private WeeklyRateRepository weeklyRateRepo;
+    @Autowired private CartItemRepository cartItemRepo;
+    @Autowired private UserRepository userRepo;
+    @Autowired private ProductRepository productRepo;
+    @Autowired private RentalOrderRepository rentalOrderRepo;
+    @Autowired private RentalOrderItemRepository rentalOrderItemRepo;
+    @Autowired private DeliveryAddressRepository deliveryAddressRepo;
+    @Autowired private DeliveryAddressService deliveryAddressService;
+    @Autowired private DriverRepository driverRepo;
+    @Autowired private StoreLocationRepository storeLocationRepo;
+    @Autowired private DeliveryDistanceRateRepository deliveryDistanceRateRepo;
+    @Autowired private EmailService emailService;
+    @Autowired private CostManagementRepository costManagementRepo;
+    @Autowired private DeliverySlotConfigRepository deliverySlotConfigRepo;
 
     private static final BigDecimal LATE_FEE_PER_DAY_PERCENTAGE = BigDecimal.valueOf(0.10);
     private static final double EARTH_RADIUS_MILES = 3958.8;
+    private static final ZoneId ZONE_ID = ZoneId.of("Asia/Kolkata");
+
+    /* ===================== PUBLIC METHODS ===================== */
 
     @Override
     @Transactional
-    public ResponseEntity<Map<String, Object>> initiateRentalOrder(@Valid @RequestBody RentalOrderRequest request) {
+    public ResponseEntity<SuccessResponse> initiateRentalOrder(@Valid RentalOrderRequest request) {
+        log.info("Initiating rental order for user {}", request.getUserId());
+
         if (request.getUserId() == null) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "User ID is required to initiate a rental order. Please log in.");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+            throw new UnauthorizedException("User ID is required to initiate a rental order. Please log in.");
         }
 
         User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found with ID: " + request.getUserId()));
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
 
         List<CartItem> cartItems = cartItemRepo.findByUser(user);
-
         if (cartItems.isEmpty()) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Cart is empty. Cannot initiate an order.");
-            return ResponseEntity.badRequest().body(errorResponse);
+            throw new CartEmptyException("Cart is empty. Cannot initiate an order.");
         }
 
-        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/New_York"));
+        LocalDate today = LocalDate.now(ZONE_ID);
         if (request.getRentalDate() == null || request.getReturnDate() == null ||
-                request.getRentalDate().isAfter(request.getReturnDate()) || request.getRentalDate().isBefore(today)) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Invalid rental dates. Rental date must be today or in the future and before the return date.");
-            return ResponseEntity.badRequest().body(errorResponse);
+                request.getRentalDate().isAfter(request.getReturnDate()) ||
+                request.getRentalDate().isBefore(today)) {
+            throw new InvalidDateRangeException("Invalid rental dates. Rental date must be today/future and before return date.");
         }
 
-        if (request.getRentalStartTime() == null || request.getRentalEndTime() == null ||
-                request.getRentalStartTime().isAfter(request.getRentalEndTime())) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Invalid rental times. Rental start time must be before rental end time.");
-            return ResponseEntity.badRequest().body(errorResponse);
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+        int intervalMin        = cfg.getSlotInterval();
+
+        LocalTime[] times;
+        try {
+            times = SlotLabelUtil.parseSlotLabel(request.getDeliveryTimeSlotLabel());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidSlotLabelException(e.getMessage());
+        }
+        LocalTime rentalStart = times[0];
+        LocalTime rentalEnd   = times[1];
+
+        if (rentalStart.isBefore(serviceStart) || rentalEnd.isAfter(serviceEnd)) {
+            throw new SlotOutOfServiceHoursException("Slot outside service hours (" + serviceStart + "-" + serviceEnd + ").");
+        }
+        long duration = ChronoUnit.MINUTES.between(rentalStart, rentalEnd);
+        if (duration <= 0 || duration % intervalMin != 0) {
+            throw new InvalidSlotDurationException("Duration must be positive and multiple of " + intervalMin + " mins.");
         }
 
+        // stock validation
         for (CartItem item : cartItems) {
-            Product product = item.getProduct();
-            if (product.getAvailableQuantity() < item.getQuantity()) {
-                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() +
-                        ". Available: " + product.getAvailableQuantity() + ", Requested: " + item.getQuantity());
+            Product p = item.getProduct();
+            if (p.getAvailableQuantity() < item.getQuantity()) {
+                throw new InsufficientStockException("Insufficient stock for product: " + p.getName());
             }
         }
-        BigDecimal totalCost = BigDecimal.ZERO;
 
-        long rentalDays = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
-        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-
-        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
-
-        BigDecimal itemPrice = BigDecimal.ZERO;
+        long rentalDays  = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
+        long rentalWeeks = (long) Math.ceil(rentalDays / 7.0);
+        BigDecimal weeklyRate = calculateWeeklyRentalRate(rentalWeeks);
 
         int quantity = 0;
-
+        BigDecimal itemsCost = BigDecimal.ZERO;
         for (CartItem item : cartItems) {
-            int itemQty = item.getQuantity();
-            quantity += itemQty;
-
-            BigDecimal productTotal = weeklyRentalRate.multiply(BigDecimal.valueOf(itemQty));
-            itemPrice = itemPrice.add(productTotal);
+            quantity += item.getQuantity();
+            itemsCost = itemsCost.add(weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity())));
         }
 
-        totalCost = totalCost.add(itemPrice);
-
         BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-        totalCost = totalCost.add(securityDeposit);
-
-        BigDecimal currentDeliveryCharge = BigDecimal.ZERO;
-
-        DeliveryAddress deliveryAddress = null;
+        BigDecimal deliveryCharge  = BigDecimal.ZERO;
+        DeliveryAddress address    = null;
 
         if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
             if (request.getDeliveryAddressId() == null) {
-                Map<String, Object> errorResponse = new HashMap<>();
-                errorResponse.put("error", "Delivery address ID is required for home delivery.");
-                return ResponseEntity.badRequest().body(errorResponse);
+                throw new InvalidRequestException("Delivery address ID required for HOME_DELIVERY.");
             }
-            deliveryAddress = deliveryAddressRepo.findById(request.getDeliveryAddressId())
-                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
+            address = deliveryAddressRepo.findById(request.getDeliveryAddressId())
+                    .orElseThrow(() -> new AddressNotFoundException("Delivery address not found with ID: " + request.getDeliveryAddressId()));
 
-            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-                Map<String, Object> errorResponse = new HashMap<>();
-                errorResponse.put("error", "Selected delivery address is outside the delivery range.");
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
+                throw new OutOfDeliveryRangeException("Selected delivery address is outside delivery range.");
             }
-
-            currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-                Map<String, Object> errorResponse = new HashMap<>();
-                errorResponse.put("error", "Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+            deliveryCharge = calculateDeliveryChargeForAddress(address);
+            if (deliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
+                throw new DeliveryChargeNotFoundException("Could not determine delivery charge for address.");
             }
-            totalCost = totalCost.add(currentDeliveryCharge);
         }
 
-        Map<String, Object> deliveryAddressDetails = new HashMap<>();
-        if (deliveryAddress != null) {
-            deliveryAddressDetails.put("street", deliveryAddress.getStreet());
-            deliveryAddressDetails.put("city", deliveryAddress.getCity());
-            deliveryAddressDetails.put("state", deliveryAddress.getState());
-            deliveryAddressDetails.put("zipCode", deliveryAddress.getZipCode());
+        BigDecimal totalCost = itemsCost.add(securityDeposit).add(deliveryCharge);
+
+        Map<String, Object> addrMap = new HashMap<>();
+        if (address != null) {
+            addrMap.put("street", address.getStreet());
+            addrMap.put("city", address.getCity());
+            addrMap.put("state", address.getState());
+            addrMap.put("zipCode", address.getZipCode());
         }
 
         List<WeeklyRate> weeklyRates = weeklyRateRepo.findAll().stream()
-                .filter(rate -> rate.getWeek() <= rentalWeeks)
+                .filter(r -> r.getWeek() <= rentalWeeks)
                 .sorted(Comparator.comparingInt(WeeklyRate::getWeek))
                 .collect(Collectors.toList());
 
-        List<Map<String, Object>> weeklyRateBreakdown = weeklyRates.stream()
-                .map(rate -> {
-                    Map<String, Object> rateMap = new HashMap<>();
-                    rateMap.put("weekNumber", rate.getWeek());
-                    rateMap.put("rate", rate.getRate().setScale(2, RoundingMode.HALF_UP));
-                    return rateMap;
-                })
-                .collect(Collectors.toList());
+        List<Map<String, Object>> weeklyBreakdown = new ArrayList<>();
+        for (WeeklyRate r : weeklyRates) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("weekNumber", r.getWeek());
+            m.put("rate", r.getRate().setScale(2, RoundingMode.HALF_UP));
+            weeklyBreakdown.add(m);
+        }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
-        response.put("deliveryCharge", currentDeliveryCharge.setScale(2, RoundingMode.HALF_UP));
-        response.put("rentalDate", request.getRentalDate().toString());
-        response.put("returnDate", request.getReturnDate().toString());
-        response.put("rentalStartTime", request.getRentalStartTime().toString());
-        response.put("rentalEndTime", request.getRentalEndTime().toString());
-        response.put("weeklyRateBreakdown", weeklyRateBreakdown);
-        response.put("rentalWeeks", rentalWeeks);
-        response.put("totalweeklyRentalRate", itemPrice.setScale(2, RoundingMode.HALF_UP));
-        response.put("Quantity", quantity);
-        response.put("deliveryOption", request.getDeliveryOption().name());
-        response.put("deliveryAddress", deliveryAddressDetails);
-        response.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
-        response.put("message", "Proceed to payment");
+        Map<String, Object> resp = new HashMap<>();
+        resp.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
+        resp.put("deliveryCharge", deliveryCharge.setScale(2, RoundingMode.HALF_UP));
+        resp.put("rentalDate", request.getRentalDate().toString());
+        resp.put("returnDate", request.getReturnDate().toString());
+        resp.put("deliveryTimeSlotLabel", request.getDeliveryTimeSlotLabel());
+        resp.put("weeklyRateBreakdown", weeklyBreakdown);
+        resp.put("rentalWeeks", rentalWeeks);
+        resp.put("totalweeklyRentalRate", itemsCost.setScale(2, RoundingMode.HALF_UP));
+        resp.put("Quantity", quantity);
+        resp.put("deliveryOption", request.getDeliveryOption().name());
+        resp.put("deliveryAddress", addrMap);
+        resp.put("totalAmount", totalCost.setScale(2, RoundingMode.HALF_UP));
+        resp.put("message", "Proceed to payment");
 
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        return ResponseBuilder.build(HttpStatus.OK, "Initiate order success", resp);
     }
 
     @Override
     @Transactional
-    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(
-            Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
-            LocalDate rentalDate, LocalDate returnDate, LocalTime rentalStartTime, LocalTime rentalEndTime,
-            DeliveryOption deliveryOption, Long deliveryAddressId
-    ) {
-        if (userId == null) {
-            throw new RuntimeException("User ID is required to create an order after payment. Please log in.");
-        }
+    public Map<String, Object> createAndConfirmRentalOrderAfterPayment(Long userId, BigDecimal amountPaid, String stripeSessionId,
+                                                                       String stripePaymentIntentId, LocalDate rentalDate,
+                                                                       LocalDate returnDate, String deliveryTimeSlotLabel,
+                                                                       DeliveryOption deliveryOption, Long deliveryAddressId) {
+        if (userId == null) throw new UnauthorizedException("User ID required.");
 
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
 
         List<CartItem> cartItems = cartItemRepo.findByUser(user);
+        if (cartItems.isEmpty()) throw new CartEmptyException("Cart is empty.");
 
-        if (cartItems.isEmpty()) {
-            throw new RuntimeException("Cart is empty. Cannot create an order after payment.");
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        LocalTime[] times = SlotLabelUtil.parseSlotLabel(deliveryTimeSlotLabel);
+        LocalTime rentalStart = times[0];
+        LocalTime rentalEnd   = times[1];
+
+        if (rentalStart.isBefore(cfg.getDeliveryServicesStartTime()) || rentalEnd.isAfter(cfg.getDeliveryServicesEndTime())) {
+            throw new SlotOutOfServiceHoursException("Slot outside service hours.");
         }
-        BigDecimal calculatedTotalCost = BigDecimal.ZERO;
+        long dur = ChronoUnit.MINUTES.between(rentalStart, rentalEnd);
+        if (dur <= 0 || dur % cfg.getSlotInterval() != 0) {
+            throw new InvalidSlotDurationException("Duration not aligned with slot interval.");
+        }
 
-        long rentalDays = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
-        long rentalWeeks = (long) Math.ceil((double) rentalDays / 7.0);
-
-        BigDecimal weeklyRentalRate = calculateWeeklyRentalRate(rentalWeeks);
+        BigDecimal calcTotal = BigDecimal.ZERO;
+        long days = ChronoUnit.DAYS.between(rentalDate, returnDate) + 1;
+        long weeks = (long) Math.ceil(days / 7.0);
+        BigDecimal weeklyRate = calculateWeeklyRentalRate(weeks);
 
         for (CartItem item : cartItems) {
-            Product product = item.getProduct();
-            if (product.getAvailableQuantity() < item.getQuantity()) {
-                throw new InsufficientStockException("Insufficient stock for product: " + product.getName() + ". Manual intervention/refund required.");
+            Product p = item.getProduct();
+            if (p.getAvailableQuantity() < item.getQuantity()) {
+                throw new InsufficientStockException("Insufficient stock for product: " + p.getName());
             }
-
-            BigDecimal itemPrice = weeklyRentalRate
-                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-            calculatedTotalCost = calculatedTotalCost.add(itemPrice);
+            calcTotal = calcTotal.add(weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity())));
         }
 
         BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-        calculatedTotalCost = calculatedTotalCost.add(securityDeposit);
+        calcTotal = calcTotal.add(securityDeposit);
 
-        DeliveryAddress deliveryAddress = null;
+        DeliveryAddress address = null;
         if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
-            if (deliveryAddressId == null) {
-                throw new RuntimeException("Delivery address ID is required for home delivery.");
+            if (deliveryAddressId == null) throw new InvalidRequestException("Delivery address ID required.");
+            address = deliveryAddressRepo.findById(deliveryAddressId)
+                    .orElseThrow(() -> new AddressNotFoundException("Delivery address not found."));
+            if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
+                throw new OutOfDeliveryRangeException("Address outside delivery range.");
             }
-            deliveryAddress = deliveryAddressRepo.findById(deliveryAddressId)
-                    .orElseThrow(() -> new RuntimeException("Delivery address not found with ID: " + deliveryAddressId));
-            if (!deliveryAddressService.isDeliverable(deliveryAddress.getLatitude(), deliveryAddress.getLongitude())) {
-                throw new RuntimeException("Selected delivery address is outside the delivery range.");
+            BigDecimal charge = calculateDeliveryChargeForAddress(address);
+            if (charge.compareTo(BigDecimal.ZERO) < 0) {
+                throw new DeliveryChargeNotFoundException("No delivery charge for address.");
             }
-
-            BigDecimal currentDeliveryCharge = calculateDeliveryChargeForAddress(deliveryAddress);
-            if (currentDeliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
-                throw new RuntimeException("Could not determine delivery charge for the address. It might be outside all defined delivery rate ranges.");
-            }
-
-            calculatedTotalCost = calculatedTotalCost.add(currentDeliveryCharge);
+            calcTotal = calcTotal.add(charge);
         }
-        if (amountPaid.compareTo(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP)) != 0) {
-            System.err.println("Amount paid mismatch! Expected: " + calculatedTotalCost.setScale(2, RoundingMode.HALF_UP) + ", Received: " + amountPaid);
-            throw new RuntimeException("Payment amount mismatch. Please contact support.");
+
+        if (amountPaid.compareTo(calcTotal.setScale(2, RoundingMode.HALF_UP)) != 0) {
+            throw new PaymentAmountMismatchException("Payment amount mismatch.");
         }
+
         RentalOrder order = new RentalOrder();
         order.setUser(user);
-        order.setDeliveryAddress(deliveryAddress);
+        order.setDeliveryAddress(address);
         order.setRentalDate(rentalDate);
         order.setReturnDate(returnDate);
-        order.setRentalStartTime(rentalStartTime);
-        order.setRentalEndTime(rentalEndTime);
-        order.setTotalCost(calculatedTotalCost.setScale(2, RoundingMode.HALF_UP));
+        order.setDeliveryTimeSlotLabel(deliveryTimeSlotLabel);
+        order.setTotalCost(calcTotal.setScale(2, RoundingMode.HALF_UP));
         order.setDeliveryOption(deliveryOption);
         order.setStripeSessionId(stripeSessionId);
         order.setStripePaymentIntentId(stripePaymentIntentId);
         order.setSecurityDeposit(securityDeposit);
 
-        if (order.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
+        if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
             try {
-                Driver assignedDriver = findAndAssignDriverForOrder(order.getRentalDate(), order.getReturnDate(),
-                        order.getRentalStartTime(), order.getRentalEndTime());
-                order.setDriver(assignedDriver);
+                Driver assigned = findAndAssignDriverForOrder(rentalDate, returnDate, rentalStart, rentalEnd);
+                order.setDriver(assigned);
                 order.setRentalStatus(RentalStatus.CONFIRMED);
-                System.out.println("Automated Driver " + assignedDriver.getFirstName() + " (ID: " + assignedDriver.getId() + ") assigned to order " + order.getId() + " successfully.");
+                log.info("Driver {} assigned to order.", assigned.getId());
             } catch (DriverNotAvailableException e) {
                 order.setRentalStatus(RentalStatus.PENDING_DISPATCH);
-                System.err.println("No driver assigned automatically for order " + order.getId() + ": " + e.getMessage());
+                log.warn("No driver auto-assigned: {}", e.getMessage());
             }
         } else {
             order.setRentalStatus(RentalStatus.CONFIRMED);
@@ -3290,102 +2403,43 @@ public class RentalServiceImpl implements RentalService {
 
         rentalOrderRepo.save(order);
 
-        List<Map<String, Object>> emailOrderItems = new ArrayList<>();
-
+        List<Map<String, Object>> emailItems = new ArrayList<>();
         for (CartItem item : cartItems) {
             Product product = productRepo.findById(item.getProduct().getId())
-                    .orElseThrow(() -> new RuntimeException("Product not found."));
+                    .orElseThrow(() -> new ProductNotFoundException("Product not found."));
 
             product.setAvailableQuantity(product.getAvailableQuantity() - item.getQuantity());
             productRepo.save(product);
 
-            RentalOrderItem orderItem = new RentalOrderItem();
-            orderItem.setRentalOrder(order);
-            orderItem.setProduct(product);
-            orderItem.setQuantity(item.getQuantity());
+            RentalOrderItem roi = new RentalOrderItem();
+            roi.setRentalOrder(order);
+            roi.setProduct(product);
+            roi.setQuantity(item.getQuantity());
+            BigDecimal itemPrice = weeklyRate.multiply(BigDecimal.valueOf(item.getQuantity()));
+            roi.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
+            rentalOrderItemRepo.save(roi);
 
-            BigDecimal itemPrice = weeklyRentalRate
-                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-
-            orderItem.setRentalPrice(itemPrice.setScale(2, RoundingMode.HALF_UP));
-            rentalOrderItemRepo.save(orderItem);
-
-            Map<String, Object> itemDetails = new HashMap<>();
-            itemDetails.put("productName", product.getName());
-            itemDetails.put("quantity", item.getQuantity());
-            itemDetails.put("rentalPrice", weeklyRentalRate.setScale(2, RoundingMode.HALF_UP));
-            itemDetails.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
-            emailOrderItems.add(itemDetails);
+            Map<String, Object> itemMap = new HashMap<>();
+            itemMap.put("productName", product.getName());
+            itemMap.put("quantity", item.getQuantity());
+            itemMap.put("rentalPrice", weeklyRate.setScale(2, RoundingMode.HALF_UP));
+            itemMap.put("totalItemCost", itemPrice.setScale(2, RoundingMode.HALF_UP));
+            emailItems.add(itemMap);
         }
         cartItemRepo.deleteByUser(order.getUser());
 
         try {
-            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailOrderItems);
+            emailService.sendOrderConfirmationEmail(user.getEmail(), order, emailItems);
         } catch (Exception e) {
-            System.err.println("Failed to send order confirmation email for order " + order.getId() + ": " + e.getMessage());
+            log.error("Failed to send confirmation email: {}", e.getMessage());
         }
+
         Map<String, Object> result = new HashMap<>();
         result.put("orderId", order.getId());
         result.put("status", order.getRentalStatus().name());
         result.put("securityDeposit", securityDeposit.setScale(2, RoundingMode.HALF_UP));
-        result.put("assignedDriverId", order.getDriver() != null ? order.getDriver().getId() : null); // Return assigned driver ID
+        result.put("assignedDriverId", order.getDriver() != null ? order.getDriver().getId() : null);
         return result;
-    }
-
-    private Driver findAndAssignDriverForOrder(LocalDate rentalDate, LocalDate returnDate,
-                                               LocalTime rentalStartTime, LocalTime rentalEndTime) {
-        List<Driver> allDrivers = driverRepo.findAll();
-        List<Driver> eligibleDrivers = new ArrayList<>();
-
-        for (Driver driver : allDrivers) {
-            boolean driverTrulyAvailableForPeriod = true;
-            for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-                // Create a new effectively final variable for the loop's current date
-                final LocalDate currentDateInLoop = date;
-                if (!isDriverAvailableAtTime(driver, currentDateInLoop, rentalStartTime, rentalEndTime)) {
-                    driverTrulyAvailableForPeriod = false;
-                    break;
-                }
-            }
-            if (driverTrulyAvailableForPeriod) {
-                eligibleDrivers.add(driver);
-            }
-        }
-
-        if (eligibleDrivers.isEmpty()) {
-            throw new DriverNotAvailableException("No drivers found available for the entire rental period (" +
-                    rentalDate + " " + rentalStartTime + " to " + returnDate + " " + rentalEndTime + ").");
-        }
-        // For simplicity, return the first eligible driver found
-        return eligibleDrivers.get(0);
-    }
-
-
-    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime requiredStartTime, LocalTime requiredEndTime) {
-        // Create a new effectively final variable for the method's date parameter
-        final LocalDate methodDate = date;
-
-        boolean hasGeneralAvailability = driver.getDriverAvailabilities().stream()
-                .anyMatch(av -> (!methodDate.isBefore(av.getAvailableFrom()) && !methodDate.isAfter(av.getAvailableTo())) &&
-                        (requiredStartTime.isAfter(av.getStartTime()) || requiredStartTime.equals(av.getStartTime())) &&
-                        (requiredEndTime.isBefore(av.getEndTime()) || requiredEndTime.equals(av.getEndTime()))
-                );
-
-        if (!hasGeneralAvailability) {
-            return false;
-        }
-        boolean hasUnavailabilityOverlap = driver.getDriverUnavailabilities().stream()
-                .anyMatch(un -> !methodDate.isBefore(un.getUnavailableFrom()) && !methodDate.isAfter(un.getUnavailableTo()) &&
-                        (
-                                (un.getUnavailableFromTime() == null && un.getUnavailableToTime() == null) || // Full day unavailability
-                                        (
-                                                (requiredStartTime.isBefore(un.getUnavailableToTime()) || requiredStartTime.equals(un.getUnavailableToTime())) &&
-                                                        (requiredEndTime.isAfter(un.getUnavailableFromTime()) || requiredEndTime.equals(un.getUnavailableFromTime()))
-                                        )
-                        )
-                );
-
-        return !hasUnavailabilityOverlap;
     }
 
     @Override
@@ -3394,247 +2448,140 @@ public class RentalServiceImpl implements RentalService {
             return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid date range.", Collections.emptyMap());
         }
 
-        log.info("Fetching consolidated available time slots from {} to {}", startDate, endDate);
+        List<Driver> drivers = driverRepo.findAll();
+        drivers.forEach(d -> {
+            Hibernate.initialize(d.getDriverAvailabilities());
+            Hibernate.initialize(d.getDriverUnavailabilities());
+        });
 
-        List<Driver> allDrivers = driverRepo.findAll();
-        // Explicitly initialize lazy collections if not using OpenSessionInViewFilter
-        for (Driver driver : allDrivers) {
-            Hibernate.initialize(driver.getDriverAvailabilities());
-            Hibernate.initialize(driver.getDriverUnavailabilities());
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+        int interval           = cfg.getSlotInterval();
+
+        Map<String, Set<LocalTime>> pointsByDate = new HashMap<>();
+        for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+            pointsByDate.put(d.toString(), new TreeSet<>());
         }
 
-        log.info("Total drivers found: {}", allDrivers.size());
-
-        // Map to store aggregated 30-minute slots for each date across all drivers
-        Map<String, Set<LocalTime>> consolidated30MinSlotsByDate = new HashMap<>();
-
-        // Initialize map with all dates in the range
-        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            consolidated30MinSlotsByDate.put(date.toString(), new TreeSet<>());
-        }
-
-        for (Driver driver : allDrivers) {
-            log.debug("Processing driver ID: {}", driver.getId());
-
-            List<DriverAvailability> availabilities = driver.getDriverAvailabilities();
-            List<DriverUnavailability> unavailabilities = driver.getDriverUnavailabilities();
-
-            for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-                // Create an effectively final copy of 'date' for use in the lambda
-                final LocalDate currentDateForLambda = date;
-
-                // Get general availability for the current date for this driver
-                List<DriverAvailability> dailyDriverAvailabilities = availabilities.stream()
-                        .filter(av -> av.getAvailableFrom() != null && av.getAvailableTo() != null &&
-                                !currentDateForLambda.isBefore(av.getAvailableFrom()) && !currentDateForLambda.isAfter(av.getAvailableTo()) &&
-                                av.getStartTime() != null && av.getEndTime() != null &&
-                                av.getStartTime().isBefore(av.getEndTime()))
-                        .collect(Collectors.toList());
-
-                // Get unavailabilities for the current date for this driver
-                List<DriverUnavailability> dailyDriverUnavailabilities = unavailabilities.stream()
-                        .filter(un -> un.getUnavailableFrom() != null && un.getUnavailableTo() != null &&
-                                !currentDateForLambda.isBefore(un.getUnavailableFrom()) && !currentDateForLambda.isAfter(un.getUnavailableTo()))
-                        .collect(Collectors.toList());
-
-                Set<LocalTime> driverAvailable30MinSlotsForDay = new TreeSet<>();
-
-                for (DriverAvailability avail : dailyDriverAvailabilities) {
-                    LocalTime currentSlotStart = avail.getStartTime();
-                    while (currentSlotStart.isBefore(avail.getEndTime()) || currentSlotStart.equals(avail.getEndTime())) {
-                        driverAvailable30MinSlotsForDay.add(currentSlotStart);
-                        currentSlotStart = currentSlotStart.plusMinutes(30);
+        for (Driver driver : drivers) {
+            for (LocalDate d = startDate; !d.isAfter(endDate); d = d.plusDays(1)) {
+                final LocalDate loopDate = d; // <-- effectively final
+                Set<LocalTime> possible = new TreeSet<>();
+                LocalTime current = serviceStart;
+                while (!current.plusMinutes(interval).isAfter(serviceEnd)) {
+                    LocalTime s = current;
+                    LocalTime e = current.plusMinutes(interval);
+                    if (isDriverAvailableAtTime(driver, loopDate, s, e)) {
+                        possible.add(s);
                     }
+                    current = e;
                 }
+                pointsByDate.get(loopDate.toString()).addAll(possible);
+            }
+        }
 
-                // Apply unavailabilities
-                for (DriverUnavailability unavail : dailyDriverUnavailabilities) {
-                    if (unavail.getUnavailableFromTime() == null || unavail.getUnavailableToTime() == null) {
-                        driverAvailable30MinSlotsForDay.clear(); // Entire day is unavailable
-                        break;
+        Map<String, List<Map<String, LocalTime>>> finalMap = new HashMap<>();
+        for (Map.Entry<String, Set<LocalTime>> entry : pointsByDate.entrySet()) {
+            List<Map<String, LocalTime>> list = new ArrayList<>();
+            List<LocalTime> sorted = new ArrayList<>(entry.getValue());
+            if (!sorted.isEmpty()) {
+                List<LocalTime[]> merged = new ArrayList<>();
+                LocalTime cs = sorted.get(0);
+                LocalTime ce = cs.plusMinutes(interval);
+                for (int i = 1; i < sorted.size(); i++) {
+                    LocalTime ns = sorted.get(i);
+                    if (ns.equals(ce)) {
+                        ce = ns.plusMinutes(interval);
                     } else {
-                        LocalTime unavailStart = unavail.getUnavailableFromTime().truncatedTo(ChronoUnit.MINUTES);
-                        LocalTime unavailEnd = unavail.getUnavailableToTime().truncatedTo(ChronoUnit.MINUTES);
-
-                        LocalTime currentSlotToRemove = unavailStart;
-                        while (currentSlotToRemove.isBefore(unavailEnd) || currentSlotToRemove.equals(unavailEnd)) {
-                            driverAvailable30MinSlotsForDay.remove(currentSlotToRemove);
-                            currentSlotToRemove = currentSlotToRemove.plusMinutes(30);
-                        }
+                        merged.add(new LocalTime[]{cs, ce});
+                        cs = ns;
+                        ce = ns.plusMinutes(interval);
                     }
                 }
+                merged.add(new LocalTime[]{cs, ce});
 
-                // Add this driver's filtered 30-min slots to the consolidated set for the current date
-                consolidated30MinSlotsByDate.get(currentDateForLambda.toString()).addAll(driverAvailable30MinSlotsForDay);
-            }
-        }
-
-        // Now, consolidate the 30-minute slots into larger blocks (e.g., 1-hour blocks)
-        Map<String, List<Map<String, LocalTime>>> finalConsolidatedSlots = new HashMap<>();
-
-        for (Map.Entry<String, Set<LocalTime>> entry : consolidated30MinSlotsByDate.entrySet()) {
-            String dateString = entry.getKey();
-            Set<LocalTime> available30MinSlots = entry.getValue();
-
-            List<Map<String, LocalTime>> dailyConsolidatedSlots = new ArrayList<>();
-            if (!available30MinSlots.isEmpty()) {
-                List<LocalTime> sortedSlots = new ArrayList<>(available30MinSlots);
-                Collections.sort(sortedSlots);
-
-                List<LocalTime[]> mergedIntervals = new ArrayList<>();
-                if (!sortedSlots.isEmpty()) {
-                    LocalTime currentIntervalStart = sortedSlots.get(0);
-                    LocalTime currentIntervalEnd = sortedSlots.get(0).plusMinutes(30);
-
-                    for (int i = 1; i < sortedSlots.size(); i++) {
-                        LocalTime nextSlot = sortedSlots.get(i);
-                        // If the next slot is contiguous, extend the current interval
-                        if (nextSlot.equals(currentIntervalEnd)) {
-                            currentIntervalEnd = nextSlot.plusMinutes(30);
-                        } else {
-                            // Current interval ends, add it to merged list
-                            mergedIntervals.add(new LocalTime[]{currentIntervalStart, currentIntervalEnd});
-                            // Start a new interval
-                            currentIntervalStart = nextSlot;
-                            currentIntervalEnd = nextSlot.plusMinutes(30);
+                for (LocalTime[] m : merged) {
+                    LocalTime start = m[0];
+                    while (start.isBefore(m[1])) {
+                        LocalTime end = start.plusMinutes(interval);
+                        if (end.isAfter(m[1])) end = m[1];
+                        if (start.isBefore(end)) {
+                            Map<String, LocalTime> map = new HashMap<>();
+                            map.put("startTime", start);
+                            map.put("endTime", end);
+                            list.add(map);
                         }
-                    }
-                    mergedIntervals.add(new LocalTime[]{currentIntervalStart, currentIntervalEnd}); // Add the last interval
-                }
-
-                // Now, break down merged intervals into SLOT_DURATION_HOURS chunks
-                for (LocalTime[] mergedInterval : mergedIntervals) {
-                    LocalTime currentChunkStart = mergedInterval[0];
-                    LocalTime intervalEnd = mergedInterval[1];
-
-                    while (currentChunkStart.isBefore(intervalEnd)) {
-                        LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-                        if (chunkEnd.isAfter(intervalEnd)) {
-                            chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the merged interval
-                        }
-
-                        // Only add if the chunk has a positive duration (e.g., at least 30 minutes, or longer for full chunks)
-                        // A chunk is considered valid if its start is strictly before its end.
-                        if (currentChunkStart.isBefore(chunkEnd)) {
-                            Map<String, LocalTime> slotMap = new HashMap<>();
-                            slotMap.put("startTime", currentChunkStart);
-                            slotMap.put("endTime", chunkEnd);
-                            dailyConsolidatedSlots.add(slotMap);
-                        }
-                        currentChunkStart = chunkEnd;
+                        start = end;
                     }
                 }
             }
-            finalConsolidatedSlots.put(dateString, dailyConsolidatedSlots);
+            finalMap.put(entry.getKey(), list);
         }
 
-        if (finalConsolidatedSlots.values().stream().allMatch(List::isEmpty)) {
-            log.info("No consolidated available slots found for the specified date range.");
-            return ResponseBuilder.build(HttpStatus.OK, "No consolidated available slots found for the specified date range.", Collections.emptyMap());
+        if (finalMap.values().stream().allMatch(List::isEmpty)) {
+            return ResponseBuilder.build(HttpStatus.OK, "No slots found.", Collections.emptyMap());
         }
-
-        log.info("Successfully fetched consolidated available slots.");
-        return ResponseBuilder.build(HttpStatus.OK, "Consolidated available time slots retrieved for selected dates.", finalConsolidatedSlots);
+        return ResponseBuilder.build(HttpStatus.OK, "Consolidated available time slots retrieved.", finalMap);
     }
 
     @Override
     public ResponseEntity<SuccessResponse> getDriverAvailableTimeSlots(Long driverId, LocalDate startDate, LocalDate endDate) {
-        Driver driver = driverRepo.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
+        Driver driver = rentalDriver(driverId);
 
-        // Ensure lazy collections are initialized if not using OpenSessionInViewFilter
-        Hibernate.initialize(driver.getDriverAvailabilities());
-        Hibernate.initialize(driver.getDriverUnavailabilities());
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+        int interval           = cfg.getSlotInterval();
 
-        Map<String, List<Map<String, LocalTime>>> availableSlotsByDate = new HashMap<>();
-
+        Map<String, List<Map<String, LocalTime>>> result = new HashMap<>();
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            // Create an effectively final copy of 'date' for use in the lambda
-            final LocalDate currentDateForLambda = date;
-
-            List<DriverAvailability> dailyDriverAvailabilities = driver.getDriverAvailabilities().stream()
-                    .filter(av -> av.getAvailableFrom() != null && av.getAvailableTo() != null &&
-                            !currentDateForLambda.isBefore(av.getAvailableFrom()) && !currentDateForLambda.isAfter(av.getAvailableTo()) &&
-                            av.getStartTime() != null && av.getEndTime() != null &&
-                            av.getStartTime().isBefore(av.getEndTime()))
-                    .collect(Collectors.toList());
-
-            List<DriverUnavailability> dailyDriverUnavailabilities = driver.getDriverUnavailabilities().stream()
-                    .filter(un -> un.getUnavailableFrom() != null && un.getUnavailableTo() != null &&
-                            !currentDateForLambda.isBefore(un.getUnavailableFrom()) && !currentDateForLambda.isAfter(un.getUnavailableTo()))
-                    .collect(Collectors.toList());
-
-            // Get free intervals for this driver on this specific day
-            List<LocalTime[]> freeIntervalsForDay = new ArrayList<>();
-            for (DriverAvailability avail : dailyDriverAvailabilities) {
-                // Use the existing subtractUnavailabilities logic for this driver and day
-                freeIntervalsForDay.addAll(subtractUnavailabilities(avail.getStartTime(), avail.getEndTime(), dailyDriverUnavailabilities));
-            }
-
-            List<Map<String, LocalTime>> dailyConsolidatedSlots = new ArrayList<>();
-            // Now, break down these free intervals into SLOT_DURATION_HOURS chunks
-            for (LocalTime[] interval : freeIntervalsForDay) {
-                LocalTime currentChunkStart = interval[0];
-                LocalTime intervalEnd = interval[1];
-
-                while (currentChunkStart.isBefore(intervalEnd)) {
-                    LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-                    if (chunkEnd.isAfter(intervalEnd)) {
-                        chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the merged interval
-                    }
-
-                    // Only add if the chunk has a positive duration
-                    if (currentChunkStart.isBefore(chunkEnd)) {
-                        Map<String, LocalTime> slotMap = new HashMap<>();
-                        slotMap.put("startTime", currentChunkStart);
-                        slotMap.put("endTime", chunkEnd);
-                        dailyConsolidatedSlots.add(slotMap);
-                    }
-                    currentChunkStart = chunkEnd;
+            List<Map<String, LocalTime>> slots = new ArrayList<>();
+            LocalTime cur = serviceStart;
+            while (!cur.plusMinutes(interval).isAfter(serviceEnd)) {
+                LocalTime s = cur;
+                LocalTime e = cur.plusMinutes(interval);
+                if (isDriverAvailableAtTime(driver, date, s, e)) {
+                    Map<String, LocalTime> map = new HashMap<>();
+                    map.put("startTime", s);
+                    map.put("endTime", e);
+                    slots.add(map);
                 }
+                cur = e;
             }
-
-            // Sort the slots for the day
-            dailyConsolidatedSlots.sort(Comparator.comparing(m -> m.get("startTime")));
-
-            availableSlotsByDate.put(currentDateForLambda.toString(), dailyConsolidatedSlots);
+            result.put(date.toString(), slots);
         }
 
-        if (availableSlotsByDate.values().stream().allMatch(List::isEmpty)) {
-            return ResponseBuilder.build(HttpStatus.OK, "No available slots found for the specified date range for this driver.", Collections.emptyMap());
+        if (result.values().stream().allMatch(List::isEmpty)) {
+            return ResponseBuilder.build(HttpStatus.OK, "No slots in range for driver.", Collections.emptyMap());
         }
-
-        return ResponseBuilder.build(HttpStatus.OK, "Available time slots retrieved for driver on selected dates.", availableSlotsByDate);
+        return ResponseBuilder.build(HttpStatus.OK, "Driver time slots retrieved.", result);
     }
 
     @Override
     @Transactional
-    public ResponseEntity<String> assignDriverToOrder(Long orderId, Long driverId) {
-        RentalOrder order = rentalOrderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+    public ResponseEntity<SuccessResponse> assignDriverToOrder(Long orderId, Long driverId) {
+        RentalOrder order = rentalOrder(orderId);
+
         if (order.getDeliveryOption() != DeliveryOption.HOME_DELIVERY) {
-            return ResponseEntity.badRequest().body("Driver assignment is only applicable for HOME_DELIVERY orders.");
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Driver assignment only for HOME_DELIVERY orders.", null);
         }
-        Driver driver = driverRepo.findById(driverId)
-                .orElseThrow(() -> new RuntimeException("Driver not found with ID: " + driverId));
 
-        LocalDate rentalDate = order.getRentalDate();
-        LocalDate returnDate = order.getReturnDate();
-        LocalTime rentalStartTime = order.getRentalStartTime();
-        LocalTime rentalEndTime = order.getRentalEndTime();
+        Driver driver = rentalDriver(driverId);
 
-        boolean driverTrulyAvailable = true;
-        for (LocalDate date = rentalDate; !date.isAfter(returnDate); date = date.plusDays(1)) {
-            final LocalDate currentDateInLoop = date; // Effectively final copy
-            if (!isDriverAvailableAtTime(driver, currentDateInLoop, rentalStartTime, rentalEndTime)) {
-                driverTrulyAvailable = false;
+        LocalTime[] times = SlotLabelUtil.parseSlotLabel(order.getDeliveryTimeSlotLabel());
+        LocalTime start = times[0], end = times[1];
+
+        boolean available = true;
+        for (LocalDate d = order.getRentalDate(); !d.isAfter(order.getReturnDate()); d = d.plusDays(1)) {
+            if (!isDriverAvailableAtTime(driver, d, start, end)) {
+                available = false;
                 break;
             }
         }
-
-        if (!driverTrulyAvailable) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Selected driver " + driver.getFirstName() + " (ID: " + driverId + ") is not available for the rental period (" +
-                    order.getRentalDate() + " " + order.getRentalStartTime() + " to " + order.getReturnDate() + " " + order.getRentalEndTime() + ") with the specified time slots.");
+        if (!available) {
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
+                    "Driver " + driver.getFirstName() + " (ID: " + driverId + ") not available for period.", null);
         }
 
         order.setDriver(driver);
@@ -3642,123 +2589,245 @@ public class RentalServiceImpl implements RentalService {
             order.setRentalStatus(RentalStatus.CONFIRMED);
         }
         rentalOrderRepo.save(order);
-        return ResponseEntity.ok("Driver " + driver.getFirstName() + " (ID: " + driverId + ") assigned to order " + orderId + " successfully.");
+        return ResponseBuilder.build(HttpStatus.OK, "Driver " + driver.getFirstName() + " assigned to order " + orderId + ".", null);
     }
 
     @Override
-    public ResponseEntity<RentalOrderDTO> getRentalOrderById(Long orderId) {
-        return rentalOrderRepo.findById(orderId)
-                .map(this::mapEntityToDto)
-                .map(dto -> new ResponseEntity<>(dto, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    public ResponseEntity<SuccessResponse> getRentalOrderById(Long orderId) {
+        RentalOrder order = rentalOrder(orderId);
+        return ResponseBuilder.build(HttpStatus.OK, "Order fetched successfully", mapEntityToDto(order));
     }
 
     @Override
-    public ResponseEntity<List<RentalOrderDTO>> getRentalOrdersByUser(Long userId) {
+    public ResponseEntity<SuccessResponse> getRentalOrdersByUser(Long userId) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
-        List<RentalOrder> orders = rentalOrderRepo.findByUser(user);
-        List<RentalOrderDTO> dtos = orders.stream()
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+        List<RentalOrderDTO> dtos = rentalOrderRepo.findByUser(user).stream()
                 .map(this::mapEntityToDto)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseBuilder.build(HttpStatus.OK, "Orders fetched successfully", dtos);
     }
 
     @Override
-    public ResponseEntity<Map<String, Object>> getAllRentalOrders(
-            int page, int size, String sortBy, String direction,
-            String status, Long userId, Long driverId, LocalDate rentalDate, LocalDate returnDate) {
-        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
-        Pageable pageable = PageRequest.of(page, size, sort);
+    public ResponseEntity<SuccessResponse> getAllRentalOrders(int page, int size, String sortBy, String direction,
+                                                              String status, Long userId, Long driverId,
+                                                              LocalDate rentalDate, LocalDate returnDate) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy));
         Specification<RentalOrder> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
+            List<Predicate> preds = new ArrayList<>();
             if (status != null && !status.isEmpty()) {
-                predicates.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
+                preds.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
             }
-            if (userId != null) {
-                predicates.add(cb.equal(root.get("user").get("id"), userId));
-            }
-            if (driverId != null) {
-                predicates.add(cb.equal(root.get("driver").get("id"), driverId));
-            }
-            if (rentalDate != null) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("rentalDate"), rentalDate));
-            }
-            if (returnDate != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("returnDate"), returnDate));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
+            if (userId != null)   preds.add(cb.equal(root.get("user").get("id"), userId));
+            if (driverId != null) preds.add(cb.equal(root.get("driver").get("id"), driverId));
+            if (rentalDate != null) preds.add(cb.greaterThanOrEqualTo(root.get("rentalDate"), rentalDate));
+            if (returnDate != null) preds.add(cb.lessThanOrEqualTo(root.get("returnDate"), returnDate));
+            return cb.and(preds.toArray(new Predicate[0]));
         };
-        Page<RentalOrder> rentalOrderPage = rentalOrderRepo.findAll(spec, pageable);
-        Map<String, Object> response = new HashMap<>();
-        response.put("orders", rentalOrderPage.getContent().stream()
-                .map(this::mapEntityToDto)
-                .collect(Collectors.toList()));
-        response.put("currentPage", rentalOrderPage.getNumber());
-        response.put("totalItems", rentalOrderPage.getTotalElements());
-        response.put("totalPages", rentalOrderPage.getTotalPages());
 
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        Page<RentalOrder> pageRes = rentalOrderRepo.findAll(spec, pageable);
+        Map<String, Object> resp = new HashMap<>();
+        resp.put("orders", pageRes.getContent().stream().map(this::mapEntityToDto).collect(Collectors.toList()));
+        resp.put("currentPage", pageRes.getNumber());
+        resp.put("totalItems", pageRes.getTotalElements());
+        resp.put("totalPages", pageRes.getTotalPages());
+
+        return ResponseBuilder.build(HttpStatus.OK, "Orders retrieved successfully", resp);
     }
 
     @Override
-    public ResponseEntity<String> updateRentalOrderStatus(Long orderId, String newStatus) {
-        RentalOrder order = rentalOrderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+    public ResponseEntity<SuccessResponse> updateRentalOrderStatus(Long orderId, String newStatus) {
+        RentalOrder order = rentalOrder(orderId);
         try {
             RentalStatus status = RentalStatus.valueOf(newStatus.toUpperCase());
             order.setRentalStatus(status);
             rentalOrderRepo.save(order);
-            return ResponseEntity.ok("Rental order status updated to " + newStatus);
+            return ResponseBuilder.build(HttpStatus.OK, "Status updated to " + newStatus, null);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Invalid status: " + newStatus + ". Valid statuses are: " +
-                    java.util.Arrays.toString(RentalStatus.values()));
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST,
+                    "Invalid status: " + newStatus + ". Valid values: " + Arrays.toString(RentalStatus.values()), null);
         }
     }
 
     @Override
     @Transactional
-    public ResponseEntity<String> returnRentalOrder(Long orderId) {
-        RentalOrder order = rentalOrderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
+    public ResponseEntity<SuccessResponse> returnRentalOrder(Long orderId) {
+        RentalOrder order = rentalOrder(orderId);
 
         if (order.getRentalStatus() == RentalStatus.RETURNED) {
-            return ResponseEntity.badRequest().body("Order " + orderId + " has already been returned.");
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Order already returned.", null);
         }
-        order.setActualReturnDate(LocalDate.now(java.time.ZoneId.of("America/New_York")));
+        order.setActualReturnDate(LocalDate.now(ZONE_ID));
         BigDecimal lateFee = calculateLateFee(order);
         order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
         order.setRentalStatus(RentalStatus.RETURNED);
         rentalOrderRepo.save(order);
-        List<RentalOrderItem> orderItems = rentalOrderItemRepo.findByRentalOrder(order);
-        for (RentalOrderItem item : orderItems) {
-            Product product = item.getProduct();
-            product.setAvailableQuantity(product.getAvailableQuantity() + item.getQuantity());
-            productRepo.save(product);
-        }
-        String responseMessage = "Rental order " + orderId + " returned successfully.";
-        if (lateFee.compareTo(BigDecimal.ZERO) > 0) {
-            responseMessage += " A late fee of $" + lateFee.setScale(2, RoundingMode.HALF_UP) + " has been applied.";
-        }
-        return ResponseEntity.ok(responseMessage);
+
+        rentalOrderItemRepo.findByRentalOrder(order).forEach(item -> {
+            Product p = item.getProduct();
+            p.setAvailableQuantity(p.getAvailableQuantity() + item.getQuantity());
+            productRepo.save(p);
+        });
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("lateFee", lateFee.setScale(2, RoundingMode.HALF_UP));
+        return ResponseBuilder.build(HttpStatus.OK, "Order returned successfully", data);
     }
 
     @Override
-    public ResponseEntity<String> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
-        RentalOrder order = rentalOrderRepo.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Rental order not found with ID: " + orderId));
-        if (damageReport != null) {
-            order.setDamageReport(damageReport);
-        }
-        if (lateFee != null) {
-            order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
-        }
-        if (feedback != null) {
-            order.setFeedback(feedback);
-        }
+    public ResponseEntity<SuccessResponse> updateRentalDetails(Long orderId, String damageReport, BigDecimal lateFee, String feedback) {
+        RentalOrder order = rentalOrder(orderId);
+        if (damageReport != null) order.setDamageReport(damageReport);
+        if (lateFee != null)      order.setLateFee(lateFee.setScale(2, RoundingMode.HALF_UP));
+        if (feedback != null)     order.setFeedback(feedback);
         rentalOrderRepo.save(order);
-        return ResponseEntity.ok("Rental order details updated successfully for order " + orderId + ".");
+        return ResponseBuilder.build(HttpStatus.OK, "Order details updated", null);
+    }
+
+    @Override
+    public List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to) {
+        List<Map<String, Object>> timings = new ArrayList<>();
+        List<Driver> drivers = driverRepo.findAll();
+        drivers.forEach(d -> {
+            Hibernate.initialize(d.getDriverAvailabilities());
+            Hibernate.initialize(d.getDriverUnavailabilities());
+        });
+
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        LocalTime start = cfg.getDeliveryServicesStartTime();
+        LocalTime end   = cfg.getDeliveryServicesEndTime();
+        int interval    = cfg.getSlotInterval();
+
+        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
+            final LocalDate loopDate = date; // <-- effectively final
+            for (Driver driver : drivers) {
+                LocalTime cur = start;
+                while (!cur.plusMinutes(interval).isAfter(end)) {
+                    LocalTime s = cur;
+                    LocalTime e = cur.plusMinutes(interval);
+                    if (isDriverAvailableAtTime(driver, loopDate, s, e)) {
+                        Map<String, Object> map = new HashMap<>();
+                        map.put("date", loopDate.toString());
+                        map.put("driverId", driver.getId());
+                        map.put("startTime", s);
+                        map.put("endTime", e);
+                        timings.add(map);
+                    }
+                    cur = e;
+                }
+            }
+        }
+        timings.sort(Comparator.comparing((Map<String, Object> m) -> LocalDate.parse((String) m.get("date")))
+                .thenComparing(m -> (LocalTime) m.get("startTime"))
+                .thenComparing(m -> (Long) m.get("driverId")));
+        return timings;
+    }
+
+    @Override
+    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotsForHomeDelivery(LocalDate startDate, LocalDate endDate) {
+        DeliverySlotConfig cfg = getDeliverySlotConfig();
+        int interval = cfg.getSlotInterval();
+        LocalTime slotStart = cfg.getDeliveryServicesStartTime();
+        LocalTime slotEnd   = cfg.getDeliveryServicesEndTime();
+
+        Map<String, List<Map<String, LocalTime>>> result = new LinkedHashMap<>();
+        List<Driver> drivers = driverRepo.findAll();
+        drivers.forEach(d -> {
+            Hibernate.initialize(d.getDriverAvailabilities());
+            Hibernate.initialize(d.getDriverUnavailabilities());
+        });
+
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            final LocalDate loopDate = date; // <-- add this line
+            List<Map<String, LocalTime>> slotList = new ArrayList<>();
+            LocalTime cur = slotStart;
+            while (!cur.plusMinutes(interval).isAfter(slotEnd)) {
+                LocalTime s = cur;
+                LocalTime e = cur.plusMinutes(interval);
+                boolean available = drivers.stream()
+                        .anyMatch(dr -> isDriverAvailableAtTime(dr, loopDate, s, e));
+                if (available) {
+                    Map<String, LocalTime> map = new HashMap<>();
+                    map.put("startTime", s);
+                    map.put("endTime", e);
+                    slotList.add(map);
+                }
+                cur = e;
+            }
+            result.put(loopDate.toString(), slotList);
+        }
+
+        if (result.values().stream().allMatch(List::isEmpty)) {
+            return ResponseBuilder.build(HttpStatus.OK, "No slots available in selected range.", Collections.emptyMap());
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Available delivery slots fetched successfully", result);
+    }
+
+    @Override
+    @Transactional
+    public ResponseEntity<SuccessResponse> updateDeliverySlotConfig(LocalTime startTime, LocalTime endTime, Integer slotInterval) {
+        if (startTime == null || endTime == null || slotInterval == null || startTime.isAfter(endTime) || slotInterval <= 0) {
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid delivery slot configuration parameters.", null);
+        }
+
+        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream().findFirst().orElse(new DeliverySlotConfig());
+        cfg.setDeliveryServicesStartTime(startTime);
+        cfg.setDeliveryServicesEndTime(endTime);
+        cfg.setSlotInterval(slotInterval);
+        deliverySlotConfigRepo.save(cfg);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("deliverySlotId", cfg.getId());
+        data.put("deliveryServicesStartTime", cfg.getDeliveryServicesStartTime());
+        data.put("deliveryServicesEndTime", cfg.getDeliveryServicesEndTime());
+        data.put("slotInterval", cfg.getSlotInterval());
+
+        return ResponseBuilder.build(HttpStatus.OK, "Delivery slot configuration updated successfully", data);
+    }
+
+    /* ===================== PRIVATE HELPERS ===================== */
+
+    private DeliverySlotConfig getDeliverySlotConfig() {
+        return deliverySlotConfigRepo.findAll().stream()
+                .findFirst()
+                .orElseThrow(() -> new InvalidDeliverySlotConfigException("Delivery slot configuration not found."));
+    }
+
+    private Driver findAndAssignDriverForOrder(LocalDate rentalDate, LocalDate returnDate, LocalTime start, LocalTime end) {
+        List<Driver> drivers = driverRepo.findAll();
+        drivers.forEach(d -> {
+            Hibernate.initialize(d.getDriverAvailabilities());
+            Hibernate.initialize(d.getDriverUnavailabilities());
+        });
+
+        List<Driver> eligible = new ArrayList<>();
+        for (Driver d : drivers) {
+            boolean availableAllDays = true;
+            for (LocalDate day = rentalDate; !day.isAfter(returnDate); day = day.plusDays(1)) {
+                if (!isDriverAvailableAtTime(d, day, start, end)) {
+                    availableAllDays = false;
+                    break;
+                }
+            }
+            if (availableAllDays) eligible.add(d);
+        }
+        if (eligible.isEmpty()) {
+            throw new DriverNotAvailableException("No drivers available for full period.");
+        }
+        return eligible.get(0);
+    }
+
+    private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime from, LocalTime to) {
+        boolean hasGeneral = driver.getDriverAvailabilities().stream()
+                .anyMatch(av -> !date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo())
+                        && !from.isBefore(av.getStartTime()) && !to.isAfter(av.getEndTime()));
+        if (!hasGeneral) return false;
+
+        boolean hasUnavailOverlap = driver.getDriverUnavailabilities().stream()
+                .anyMatch(un -> !date.isBefore(un.getUnavailableFrom()) && !date.isAfter(un.getUnavailableTo()) &&
+                        (un.getUnavailableFromTime() == null || un.getUnavailableToTime() == null ||
+                                !(to.isBefore(un.getUnavailableFromTime()) || from.isAfter(un.getUnavailableToTime()))));
+        return !hasUnavailOverlap;
     }
 
     private BigDecimal calculateLateFee(RentalOrder order) {
@@ -3766,109 +2835,28 @@ public class RentalServiceImpl implements RentalService {
             return BigDecimal.ZERO;
         }
         long daysLate = ChronoUnit.DAYS.between(order.getReturnDate(), order.getActualReturnDate());
-        if (daysLate <= 0) {
-            return BigDecimal.ZERO;
-        }
-        long weeksLate = (long) Math.ceil((double) daysLate / 7.0);
-        if (weeksLate == 0 && daysLate > 0) { // If less than a week late, still count as 1 week for calculation
-            weeksLate = 1;
-        }
-        long originalRentalDays = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
-        long originalRentalWeeks = (long) Math.ceil((double) originalRentalDays / 7.0);
-        BigDecimal baseWeeklyRentalRate = calculateWeeklyRentalRate(originalRentalWeeks);
+        if (daysLate <= 0) return BigDecimal.ZERO;
 
-        BigDecimal totalBaseCostPerWeek = BigDecimal.ZERO;
-        for (RentalOrderItem item : rentalOrderItemRepo.findByRentalOrder(order)) {
-            totalBaseCostPerWeek = totalBaseCostPerWeek.add(
-                    baseWeeklyRentalRate.multiply(BigDecimal.valueOf(item.getQuantity()))
-            );
-        }
-        return totalBaseCostPerWeek.multiply(BigDecimal.valueOf(weeksLate))
+        long origDays  = ChronoUnit.DAYS.between(order.getRentalDate(), order.getReturnDate()) + 1;
+        long origWeeks = (long) Math.ceil(origDays / 7.0);
+
+        BigDecimal totalBaseCost = rentalOrderItemRepo.findByRentalOrder(order).stream()
+                .map(RentalOrderItem::getRentalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal weeklyCost = origWeeks > 0
+                ? totalBaseCost.divide(BigDecimal.valueOf(origWeeks), 2, RoundingMode.HALF_UP)
+                : totalBaseCost;
+
+        long weeksLate = (long) Math.ceil(daysLate / 7.0);
+        if (weeksLate == 0 && daysLate > 0) weeksLate = 1;
+
+        return weeklyCost.multiply(BigDecimal.valueOf(weeksLate))
                 .multiply(LATE_FEE_PER_DAY_PERCENTAGE)
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    private RentalOrderDTO mapEntityToDto(RentalOrder rentalOrder) {
-        RentalOrderDTO dto = new RentalOrderDTO();
-        dto.setId(rentalOrder.getId());
-        dto.setUserId(rentalOrder.getUser() != null ? rentalOrder.getUser().getId() : null);
-        dto.setDeliveryAddressId(rentalOrder.getDeliveryAddress() != null ? rentalOrder.getDeliveryAddress().getId() : null);
-        dto.setDriverId(rentalOrder.getDriver() != null ? rentalOrder.getDriver().getId() : null);
-        dto.setRentalDate(rentalOrder.getRentalDate());
-        dto.setReturnDate(rentalOrder.getReturnDate());
-        dto.setRentalStartTime(rentalOrder.getRentalStartTime());
-        dto.setRentalEndTime(rentalOrder.getRentalEndTime());
-        dto.setActualReturnDate(rentalOrder.getActualReturnDate());
-        dto.setDeliveryOption(rentalOrder.getDeliveryOption());
-        dto.setTotalCost(rentalOrder.getTotalCost());
-        dto.setDeliveryStatus(rentalOrder.getRentalStatus());
-        dto.setDamageReport(rentalOrder.getDamageReport());
-        dto.setLateFee(rentalOrder.getLateFee());
-        dto.setFeedback(rentalOrder.getFeedback());
-        dto.setSecurityDeposit(rentalOrder.getSecurityDeposit());
-
-        List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(rentalOrder);
-        dto.setOrderItems(items.stream()
-                .map(item -> new RentalOrderDTO.OrderItemDTO(
-                        item.getProduct().getId(),
-                        item.getQuantity(),
-                        item.getRentalPrice()
-                ))
-                .collect(Collectors.toList()));
-
-        return dto;
-    }
-
-    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
-        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
-        if (storeLocations.isEmpty()) {
-            // Handle case where no store locations are defined, perhaps return a default or throw an exception
-            return BigDecimal.ZERO; // Or throw new RuntimeException("No store locations defined for delivery calculation.");
-        }
-        Optional<StoreLocation> nearestStore = storeLocations.stream()
-                .min(Comparator.comparingDouble(store ->
-                        calculateDistance(store.getLatitude(), store.getLongitude(), deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
-                ));
-
-        if (nearestStore.isEmpty()) {
-            return BigDecimal.valueOf(-1); // Indicate error or no nearest store found
-        }
-
-        double distance = calculateDistance(
-                nearestStore.get().getLatitude(), nearestStore.get().getLongitude(),
-                deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
-        );
-
-        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
-                .filter(rate -> distance <= rate.getMaxMiles())
-                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles)); // Get the rate for the smallest applicable max miles
-
-        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1)); // Return charge or -1 if no rate found
-    }
-
-    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
-        // Haversine formula
-        double rLat1 = Math.toRadians(lat1);
-        double rLon1 = Math.toRadians(lon1);
-        double rLat2 = Math.toRadians(lat2.doubleValue());
-        double rLon2 = Math.toRadians(lon2.doubleValue());
-
-        double dLat = rLat2 - rLat1;
-        double dLon = rLon2 - rLon1;
-
-        double a = Math.pow(Math.sin(dLat / 2), 2) +
-                Math.cos(rLat1) * Math.cos(rLat2) *
-                        Math.pow(Math.sin(dLon / 2), 2);
-
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-        return EARTH_RADIUS_MILES * c;
-    }
-
     private BigDecimal calculateWeeklyRentalRate(long rentalWeeks) {
-        // Sums up rates for each week up to rentalWeeks.
-        // This logic assumes weekly rates are cumulative or represent distinct pricing tiers.
-        // If it's a single rate based on the longest duration, adjust this logic.
         return weeklyRateRepo.findAll().stream()
                 .filter(rate -> rate.getWeek() <= rentalWeeks)
                 .map(WeeklyRate::getRate)
@@ -3876,174 +2864,101 @@ public class RentalServiceImpl implements RentalService {
     }
 
     private BigDecimal calculateSecurityDepositForCart(List<CartItem> cartItems) {
-        Set<String> productCategories = cartItems.stream()
-                .map(item -> item.getProduct().getCategory())
+        Set<String> categories = cartItems.stream()
+                .map(i -> i.getProduct().getCategory())
                 .collect(Collectors.toSet());
-
-        BigDecimal totalSecurityDeposit = BigDecimal.ZERO;
-        List<CostManagement> costConfigurations = costManagementRepo.findByCategoryIn(productCategories);
-
-        if (costConfigurations.isEmpty()) {
-            System.out.println("Warning: No security deposit configuration found for any product categories. Defaulting to 0.");
+        BigDecimal total = BigDecimal.ZERO;
+        List<CostManagement> configs = costManagementRepo.findByCategoryIn(categories);
+        if (configs.isEmpty()) {
+            log.warn("No security deposit config found. Defaulting to 0.");
             return BigDecimal.ZERO;
         }
-
-        for (String category : productCategories) {
-            Optional<CostManagement> config = costConfigurations.stream()
-                    .filter(c -> c.getCategory().equalsIgnoreCase(category))
-                    .findFirst();
-
-            BigDecimal categoryDeposit = config.map(CostManagement::getSecurityDeposit).orElse(BigDecimal.ZERO);
-            totalSecurityDeposit = totalSecurityDeposit.add(categoryDeposit);
+        for (String cat : categories) {
+            BigDecimal dep = configs.stream()
+                    .filter(c -> c.getCategory().equalsIgnoreCase(cat))
+                    .map(CostManagement::getSecurityDeposit)
+                    .findFirst().orElse(BigDecimal.ZERO);
+            total = total.add(dep);
         }
-        return totalSecurityDeposit;
+        return total;
     }
 
-    @Override
-    public Map<LocalDate, List<Map<String, Object>>> getAllDriverAvailableTimeSlotsRange(LocalDate from, LocalDate to) {
-        Map<LocalDate, List<Map<String, Object>>> result = new LinkedHashMap<>();
-
-        // Use the custom method from DriverRepository (assuming it eager loads or you handle initialization)
-        List<Driver> drivers = driverRepo.findAllDriversBasicData();
-
-        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-            final LocalDate currentDateInLoop = date; // Create an effectively final copy
-
-            List<Map<String, Object>> slotsForDay = new ArrayList<>();
-
-            for (Driver driver : drivers) {
-                // Fetch availabilities and unavailabilities specific to this driver and date
-                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-
-                for (DriverAvailability avail : avails) {
-                    LocalTime availStart = avail.getStartTime();
-                    LocalTime availEnd = avail.getEndTime();
-
-                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-
-                    // Break down free intervals into SLOT_DURATION_HOURS chunks
-                    for (LocalTime[] interval : freeIntervals) {
-                        LocalTime currentChunkStart = interval[0];
-                        LocalTime intervalEnd = interval[1];
-
-                        while (currentChunkStart.isBefore(intervalEnd)) {
-                            LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-                            if (chunkEnd.isAfter(intervalEnd)) {
-                                chunkEnd = intervalEnd;
-                            }
-
-                            if (currentChunkStart.isBefore(chunkEnd)) { // Ensure chunk has a positive duration
-                                Map<String, Object> slotMap = new HashMap<>();
-                                slotMap.put("driverId", driver.getId()); // Add driver ID
-                                slotMap.put("startTime", currentChunkStart);
-                                slotMap.put("endTime", chunkEnd);
-                                slotsForDay.add(slotMap);
-                            }
-                            currentChunkStart = chunkEnd;
-                        }
-                    }
-                }
-            }
-            // Sort slots for the day by start time
-            slotsForDay.sort(Comparator.comparing(m -> (LocalTime) m.get("startTime")));
-            result.put(currentDateInLoop, slotsForDay);
+    private BigDecimal calculateDeliveryChargeForAddress(DeliveryAddress deliveryAddress) {
+        List<StoreLocation> storeLocations = storeLocationRepo.findAll();
+        if (storeLocations.isEmpty()) {
+            log.warn("No store locations found. Cannot calculate delivery charge accurately. Returning zero.");
+            return BigDecimal.ZERO;
         }
-        return result;
+        Optional<StoreLocation> nearestStore = storeLocations.stream()
+                .min(Comparator.comparingDouble(store ->
+                        calculateDistance(store.getLatitude(), store.getLongitude(),
+                                deliveryAddress.getLatitude(), deliveryAddress.getLongitude())
+                ));
+        if (nearestStore.isEmpty()) {
+            return BigDecimal.valueOf(-1);
+        }
+        double distance = calculateDistance(
+                nearestStore.get().getLatitude(), nearestStore.get().getLongitude(),
+                deliveryAddress.getLatitude(), deliveryAddress.getLongitude()
+        );
+        Optional<DeliveryDistanceRate> applicableRate = deliveryDistanceRateRepo.findAll().stream()
+                .filter(rate -> distance <= rate.getMaxMiles())
+                .min(Comparator.comparingInt(DeliveryDistanceRate::getMaxMiles));
+        return applicableRate.map(DeliveryDistanceRate::getCharge).orElse(BigDecimal.valueOf(-1));
     }
 
-    @Override
-    public List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to) {
-        List<Map<String, Object>> allTimings = new ArrayList<>();
-        // Assuming findAllDriversBasicData correctly initializes necessary associations or you handle it.
-        List<Driver> drivers = driverRepo.findAllDriversBasicData();
-
-        for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-            final LocalDate currentDateInLoop = date; // Create an effectively final copy
-
-            for (Driver driver : drivers) {
-                // Fetch availabilities and unavailabilities specific to this driver and date
-                List<DriverAvailability> avails = driverAvailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-                List<DriverUnavailability> unavails = driverUnavailabilityRepo.findByDriverIdAndDate(driver.getId(), currentDateInLoop);
-
-                for (DriverAvailability avail : avails) {
-                    LocalTime availStart = avail.getStartTime();
-                    LocalTime availEnd = avail.getEndTime();
-
-                    // Get the free intervals after subtracting unavailabilities
-                    List<LocalTime[]> freeIntervals = subtractUnavailabilities(availStart, availEnd, unavails);
-
-                    // Now, break down these free intervals into SLOT_DURATION_HOURS chunks
-                    for (LocalTime[] interval : freeIntervals) {
-                        LocalTime currentChunkStart = interval[0];
-                        LocalTime intervalEnd = interval[1];
-
-                        while (currentChunkStart.isBefore(intervalEnd)) {
-                            LocalTime chunkEnd = currentChunkStart.plusHours(SLOT_DURATION_HOURS);
-                            if (chunkEnd.isAfter(intervalEnd)) {
-                                chunkEnd = intervalEnd; // Ensure chunk doesn't go beyond the interval
-                            }
-
-                            // Only add if the chunk has a positive duration
-                            if (currentChunkStart.isBefore(chunkEnd)) {
-                                Map<String, Object> slotMap = new HashMap<>();
-                                slotMap.put("date", currentDateInLoop.toString()); // Use the effectively final copy
-                                slotMap.put("driverId", driver.getId()); // Add driverId for context
-                                slotMap.put("startTime", currentChunkStart);
-                                slotMap.put("endTime", chunkEnd);
-                                allTimings.add(slotMap);
-                            }
-                            currentChunkStart = chunkEnd;
-                        }
-                    }
-                }
-            }
-        }
-        // Sorting should now be by date first, then by start time
-        allTimings.sort(Comparator.comparing((Map<String, Object> m) -> LocalDate.parse((String) m.get("date")))
-                .thenComparing(m -> (LocalTime) m.get("startTime")));
-        return allTimings;
+    private double calculateDistance(Double lat1, Double lon1, BigDecimal lat2, BigDecimal lon2) {
+        double rLat1 = Math.toRadians(lat1);
+        double rLon1 = Math.toRadians(lon1);
+        double rLat2 = Math.toRadians(lat2.doubleValue());
+        double rLon2 = Math.toRadians(lon2.doubleValue());
+        double dLat = rLat2 - rLat1;
+        double dLon = rLon2 - rLon1;
+        double a = Math.pow(Math.sin(dLat / 2), 2) +
+                Math.cos(rLat1) * Math.cos(rLat2) *
+                        Math.pow(Math.sin(dLon / 2), 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return EARTH_RADIUS_MILES * c;
     }
 
-    private List<LocalTime[]> subtractUnavailabilities(LocalTime availStart, LocalTime availEnd, List<DriverUnavailability> unavails) {
-        List<LocalTime[]> intervals = new ArrayList<>();
-        intervals.add(new LocalTime[]{availStart, availEnd});
+    private RentalOrderDTO mapEntityToDto(RentalOrder ro) {
+        RentalOrderDTO dto = new RentalOrderDTO();
+        dto.setId(ro.getId());
+        dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
+        dto.setDeliveryAddressId(ro.getDeliveryAddress() != null ? ro.getDeliveryAddress().getId() : null);
+        dto.setDriverId(ro.getDriver() != null ? ro.getDriver().getId() : null);
+        dto.setRentalDate(ro.getRentalDate());
+        dto.setReturnDate(ro.getReturnDate());
+        dto.setDeliveryTimeSlotLabel(ro.getDeliveryTimeSlotLabel());
+        dto.setActualReturnDate(ro.getActualReturnDate());
+        dto.setDeliveryOption(ro.getDeliveryOption());
+        dto.setTotalCost(ro.getTotalCost());
+        dto.setDeliveryStatus(ro.getRentalStatus());
+        dto.setDamageReport(ro.getDamageReport());
+        dto.setLateFee(ro.getLateFee());
+        dto.setFeedback(ro.getFeedback());
+        dto.setSecurityDeposit(ro.getSecurityDeposit());
 
-        // Filter unavailabilities to only those with defined times and within the current availability's range
-        List<DriverUnavailability> relevantUnavails = unavails.stream()
-                .filter(un -> un.getUnavailableFromTime() != null && un.getUnavailableToTime() != null &&
-                        !un.getUnavailableFromTime().isAfter(un.getUnavailableToTime())) // Ensure valid unavail interval
-                .sorted(Comparator.comparing(DriverUnavailability::getUnavailableFromTime)) // Sort for easier processing
-                .collect(Collectors.toList());
+        List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(ro);
+        dto.setOrderItems(items.stream()
+                .map(i -> new RentalOrderDTO.OrderItemDTO(
+                        i.getProduct().getId(),
+                        i.getQuantity(),
+                        i.getRentalPrice()))
+                .collect(Collectors.toList()));
+        return dto;
+    }
 
-        for (DriverUnavailability unavail : relevantUnavails) {
-            LocalTime uStart = unavail.getUnavailableFromTime();
-            LocalTime uEnd = unavail.getUnavailableToTime();
+    private RentalOrder rentalOrder(Long orderId) {
+        return rentalOrderRepo.findById(orderId)
+                .orElseThrow(() -> new RentalOrderNotFoundException("Rental order not found with ID: " + orderId));
+    }
 
-            List<LocalTime[]> next = new ArrayList<>();
-
-            for (LocalTime[] rng : intervals) {
-                // No overlap
-                if (uEnd.isBefore(rng[0]) || uEnd.equals(rng[0]) || uStart.isAfter(rng[1]) || uStart.equals(rng[1])) {
-                    next.add(rng);
-                }
-                // Overlap exists
-                else {
-                    // Part of current interval before unavailability
-                    if (uStart.isAfter(rng[0])) {
-                        next.add(new LocalTime[]{rng[0], uStart});
-                    }
-                    // Part of current interval after unavailability
-                    if (uEnd.isBefore(rng[1])) {
-                        next.add(new LocalTime[]{uEnd, rng[1]});
-                    }
-                }
-            }
-            intervals = next;
-        }
-        // Remove intervals where start time is not strictly before end time (e.g., empty or inverted intervals)
-        intervals.removeIf(arr -> !arr[0].isBefore(arr[1]));
-
-        return intervals;
+    private Driver rentalDriver(Long driverId) {
+        Driver driver = driverRepo.findById(driverId)
+                .orElseThrow(() -> new DriverNotAvailableException("Driver not found with ID: " + driverId));
+        Hibernate.initialize(driver.getDriverAvailabilities());
+        Hibernate.initialize(driver.getDriverUnavailabilities());
+        return driver;
     }
 }

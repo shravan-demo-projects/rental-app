@@ -17,11 +17,15 @@ public class RentalOrderRequest {
     @NotNull(message = "Return date is required.")
     private LocalDate returnDate;
     
-    @NotNull(message = "Rental start time is required.")
-    private LocalTime rentalStartTime; // New field
+//    @NotNull(message = "Rental start time is required.")
+//    private LocalTime rentalStartTime; // New field
+//    
+//    @NotNull(message = "Rental end time is required.")
+//    private LocalTime rentalEndTime;   // New field
     
-    @NotNull(message = "Rental end time is required.")
-    private LocalTime rentalEndTime;   // New field
+    // --- Changed: Replaced rentalStartTime and rentalEndTime with deliveryTimeSlotLabel ---
+    @NotNull(message = "Delivery time slot is Required")
+    private String deliveryTimeSlotLabel;
 
     @NotNull(message = "Delivery option is required.")
     private DeliveryOption deliveryOption;
@@ -52,20 +56,12 @@ public class RentalOrderRequest {
 		this.returnDate = returnDate;
 	}
 
-	public LocalTime getRentalStartTime() {
-		return rentalStartTime;
+	public String getDeliveryTimeSlotLabel() {
+		return deliveryTimeSlotLabel;
 	}
 
-	public void setRentalStartTime(LocalTime rentalStartTime) {
-		this.rentalStartTime = rentalStartTime;
-	}
-
-	public LocalTime getRentalEndTime() {
-		return rentalEndTime;
-	}
-
-	public void setRentalEndTime(LocalTime rentalEndTime) {
-		this.rentalEndTime = rentalEndTime;
+	public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) {
+		this.deliveryTimeSlotLabel = deliveryTimeSlotLabel;
 	}
 
 	public DeliveryOption getDeliveryOption() {
@@ -83,5 +79,4 @@ public class RentalOrderRequest {
 	public void setDeliveryAddressId(Long deliveryAddressId) {
 		this.deliveryAddressId = deliveryAddressId;
 	}
-
 }

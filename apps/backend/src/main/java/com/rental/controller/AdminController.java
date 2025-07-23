@@ -2,7 +2,6 @@ package com.rental.controller;
 
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactUsDto;
-import com.rental.dto.SuccessResponse;
 import com.rental.service.AdminService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

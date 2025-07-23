@@ -21,7 +21,7 @@ public class DriverUnavailability {
     
     private LocalTime unavailableToTime; 
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JsonBackReference
     private Driver driver;
 

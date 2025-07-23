@@ -1,12 +1,14 @@
 package com.rental.entity;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.rental.enums.LicenseType;
 import com.rental.enums.USState;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @Table(name = "drivers")
@@ -61,11 +63,23 @@ public class Driver {
 //    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
 //    private List<DriverUnavailability> driverUnavailabilities;
     
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<DriverAvailability> driverAvailabilities = new ArrayList<>();
 
-    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<DriverUnavailability> driverUnavailabilities = new ArrayList<>();
+    
+    
+//    @OneToMany(mappedBy = "driver", fetch = FetchType.EAGER) // Keep EAGER if necessary
+//    @Fetch(FetchMode.SUBSELECT) // Add this annotation
+//    private List<DriverAvailability> driverAvailabilities;
+//
+//    @OneToMany(mappedBy = "driver", fetch = FetchType.EAGER) // Keep EAGER if necessary
+//    @Fetch(FetchMode.SUBSELECT) // Add this annotation
+//    private List<DriverUnavailability> driverUnavailabilities;
+
 
 
 	public Long getId() {

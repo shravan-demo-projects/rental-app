@@ -10,8 +10,8 @@ public class DeliveryAddressNotFoundException extends RuntimeException {
     public DeliveryAddressNotFoundException(String message) {
         super(message);
     }
-
-    public DeliveryAddressNotFoundException(String message, Throwable cause) {
-        super(message, cause);
-    }
+//
+//    public DeliveryAddressNotFoundException(String message, Throwable cause) {
+//        super(message, cause);
+//    }
 }

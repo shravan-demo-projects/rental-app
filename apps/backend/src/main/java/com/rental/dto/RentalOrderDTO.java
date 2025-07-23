@@ -2,6 +2,9 @@ package com.rental.dto;
 
 import com.rental.enums.DeliveryOption;
 import com.rental.enums.RentalStatus;
+
+import jakarta.persistence.Column;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -14,8 +17,12 @@ public class RentalOrderDTO {
     private Long driverId;
     private LocalDate rentalDate;
     private LocalDate returnDate;
-    private LocalTime rentalStartTime; // New field
-    private LocalTime rentalEndTime;   // New field
+//    private LocalTime rentalStartTime; // New field
+//    private LocalTime rentalEndTime;   // New field
+    
+    @Column(name = "deliveryTimeSlotLabel", nullable = false)
+    private String deliveryTimeSlotLabel;
+    
     private LocalDate actualReturnDate;
     private DeliveryOption deliveryOption;
     private BigDecimal totalCost;
@@ -93,20 +100,12 @@ public class RentalOrderDTO {
 		this.returnDate = returnDate;
 	}
 
-	public LocalTime getRentalStartTime() {
-		return rentalStartTime;
+	public String getDeliveryTimeSlotLabel() {
+		return deliveryTimeSlotLabel;
 	}
 
-	public void setRentalStartTime(LocalTime rentalStartTime) {
-		this.rentalStartTime = rentalStartTime;
-	}
-
-	public LocalTime getRentalEndTime() {
-		return rentalEndTime;
-	}
-
-	public void setRentalEndTime(LocalTime rentalEndTime) {
-		this.rentalEndTime = rentalEndTime;
+	public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) {
+		this.deliveryTimeSlotLabel = deliveryTimeSlotLabel;
 	}
 
 	public LocalDate getActualReturnDate() {

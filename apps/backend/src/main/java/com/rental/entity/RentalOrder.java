@@ -35,11 +35,14 @@ public class RentalOrder {
     @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
     
-    @Column(name = "rental_start_time", nullable = false)
-    private LocalTime rentalStartTime; // New field
+//    @Column(name = "rental_start_time", nullable = false)
+//    private LocalTime rentalStartTime; // New field
+//    
+//    @Column(name = "rental_end_time", nullable = false)
+//    private LocalTime rentalEndTime;   // New field
     
-    @Column(name = "rental_end_time", nullable = false)
-    private LocalTime rentalEndTime;   // New field
+    @Column(name = "deliveryTimeSlotLabel", nullable = false)
+    private String deliveryTimeSlotLabel;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "delivery_option")
@@ -124,20 +127,12 @@ public class RentalOrder {
 		this.returnDate = returnDate;
 	}
 
-	public LocalTime getRentalStartTime() {
-		return rentalStartTime;
+	public String getDeliveryTimeSlotLabel() {
+		return deliveryTimeSlotLabel;
 	}
 
-	public void setRentalStartTime(LocalTime rentalStartTime) {
-		this.rentalStartTime = rentalStartTime;
-	}
-
-	public LocalTime getRentalEndTime() {
-		return rentalEndTime;
-	}
-
-	public void setRentalEndTime(LocalTime rentalEndTime) {
-		this.rentalEndTime = rentalEndTime;
+	public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) {
+		this.deliveryTimeSlotLabel = deliveryTimeSlotLabel;
 	}
 
 	public DeliveryOption getDeliveryOption() {
@@ -227,4 +222,5 @@ public class RentalOrder {
 	public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
 		this.rentalOrderItems = rentalOrderItems;
 	}
+
 }

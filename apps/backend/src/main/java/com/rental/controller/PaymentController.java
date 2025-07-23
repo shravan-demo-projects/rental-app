@@ -305,8 +305,7 @@ public class PaymentController {
                     request.getTransactionId(),
                     request.getRentalDate(),
                     request.getReturnDate(),
-                    request.getRentalStartTime(),
-                    request.getRentalEndTime(),
+                    request.getDeliveryTimeSlotLabel(),
                     request.getDeliveryOption(),
                     request.getDeliveryAddressId()
             );

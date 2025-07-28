@@ -651,41 +651,110 @@ public class DriverServiceImpl implements DriverService {
     @Autowired private DriverAvailabilityRepository availabilityRepo;
     @Autowired private DeliverySlotConfigRepository deliverySlotConfigRepo;
     @Autowired private DriverTimeSlotService slotService;
+    
+//    @Override
+//    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate) {
+//        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream().findFirst()
+//                .orElseThrow(() -> new DeliverySlotConfigNotFoundException("Delivery slot configuration not found."));
+//        final int interval = cfg.getSlotInterval();
+//        final LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+//        final LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+//        Map<String, LocalDate> earliest = new TreeMap<>();
+//        List<Driver> allDrivers = driverRepo.findAllBasicDrivers();
+//        for (Driver d : allDrivers) {
+//            Hibernate.initialize(d.getDriverAvailabilities());
+//            Hibernate.initialize(d.getDriverUnavailabilities());
+//        }
+//        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+//            final LocalDate loopDate = date;
+//            LocalTime current = serviceStart;
+//            while (!current.plusMinutes(interval).isAfter(serviceEnd)) {
+//                final LocalTime slotFrom = current;
+//                final LocalTime slotTo   = current.plusMinutes(interval);
+//                String slotLabel = formatTime(slotFrom) + " - " + formatTime(slotTo);
+//                boolean available = allDrivers.stream().anyMatch(dr -> isDriverAvailableAtTime(dr, loopDate, slotFrom, slotTo));
+//                if (available) {
+//                    earliest.merge(slotLabel, loopDate,
+//                            (oldDate, newDate) -> oldDate.isBefore(newDate) ? oldDate : newDate);
+//                }
+//                current = slotTo;
+//            }
+//        }
+//        Map<String, List<String>> finalResult = new LinkedHashMap<>();
+//        earliest.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(e -> finalResult.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(e.getKey()));
+//        if (finalResult.values().stream().allMatch(List::isEmpty)) {
+//            return ResponseBuilder.build(HttpStatus.OK, "No available slots found in the selected range.", Collections.emptyMap());
+//        }
+//        return ResponseBuilder.build(HttpStatus.OK, "Unique available delivery slot labels fetched successfully", finalResult);
+//    }
     @Override
-    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(LocalDate startDate, LocalDate endDate) {
-        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream().findFirst()
-                .orElseThrow(() -> new DeliverySlotConfigNotFoundException("Delivery slot configuration not found."));
-        final int interval = cfg.getSlotInterval();
+    public ResponseEntity<SuccessResponse> getAvailableDeliverySlotLabelsForHomeDelivery(
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream()
+            .findFirst()
+            .orElseThrow(() -> new DeliverySlotConfigNotFoundException(
+                "Delivery slot configuration not found."));
+        final int interval          = cfg.getSlotInterval();
         final LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
         final LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
-        Map<String, LocalDate> earliest = new TreeMap<>();
+
         List<Driver> allDrivers = driverRepo.findAllBasicDrivers();
         for (Driver d : allDrivers) {
             Hibernate.initialize(d.getDriverAvailabilities());
             Hibernate.initialize(d.getDriverUnavailabilities());
         }
+        Map<String, LocalDate> earliest = new TreeMap<>();
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-            final LocalDate loopDate = date;
+            final LocalDate loopDate = date;                    
             LocalTime current = serviceStart;
+
             while (!current.plusMinutes(interval).isAfter(serviceEnd)) {
-                final LocalTime slotFrom = current;
-                final LocalTime slotTo   = current.plusMinutes(interval);
-                String slotLabel = formatTime(slotFrom) + " - " + formatTime(slotTo);
-                boolean available = allDrivers.stream().anyMatch(dr -> isDriverAvailableAtTime(dr, loopDate, slotFrom, slotTo));
-                if (available) {
+                final LocalTime slotFrom  = current;
+                final LocalTime slotTo    = current.plusMinutes(interval);
+                final String  slotLabel  = formatTime(slotFrom) + " - " + formatTime(slotTo);
+
+                boolean anyDriverFree = allDrivers.stream()
+                    .anyMatch(dr -> isDriverAvailableAtTime(dr, loopDate, slotFrom, slotTo));
+
+                if (anyDriverFree) {
                     earliest.merge(slotLabel, loopDate,
-                            (oldDate, newDate) -> oldDate.isBefore(newDate) ? oldDate : newDate);
+                        (oldDate, newDate) -> oldDate.isBefore(newDate) ? oldDate : newDate
+                    );
                 }
                 current = slotTo;
             }
         }
         Map<String, List<String>> finalResult = new LinkedHashMap<>();
-        earliest.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(e -> finalResult.computeIfAbsent(e.getValue().toString(), k -> new ArrayList<>()).add(e.getKey()));
-        if (finalResult.values().stream().allMatch(List::isEmpty)) {
-            return ResponseBuilder.build(HttpStatus.OK, "No available slots found in the selected range.", Collections.emptyMap());
+        earliest.entrySet().stream()
+            .sorted(Map.Entry.comparingByValue()) 
+            .forEach(entry -> {
+                String dateKey = entry.getValue().toString();
+                finalResult
+                    .computeIfAbsent(dateKey, k -> new ArrayList<>())
+                    .add(entry.getKey());
+            });
+        for (List<String> labels : finalResult.values()) {
+            labels.sort(Comparator.comparing(label ->
+                LocalTime.parse(label.split(" - ")[0], TIME_FORMATTER)
+            ));
         }
-        return ResponseBuilder.build(HttpStatus.OK, "Unique available delivery slot labels fetched successfully", finalResult);
+        if (finalResult.isEmpty() || finalResult.values().stream().allMatch(List::isEmpty)) {
+            return ResponseBuilder.build(
+                HttpStatus.OK,
+                "No available slots found in the selected range.",
+                Collections.emptyMap()
+            );
+        }
+        return ResponseBuilder.build(
+            HttpStatus.OK,
+            "Unique available delivery slot labels fetched successfully",
+            finalResult
+        );
     }
+
+    
     @Override
     public ResponseEntity<SuccessResponse> getUniqueAvailableDeliverySlotLabels(LocalDate startDate, LocalDate endDate) {
         DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream().findFirst()

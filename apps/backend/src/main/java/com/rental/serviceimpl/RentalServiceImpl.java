@@ -182,12 +182,182 @@ public class RentalServiceImpl implements RentalService {
 //        }
 //    }
 
+//    @Override
+//    @Transactional
+//    public ResponseEntity<SuccessResponse> initiateRentalOrder(@Valid RentalOrderRequest request) {
+//        log.info("Initiating rental order for user {}", request.getUserId());
+//
+//        // 1. User & cart validations
+//        if (request.getUserId() == null) {
+//            throw new UnauthorizedException("User ID is required to initiate a rental order. Please log in.");
+//        }
+//        User user = userRepo.findById(request.getUserId())
+//                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserId()));
+//
+//        List<CartItem> cartItems = cartItemRepo.findByUser(user);
+//        if (cartItems.isEmpty()) {
+//            throw new CartEmptyException("Cart is empty. Cannot initiate an order.");
+//        }
+//
+//        // 2. Date validations
+//        LocalDate today = LocalDate.now(ZONE_ID);
+//        if (request.getRentalDate() == null
+//                || request.getReturnDate() == null
+//                || request.getRentalDate().isAfter(request.getReturnDate())
+//                || request.getRentalDate().isBefore(today)) {
+//            throw new InvalidDateRangeException(
+//                    "Invalid rental dates. Rental date must be today/future and before return date.");
+//        }
+//
+//        // 3. Slot validations
+//        DeliverySlotConfig cfg = getDeliverySlotConfig();
+//        LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
+//        LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
+//        LocalTime[] times;
+//        try {
+//            times = SlotLabelUtil.parseSlotLabel(request.getDeliveryTimeSlotLabel());
+//        } catch (IllegalArgumentException e) {
+//            throw new InvalidSlotLabelException(e.getMessage());
+//        }
+//        LocalTime slotStart = times[0];
+//        LocalTime slotEnd   = times[1];
+//        if (slotStart.isBefore(serviceStart) || slotEnd.isAfter(serviceEnd)) {
+//            throw new SlotOutOfServiceHoursException(
+//                    "Selected time slot is outside service hours (" + serviceStart + " - " + serviceEnd + ").");
+//        }
+//
+//        // 4. Stock availability
+//        for (CartItem item : cartItems) {
+//            Product p = item.getProduct();
+//            if (p.getAvailableQuantity() < item.getQuantity()) {
+//                throw new InsufficientStockException(
+//                        "Insufficient stock for product: " + p.getName() +
+//                        " (Available: " + p.getAvailableQuantity() +
+//                        ", Requested: " + item.getQuantity() + ")");
+//            }
+//        }
+//
+//        // 5. Compute rental duration
+//        long rentalDays  = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
+//        long rentalWeeks = (long) Math.ceil(rentalDays / 7.0);
+//
+//        // 6. Weekly rate breakdown
+//        WeeklyRateConfig rateCfg = weeklyRateConfigRepo.findAll().stream().findFirst()
+//                .orElseThrow(() -> new WeeklyRateConfigNotFoundException(
+//                        "Weekly rate configuration not found. Please contact support."));
+//        WeeklyChargeResult chargeResult = calcWeeklyCharge(
+//                rentalWeeks, rateCfg.getBaseWeekAmount(), rateCfg.getRecursiveAmount());
+//
+//        // 7. NEW: Ensure rental cost does not exceed item price
+//        BigDecimal itemsRentalCost = BigDecimal.ZERO;
+//        int totalQuantity = 0;
+//        for (CartItem item : cartItems) {
+//            Product p = item.getProduct();
+//            int qty = item.getQuantity();
+//            BigDecimal rentalPerItem = chargeResult.totalForPeriod;
+//            BigDecimal rentalTotal   = rentalPerItem.multiply(BigDecimal.valueOf(qty));
+//            BigDecimal maxAllowed    = p.getPrice().multiply(BigDecimal.valueOf(qty));
+//            if (rentalTotal.compareTo(maxAllowed) > 0) {
+//                throw new InvalidRequestException(
+//                        "Rental cost for product '" + p.getName() + "' (" + rentalTotal +
+//                        ") exceeds its price limit (" + maxAllowed + ").");
+//            }
+//            itemsRentalCost = itemsRentalCost.add(rentalTotal);
+//            totalQuantity  += qty;
+//        }
+//
+//        // 8. Security deposit & delivery setup
+//        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
+//        BigDecimal deliveryCharge  = BigDecimal.ZERO;
+//        DeliveryAddress address    = null;
+//        StoreLocation selectedStore= null;
+//
+//        // 9. Build response details
+//        Map<String, Object> responseDetails = new HashMap<>();
+//        responseDetails.put("rentalDate",            request.getRentalDate().toString());
+//        responseDetails.put("returnDate",            request.getReturnDate().toString());
+//        responseDetails.put("deliveryTimeSlotLabel", request.getDeliveryTimeSlotLabel());
+//        responseDetails.put("totalRentalDays",       rentalDays);
+//        responseDetails.put("totalRentalWeeks",      rentalWeeks);
+//        responseDetails.put("weeklyRateBreakdown",   chargeResult.breakdown);
+//        responseDetails.put("totalItemsQuantity",    totalQuantity);
+//        responseDetails.put("itemsRentalCost",       itemsRentalCost.setScale(2, RoundingMode.HALF_UP));
+//        responseDetails.put("securityDeposit",       securityDeposit.setScale(2, RoundingMode.HALF_UP));
+//        responseDetails.put("deliveryOption",        request.getDeliveryOption().name());
+//
+//        // 10. Delivery option branches
+//        if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
+//            if (request.getDeliveryAddressId() == null) {
+//                throw new InvalidRequestException("Delivery address ID is required for HOME_DELIVERY.");
+//            }
+//            address = deliveryAddressRepo.findById(request.getDeliveryAddressId())
+//                    .orElseThrow(() -> new AddressNotFoundException(
+//                            "Delivery address not found with ID: " + request.getDeliveryAddressId()));
+//
+//            if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
+//                throw new OutOfDeliveryRangeException(
+//                        "Selected delivery address is outside our service delivery range.");
+//            }
+//            deliveryCharge = calculateDeliveryChargeForAddress(address);
+//            if (deliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
+//                throw new DeliveryChargeNotFoundException(
+//                        "Could not determine delivery charge for the selected address. Please try another address or contact support.");
+//            }
+//
+//            BigDecimal totalAmount = itemsRentalCost.add(securityDeposit).add(deliveryCharge);
+//
+//            Map<String, Object> deliveryAddressMap = new HashMap<>();
+//            deliveryAddressMap.put("street",  address.getStreet());
+//            deliveryAddressMap.put("city",    address.getCity());
+//            deliveryAddressMap.put("state",   address.getState());
+//            deliveryAddressMap.put("zipCode", address.getZipCode());
+//
+//            responseDetails.put("deliveryCharge",       deliveryCharge.setScale(2, RoundingMode.HALF_UP));
+//            responseDetails.put("deliveryAddress",      deliveryAddressMap);
+//            responseDetails.put("estimatedTotalAmount", totalAmount.setScale(2, RoundingMode.HALF_UP));
+//            responseDetails.put("nextStep",
+//                    "Proceed to payment to confirm your order. You will be redirected to our secure payment gateway.");
+//
+//            return ResponseBuilder.build(HttpStatus.OK, "Home Delivery Order Summary", responseDetails);
+//
+//        } else if (request.getDeliveryOption() == DeliveryOption.STORE_PICKUP) {
+//            if (request.getStoreLocationId() == null) {
+//                throw new InvalidRequestException("Store Location ID is required for Store Pickup.");
+//            }
+//            selectedStore = storeLocationRepo.findById(request.getStoreLocationId())
+//                    .orElseThrow(() -> new StoreNotFoundException(
+//                            "Store not found with ID: " + request.getStoreLocationId()));
+//
+//            BigDecimal totalAmount = itemsRentalCost.add(securityDeposit);
+//
+//            Map<String, Object> storeInfo = new HashMap<>();
+//            storeInfo.put("storeId",            selectedStore.getId());
+//            storeInfo.put("storeName",          selectedStore.getName());
+//            storeInfo.put("storeAddress",       selectedStore.getAddress());
+//            storeInfo.put("pickupInstructions",
+//                    "Please collect your items at our \"" + selectedStore.getName() +
+//                    "\" store located at \"" + selectedStore.getAddress() +
+//                    "\" during your selected time slot. Payment will be collected at the store upon pickup.");
+//
+//            responseDetails.put("storeDetails",         storeInfo);
+//            responseDetails.put("estimatedTotalAmount", totalAmount.setScale(2, RoundingMode.HALF_UP));
+//            responseDetails.put("paymentMethod",        "Pay at store (Cash, Card, or UPI options available at location)");
+//            responseDetails.put("nextStep",
+//                    "Your order details are confirmed. You will receive an email shortly. Please visit the store for pickup at the scheduled time.");
+//
+//            return ResponseBuilder.build(HttpStatus.OK, "Store Pickup Order Summary", responseDetails);
+//
+//        } else {
+//            throw new InvalidRequestException("Invalid delivery option selected.");
+//        }
+//    }
+
+    
     @Override
     @Transactional
     public ResponseEntity<SuccessResponse> initiateRentalOrder(@Valid RentalOrderRequest request) {
         log.info("Initiating rental order for user {}", request.getUserId());
 
-        // 1. User & cart validations
         if (request.getUserId() == null) {
             throw new UnauthorizedException("User ID is required to initiate a rental order. Please log in.");
         }
@@ -199,17 +369,13 @@ public class RentalServiceImpl implements RentalService {
             throw new CartEmptyException("Cart is empty. Cannot initiate an order.");
         }
 
-        // 2. Date validations
         LocalDate today = LocalDate.now(ZONE_ID);
-        if (request.getRentalDate() == null
-                || request.getReturnDate() == null
-                || request.getRentalDate().isAfter(request.getReturnDate())
-                || request.getRentalDate().isBefore(today)) {
-            throw new InvalidDateRangeException(
-                    "Invalid rental dates. Rental date must be today/future and before return date.");
+        if (request.getRentalDate() == null || request.getReturnDate() == null ||
+                request.getRentalDate().isAfter(request.getReturnDate()) ||
+                request.getRentalDate().isBefore(today)) {
+            throw new InvalidDateRangeException("Invalid rental dates. Rental date must be today/future and before return date.");
         }
 
-        // 3. Slot validations
         DeliverySlotConfig cfg = getDeliverySlotConfig();
         LocalTime serviceStart = cfg.getDeliveryServicesStartTime();
         LocalTime serviceEnd   = cfg.getDeliveryServicesEndTime();
@@ -221,90 +387,99 @@ public class RentalServiceImpl implements RentalService {
         }
         LocalTime slotStart = times[0];
         LocalTime slotEnd   = times[1];
+
         if (slotStart.isBefore(serviceStart) || slotEnd.isAfter(serviceEnd)) {
             throw new SlotOutOfServiceHoursException(
-                    "Selected time slot is outside service hours (" + serviceStart + " - " + serviceEnd + ").");
+                "Selected time slot is outside service hours (" + serviceStart + "-" + serviceEnd + ")."
+            );
         }
 
-        // 4. Stock availability
+        // ensure stock
         for (CartItem item : cartItems) {
             Product p = item.getProduct();
             if (p.getAvailableQuantity() < item.getQuantity()) {
                 throw new InsufficientStockException(
-                        "Insufficient stock for product: " + p.getName() +
-                        " (Available: " + p.getAvailableQuantity() +
-                        ", Requested: " + item.getQuantity() + ")");
+                    "Insufficient stock for product: " + p.getName() +
+                    " (Available: " + p.getAvailableQuantity() +
+                    ", Requested: " + item.getQuantity() + ")"
+                );
             }
         }
 
-        // 5. Compute rental duration
         long rentalDays  = ChronoUnit.DAYS.between(request.getRentalDate(), request.getReturnDate()) + 1;
         long rentalWeeks = (long) Math.ceil(rentalDays / 7.0);
 
-        // 6. Weekly rate breakdown
-        WeeklyRateConfig rateCfg = weeklyRateConfigRepo.findAll().stream().findFirst()
+        WeeklyRateConfig rateCfg = weeklyRateConfigRepo.findAll()
+                .stream().findFirst()
                 .orElseThrow(() -> new WeeklyRateConfigNotFoundException(
-                        "Weekly rate configuration not found. Please contact support."));
+                    "Weekly rate configuration not found. Please contact support."
+                ));
         WeeklyChargeResult chargeResult = calcWeeklyCharge(
-                rentalWeeks, rateCfg.getBaseWeekAmount(), rateCfg.getRecursiveAmount());
+            rentalWeeks,
+            rateCfg.getBaseWeekAmount(),
+            rateCfg.getRecursiveAmount()
+        );
 
-        // 7. NEW: Ensure rental cost does not exceed item price
-        BigDecimal itemsRentalCost = BigDecimal.ZERO;
-        int totalQuantity = 0;
-        for (CartItem item : cartItems) {
-            Product p = item.getProduct();
-            int qty = item.getQuantity();
-            BigDecimal rentalPerItem = chargeResult.totalForPeriod;
-            BigDecimal rentalTotal   = rentalPerItem.multiply(BigDecimal.valueOf(qty));
-            BigDecimal maxAllowed    = p.getPrice().multiply(BigDecimal.valueOf(qty));
-            if (rentalTotal.compareTo(maxAllowed) > 0) {
-                throw new InvalidRequestException(
-                        "Rental cost for product '" + p.getName() + "' (" + rentalTotal +
-                        ") exceeds its price limit (" + maxAllowed + ").");
-            }
-            itemsRentalCost = itemsRentalCost.add(rentalTotal);
-            totalQuantity  += qty;
-        }
+        int totalQuantity        = cartItems.stream().mapToInt(CartItem::getQuantity).sum();
+        BigDecimal itemsRentalCost = chargeResult.totalForPeriod.multiply(BigDecimal.valueOf(totalQuantity));
+        BigDecimal securityDeposit  = calculateSecurityDepositForCart(cartItems);
+        BigDecimal deliveryCharge   = BigDecimal.ZERO;
+        DeliveryAddress address     = null;
+        StoreLocation selectedStore = null;
 
-        // 8. Security deposit & delivery setup
-        BigDecimal securityDeposit = calculateSecurityDepositForCart(cartItems);
-        BigDecimal deliveryCharge  = BigDecimal.ZERO;
-        DeliveryAddress address    = null;
-        StoreLocation selectedStore= null;
-
-        // 9. Build response details
+        // Build the common part of the summary
         Map<String, Object> responseDetails = new HashMap<>();
-        responseDetails.put("rentalDate",            request.getRentalDate().toString());
-        responseDetails.put("returnDate",            request.getReturnDate().toString());
-        responseDetails.put("deliveryTimeSlotLabel", request.getDeliveryTimeSlotLabel());
-        responseDetails.put("totalRentalDays",       rentalDays);
-        responseDetails.put("totalRentalWeeks",      rentalWeeks);
-        responseDetails.put("weeklyRateBreakdown",   chargeResult.breakdown);
-        responseDetails.put("totalItemsQuantity",    totalQuantity);
-        responseDetails.put("itemsRentalCost",       itemsRentalCost.setScale(2, RoundingMode.HALF_UP));
-        responseDetails.put("securityDeposit",       securityDeposit.setScale(2, RoundingMode.HALF_UP));
-        responseDetails.put("deliveryOption",        request.getDeliveryOption().name());
+        responseDetails.put("rentalDate",             request.getRentalDate().toString());
+        responseDetails.put("returnDate",             request.getReturnDate().toString());
+        responseDetails.put("deliveryTimeSlotLabel",  request.getDeliveryTimeSlotLabel());
+        responseDetails.put("totalRentalDays",        rentalDays);
+        responseDetails.put("totalRentalWeeks",       rentalWeeks);
+        responseDetails.put("weeklyRateBreakdown",    chargeResult.breakdown);
+        responseDetails.put("totalItemsQuantity",     totalQuantity);
+        responseDetails.put("itemsRentalCost",        itemsRentalCost.setScale(2, RoundingMode.HALF_UP));
+        responseDetails.put("securityDeposit",        securityDeposit.setScale(2, RoundingMode.HALF_UP));
+        responseDetails.put("deliveryOption",         request.getDeliveryOption().name());
 
-        // 10. Delivery option branches
         if (request.getDeliveryOption() == DeliveryOption.HOME_DELIVERY) {
+            // must have address
             if (request.getDeliveryAddressId() == null) {
                 throw new InvalidRequestException("Delivery address ID is required for HOME_DELIVERY.");
             }
             address = deliveryAddressRepo.findById(request.getDeliveryAddressId())
                     .orElseThrow(() -> new AddressNotFoundException(
-                            "Delivery address not found with ID: " + request.getDeliveryAddressId()));
+                        "Delivery address not found with ID: " + request.getDeliveryAddressId()
+                    ));
 
             if (!deliveryAddressService.isDeliverable(address.getLatitude(), address.getLongitude())) {
                 throw new OutOfDeliveryRangeException(
-                        "Selected delivery address is outside our service delivery range.");
+                    "Selected delivery address is outside our service delivery range."
+                );
             }
             deliveryCharge = calculateDeliveryChargeForAddress(address);
             if (deliveryCharge.compareTo(BigDecimal.ZERO) < 0) {
                 throw new DeliveryChargeNotFoundException(
-                        "Could not determine delivery charge for the selected address. Please try another address or contact support.");
+                    "Could not determine delivery charge for the selected address. Please try another address or contact support."
+                );
             }
 
-            BigDecimal totalAmount = itemsRentalCost.add(securityDeposit).add(deliveryCharge);
+            // VALIDATION: rental cost + delivery must not exceed purchase price
+            BigDecimal purchaseLimit = cartItems.stream()
+                .map(ci -> ci.getProduct().getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal rentalPlusDelivery = itemsRentalCost.add(deliveryCharge);
+            if (rentalPlusDelivery.compareTo(purchaseLimit) > 0) {
+                throw new InvalidRequestException(
+                    String.format(
+                        "Total rental amount (%.2f) + delivery charge (%.2f) exceeds purchase price limit (%.2f).",
+                        rentalPlusDelivery, deliveryCharge, purchaseLimit
+                    )
+                );
+            }
+
+            BigDecimal totalAmount = itemsRentalCost
+                .add(securityDeposit)
+                .add(deliveryCharge);
 
             Map<String, Object> deliveryAddressMap = new HashMap<>();
             deliveryAddressMap.put("street",  address.getStreet());
@@ -315,8 +490,7 @@ public class RentalServiceImpl implements RentalService {
             responseDetails.put("deliveryCharge",       deliveryCharge.setScale(2, RoundingMode.HALF_UP));
             responseDetails.put("deliveryAddress",      deliveryAddressMap);
             responseDetails.put("estimatedTotalAmount", totalAmount.setScale(2, RoundingMode.HALF_UP));
-            responseDetails.put("nextStep",
-                    "Proceed to payment to confirm your order. You will be redirected to our secure payment gateway.");
+            responseDetails.put("nextStep",             "Proceed to payment to confirm your order. You will be redirected to our secure payment gateway.");
 
             return ResponseBuilder.build(HttpStatus.OK, "Home Delivery Order Summary", responseDetails);
 
@@ -326,7 +500,25 @@ public class RentalServiceImpl implements RentalService {
             }
             selectedStore = storeLocationRepo.findById(request.getStoreLocationId())
                     .orElseThrow(() -> new StoreNotFoundException(
-                            "Store not found with ID: " + request.getStoreLocationId()));
+                        "Store not found with ID: " + request.getStoreLocationId()
+                    ));
+
+            // deliveryCharge stays zero for pickup
+
+            // VALIDATION: rental cost + delivery must not exceed purchase price
+            BigDecimal purchaseLimit = cartItems.stream()
+                .map(ci -> ci.getProduct().getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal rentalPlusDelivery = itemsRentalCost.add(deliveryCharge);
+            if (rentalPlusDelivery.compareTo(purchaseLimit) > 0) {
+                throw new InvalidRequestException(
+                    String.format(
+                        "Total rental amount (%.2f) + delivery charge (%.2f) exceeds purchase price limit (%.2f).",
+                        rentalPlusDelivery, deliveryCharge, purchaseLimit
+                    )
+                );
+            }
 
             BigDecimal totalAmount = itemsRentalCost.add(securityDeposit);
 
@@ -335,18 +527,19 @@ public class RentalServiceImpl implements RentalService {
             storeInfo.put("storeName",          selectedStore.getName());
             storeInfo.put("storeAddress",       selectedStore.getAddress());
             storeInfo.put("pickupInstructions",
-                    "Please collect your items at our \"" + selectedStore.getName() +
-                    "\" store located at \"" + selectedStore.getAddress() +
-                    "\" during your selected time slot. Payment will be collected at the store upon pickup.");
+                "Please collect your items at our \"" +
+                selectedStore.getName() +
+                "\" store located at \"" +
+                selectedStore.getAddress() +
+                "\" during your selected time slot. Payment will be collected at the store upon pickup."
+            );
 
-            responseDetails.put("storeDetails",         storeInfo);
+            responseDetails.put("storeDetails",        storeInfo);
             responseDetails.put("estimatedTotalAmount", totalAmount.setScale(2, RoundingMode.HALF_UP));
-            responseDetails.put("paymentMethod",        "Pay at store (Cash, Card, or UPI options available at location)");
-            responseDetails.put("nextStep",
-                    "Your order details are confirmed. You will receive an email shortly. Please visit the store for pickup at the scheduled time.");
+            responseDetails.put("paymentMethod",       "Pay at store (Cash, Card, or UPI options available at location)");
+            responseDetails.put("nextStep",            "Your order details are confirmed. You will receive an email shortly. Please visit the store for pickup at the scheduled time.");
 
             return ResponseBuilder.build(HttpStatus.OK, "Store Pickup Order Summary", responseDetails);
-
         } else {
             throw new InvalidRequestException("Invalid delivery option selected.");
         }

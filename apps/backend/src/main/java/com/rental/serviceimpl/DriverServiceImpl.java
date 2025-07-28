@@ -1021,10 +1021,16 @@ public class DriverServiceImpl implements DriverService {
             }
         }
         return false;
-    }
-    private boolean doTimeRangesOverlap(LocalTime s1, LocalTime e1, LocalTime s2, LocalTime e2) {
+    }   
+    
+    private boolean doTimeRangesOverlap(LocalTime s1, LocalTime e1,
+                                        LocalTime s2, LocalTime e2) {
+        if (s1 == null || e1 == null || s2 == null || e2 == null) {
+            return false;
+        }
         return !e1.isBefore(s2) && !e2.isBefore(s1);
     }
+
     private boolean isDriverAvailableAtTime(Driver driver, LocalDate date, LocalTime from, LocalTime to) {
         boolean hasAvail = driver.getDriverAvailabilities().stream().anyMatch(av -> !date.isBefore(av.getAvailableFrom()) && !date.isAfter(av.getAvailableTo()) && !from.isBefore(av.getStartTime()) && !to.isAfter(av.getEndTime()));
         if (!hasAvail) return false;

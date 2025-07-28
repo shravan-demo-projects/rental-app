@@ -2,7 +2,9 @@ package com.rental.serviceimpl;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -19,11 +21,14 @@ import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.entity.Product;
 import com.rental.entity.ProductSpecification;
+import com.rental.entity.StoreLocation;
 import com.rental.globalexception.FileUploadException;
 import com.rental.globalexception.InvalidFileFormatException;
 import com.rental.globalexception.SpecificationNotFoundException;
+import com.rental.globalexception.StoreNotFoundException;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.ProductSpecificationRepository;
+import com.rental.repository.StoreLocationRepository;
 import com.rental.service.ProductFilterSpecification;
 import com.rental.service.ProductService;
 import jakarta.transaction.Transactional;
@@ -40,6 +45,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     private ProductSpecificationRepository specRepo;
+    
+    @Autowired
+    private StoreLocationRepository storeRepo;
+
 
     @Autowired
     private S3Service s3Service;
@@ -112,6 +121,8 @@ public class ProductServiceImpl implements ProductService {
         }
 
         product.setImages(allImages);
+        attachStores(product, dto.getStoreIds());
+
         productRepo.save(product);
         logger.info("Product '{}' added with images.", product.getName());
     }
@@ -153,6 +164,7 @@ public class ProductServiceImpl implements ProductService {
 
         product.setImages(updatedImages);
         product.setUpdatedAt(LocalDateTime.now());
+        attachStores(product, dto.getStoreIds());
         productRepo.save(product);
         logger.info("Product {} updated.", id);
     }
@@ -265,6 +277,11 @@ public class ProductServiceImpl implements ProductService {
             dto.setSpecificationId(product.getSpecification().getId());
             dto.setProductSpecificationDto(mapToDto(product.getSpecification()));
         }
+        dto.setStoreIds(
+        	    product.getStores() == null ? Collections.emptySet() :
+        	    product.getStores().stream().map(StoreLocation::getId).collect(java.util.stream.Collectors.toSet())
+        	);
+
         dto.setCreatedAt(product.getCreatedAt());
         dto.setUpdatedAt(product.getUpdatedAt());
         return dto;
@@ -328,4 +345,18 @@ public class ProductServiceImpl implements ProductService {
         }
         return price != null ? price : BigDecimal.ZERO;
     }
+    
+    private void attachStores(Product product, Set<Long> storeIds) {
+        if (storeIds == null || storeIds.isEmpty()) {
+            product.getStores().clear();
+            return;
+        }
+        List<StoreLocation> stores = storeRepo.findAllById(storeIds);
+        if (stores.size() != storeIds.size()) {
+            throw new StoreNotFoundException("One or more storeIds are invalid.");
+        }
+        product.getStores().clear();
+        product.getStores().addAll(stores);
+    }
+
 }

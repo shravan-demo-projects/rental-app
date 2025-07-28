@@ -22,7 +22,6 @@ public class DriverAvailability {
     
     private LocalDate availableTo;
     
-  
     private LocalTime startTime;
 
     private LocalTime endTime;

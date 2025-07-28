@@ -2,7 +2,11 @@ package com.rental.entity;
 
 import jakarta.persistence.*;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity
 @Table(name = "store_locations", 
@@ -35,6 +39,10 @@ public class StoreLocation {
 
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BusinessHour> businessHours = new ArrayList<>();
+  
+    @ManyToMany(mappedBy = "stores", fetch = FetchType.LAZY)
+    private Set<Product> products = new HashSet<>();
+
 
 	public Long getId() {
 		return id;
@@ -99,5 +107,12 @@ public class StoreLocation {
 	public void setBusinessHours(List<BusinessHour> businessHours) {
 		this.businessHours = businessHours;
 	}
-    
+
+	public Set<Product> getProducts() {
+		return products;
+	}
+
+	public void setProducts(Set<Product> products) {
+		this.products = products;
+	}
 }

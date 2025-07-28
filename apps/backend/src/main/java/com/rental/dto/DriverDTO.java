@@ -22,7 +22,7 @@ public class DriverDTO {
     @NotBlank(message = "Phone number is required.")
     @Pattern(
         regexp = "^\\+\\d{1,3}\\s?\\d{6,14}$",
-        message = "Phone number must include country code (e.g., +91 9876543210)."
+        message = "Phone number must include country code (e.g., +1 9876543210)."
     )
     private String phoneNumber;
 

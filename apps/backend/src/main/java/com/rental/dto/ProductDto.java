@@ -57,6 +57,10 @@ public class ProductDto {
 
     @NotNull(message = "Specification Id is required")
     private Long specificationId;
+    
+    @NotNull(message = "At least one store is required")
+    @Size(min = 1, message = "Provide at least one store id")
+    private Set<Long> storeIds;
 
     private ProductSpecificationDto productSpecificationDto;
 
@@ -149,6 +153,12 @@ public class ProductDto {
 	public void setSpecificationId(Long specificationId) {
 		this.specificationId = specificationId;
 	}
+	public Set<Long> getStoreIds() {
+		return storeIds;
+	}
+	public void setStoreIds(Set<Long> storeIds) {
+		this.storeIds = storeIds;
+	}
 	public ProductSpecificationDto getProductSpecificationDto() {
 		return productSpecificationDto;
 	}
@@ -173,5 +183,6 @@ public class ProductDto {
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
 	}
+    
     
 }

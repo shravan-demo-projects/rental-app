@@ -24,7 +24,11 @@ public class RentalOrder {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_address_id")
     private DeliveryAddress deliveryAddress;
-
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store_location_id")
+    private  StoreLocation storeLocation;
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "driver_id")
     private Driver driver;
@@ -34,12 +38,6 @@ public class RentalOrder {
 
     @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
-    
-//    @Column(name = "rental_start_time", nullable = false)
-//    private LocalTime rentalStartTime; // New field
-//    
-//    @Column(name = "rental_end_time", nullable = false)
-//    private LocalTime rentalEndTime;   // New field
     
     @Column(name = "deliveryTimeSlotLabel", nullable = false)
     private String deliveryTimeSlotLabel;
@@ -101,6 +99,14 @@ public class RentalOrder {
 
 	public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
 		this.deliveryAddress = deliveryAddress;
+	}
+
+	public StoreLocation getStoreLocation() {
+		return storeLocation;
+	}
+
+	public void setStoreLocation(StoreLocation storeLocation) {
+		this.storeLocation = storeLocation;
 	}
 
 	public Driver getDriver() {
@@ -222,5 +228,4 @@ public class RentalOrder {
 	public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
 		this.rentalOrderItems = rentalOrderItems;
 	}
-
 }

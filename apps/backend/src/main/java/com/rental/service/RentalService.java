@@ -129,7 +129,7 @@ public interface RentalService {
     Map<String, Object> createAndConfirmRentalOrderAfterPayment(
             Long userId, BigDecimal amountPaid, String stripeSessionId, String stripePaymentIntentId,
             LocalDate rentalDate, LocalDate returnDate, String deliveryTimeSlotLabel,
-            DeliveryOption deliveryOption, Long deliveryAddressId);
+            DeliveryOption deliveryOption, Long deliveryAddressId,Long storeLocationId);
 
     ResponseEntity<SuccessResponse> getConsolidatedAvailableTimeSlots(LocalDate startDate, LocalDate endDate);
 

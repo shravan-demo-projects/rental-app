@@ -71,17 +71,6 @@ public class Driver {
     @Fetch(FetchMode.SUBSELECT)
     private List<DriverUnavailability> driverUnavailabilities = new ArrayList<>();
     
-    
-//    @OneToMany(mappedBy = "driver", fetch = FetchType.EAGER) // Keep EAGER if necessary
-//    @Fetch(FetchMode.SUBSELECT) // Add this annotation
-//    private List<DriverAvailability> driverAvailabilities;
-//
-//    @OneToMany(mappedBy = "driver", fetch = FetchType.EAGER) // Keep EAGER if necessary
-//    @Fetch(FetchMode.SUBSELECT) // Add this annotation
-//    private List<DriverUnavailability> driverUnavailabilities;
-
-
-
 	public Long getId() {
 		return id;
 	}

@@ -349,7 +349,6 @@ public class RentalController {
         return rentalService.getAvailableDeliverySlotsForHomeDelivery(rentalDate, returnDate);
     }
 
-    // Optional: expose config update here as well
     @PutMapping("/slot-config")
     public ResponseEntity<SuccessResponse> updateConfig(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime start,
                                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime end,

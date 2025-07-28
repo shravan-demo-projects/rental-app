@@ -11,10 +11,13 @@ public class DeliverySlotConfig {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "delivery_services_start_time", nullable = false)
     private LocalTime deliveryServicesStartTime;
 
+    @Column(name = "delivery_services_end_time", nullable = false)
     private LocalTime deliveryServicesEndTime;
 
+    @Column(name = "slot_interval", nullable = false)
     private Integer slotInterval;
 
 	public Long getId() {

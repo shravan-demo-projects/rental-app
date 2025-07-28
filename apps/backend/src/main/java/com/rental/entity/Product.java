@@ -27,6 +27,14 @@ public class Product {
 
     @ElementCollection
     private Set<String> images;
+    
+    @ManyToMany
+    @JoinTable(
+        name = "store_product_map",
+        joinColumns = @JoinColumn(name = "product_id"),
+        inverseJoinColumns = @JoinColumn(name = "store_id")
+    )
+    private Set<StoreLocation> stores = new java.util.HashSet<>();
 
     private BigDecimal price;
     private BigDecimal discountPercentage;
@@ -35,14 +43,18 @@ public class Product {
     private Integer stockQuantity;
     private Integer availableQuantity;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JsonManagedReference
+//    @OneToOne(cascade = CascadeType.ALL)
+//    @JsonManagedReference
+//    private ProductSpecification specification;
+    
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "specification_id", nullable = false)
     private ProductSpecification specification;
+
     
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    
 	public Long getId() {
 		return id;
 	}
@@ -90,6 +102,12 @@ public class Product {
 	}
 	public void setImages(Set<String> images) {
 		this.images = images;
+	}
+	public Set<StoreLocation> getStores() {
+		return stores;
+	}
+	public void setStores(Set<StoreLocation> stores) {
+		this.stores = stores;
 	}
 	public BigDecimal getPrice() {
 		return price;

@@ -307,7 +307,9 @@ public class PaymentController {
                     request.getReturnDate(),
                     request.getDeliveryTimeSlotLabel(),
                     request.getDeliveryOption(),
-                    request.getDeliveryAddressId()
+                    request.getDeliveryAddressId(),
+                    request.getStoreLocationId()
+                    
             );
 
             return ResponseBuilder.build(HttpStatus.OK,

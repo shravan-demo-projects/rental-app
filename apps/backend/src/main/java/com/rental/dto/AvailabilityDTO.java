@@ -16,16 +16,7 @@ public class AvailabilityDTO {
     private LocalTime startTime;
 
     private LocalTime endTime;
-    
-    
-
-//    public AvailabilityDTO(@NotNull(message = "Start date of availability is required.") LocalDate availableFrom,
-//			@NotNull(message = "End date of availability is required.") LocalDate availableTo) {
-//		super();
-//		this.availableFrom = availableFrom;
-//		this.availableTo = availableTo;
-//	}
-    
+       
     public AvailabilityDTO(@NotNull(message = "Start date of availability is required.") LocalDate availableFrom,
     		@NotNull(message = "End date of availability is required.") LocalDate availableTo,
     		@NotNull(message = "Start time of availability is required.") LocalTime startTime,

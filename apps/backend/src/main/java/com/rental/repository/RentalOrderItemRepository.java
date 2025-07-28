@@ -11,4 +11,6 @@ import java.util.List;
 public interface RentalOrderItemRepository extends JpaRepository<RentalOrderItem, Long> {
 
     List<RentalOrderItem> findByRentalOrder(RentalOrder rentalOrder);
+
+	List<RentalOrderItem> findByRentalOrderIsNull();
 }

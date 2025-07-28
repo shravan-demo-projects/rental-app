@@ -42,16 +42,8 @@ public class RecordPaymentRequest {
     @NotNull(message = "Return date is required")
     @Schema(description = "Return date", example = "2025-07-18")
     private LocalDate returnDate;
-
-//    @Column(name = "rental_start_time", nullable = false)
-//    private LocalTime rentalStartTime; // New field
-//    
-//    @Column(name = "rental_end_time", nullable = false)
-//    private LocalTime rentalEndTime;   // New field
-    
     @NotNull(message = "Delivery time slot is Required")
     private String deliveryTimeSlotLabel;
-
     
     @NotNull(message = "Delivery option is required")
     @Schema(description = "Delivery option (PICKUP or DELIVERY)")
@@ -59,6 +51,9 @@ public class RecordPaymentRequest {
 
     @Schema(description = "Delivery address ID", example = "15")
     private Long deliveryAddressId;
+    
+    @Schema(description = "StoreLocation ID", example = "15")
+    private Long storeLocationId;
 
 	public String getUserId() {
 		return userId;
@@ -132,5 +127,12 @@ public class RecordPaymentRequest {
 		this.deliveryAddressId = deliveryAddressId;
 	}
 
+	public Long getStoreLocationId() {
+		return storeLocationId;
+	}
+
+	public void setStoreLocationId(Long storeLocationId) {
+		this.storeLocationId = storeLocationId;
+	}
     
 }

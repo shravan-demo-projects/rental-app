@@ -137,11 +137,11 @@ public class DeliverySlotConfigServiceImpl implements DeliverySlotConfigService 
             logger.warn("Invalid slot configuration: End time {} is before or equal to start time {}", end, start);
             throw new InvalidDeliverySlotConfigException("End time must be after start time.");
         }
-        long minutes = Duration.between(start, end).toMinutes();
-        if (minutes % interval != 0) {
-            logger.warn("Interval {} does not evenly divide the total duration {} minutes ({} - {}).", interval, minutes, start, end);
-            throw new InvalidDeliverySlotConfigException("Slot interval must evenly divide the time range (end-start). Total minutes: " + minutes);
-        }
+//        long minutes = Duration.between(start, end).toMinutes();
+//        if (minutes % interval != 0) {
+//            logger.warn("Interval {} does not evenly divide the total duration {} minutes ({} - {}).", interval, minutes, start, end);
+//            throw new InvalidDeliverySlotConfigException("Slot interval must evenly divide the time range (end-start). Total minutes: " + minutes);
+//        }
         if (interval <= 0) {
             throw new InvalidDeliverySlotConfigException("Interval must be positive.");
         }

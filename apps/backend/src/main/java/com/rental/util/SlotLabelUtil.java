@@ -6,9 +6,6 @@ import java.time.format.DateTimeParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Utility to parse a slot label like "09:00 - 11:00" or "09:00 am - 11:00 pm"
- */
 public final class SlotLabelUtil {
 
     private SlotLabelUtil() {}

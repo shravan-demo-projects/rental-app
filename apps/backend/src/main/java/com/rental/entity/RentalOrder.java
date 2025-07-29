@@ -39,7 +39,7 @@ public class RentalOrder {
     @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
     
-    @Column(name = "deliveryTimeSlotLabel", nullable = false)
+    @Column(name = "deliveryTimeSlotLabel")
     private String deliveryTimeSlotLabel;
 
     @Enumerated(EnumType.STRING)

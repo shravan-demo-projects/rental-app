@@ -17,7 +17,6 @@ public class RentalOrderRequest {
     @NotNull(message = "Return date is required.")
     private LocalDate returnDate;
     
-    @NotNull(message = "Delivery time slot is Required")
     private String deliveryTimeSlotLabel;
 
     @NotNull(message = "Delivery option is required.")

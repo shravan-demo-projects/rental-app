@@ -462,25 +462,20 @@ public class RentalServiceImpl implements RentalService {
                 );
             }
 
-            // VALIDATION: rental cost + delivery must not exceed purchase price
             BigDecimal purchaseLimit = cartItems.stream()
                 .map(ci -> ci.getProduct().getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            BigDecimal rentalPlusDelivery = itemsRentalCost.add(deliveryCharge);
-            if (rentalPlusDelivery.compareTo(purchaseLimit) > 0) {
-                throw new InvalidRequestException(
-                    String.format(
-                        "Total rental amount (%.2f) + delivery charge (%.2f) exceeds purchase price limit (%.2f).",
-                        rentalPlusDelivery, deliveryCharge, purchaseLimit
-                    )
-                );
-            }
 
             BigDecimal totalAmount = itemsRentalCost
                 .add(securityDeposit)
                 .add(deliveryCharge);
 
+            if (totalAmount.compareTo(purchaseLimit) > 0) {
+            	totalAmount = purchaseLimit;
+            	responseDetails.put("note",
+                "Total (rental + deposit + delivery) exceeded item price—capped to purchase price.");
+          }
+            
             Map<String, Object> deliveryAddressMap = new HashMap<>();
             deliveryAddressMap.put("street",  address.getStreet());
             deliveryAddressMap.put("city",    address.getCity());
@@ -503,24 +498,31 @@ public class RentalServiceImpl implements RentalService {
                         "Store not found with ID: " + request.getStoreLocationId()
                     ));
 
-            // deliveryCharge stays zero for pickup
-
-            // VALIDATION: rental cost + delivery must not exceed purchase price
             BigDecimal purchaseLimit = cartItems.stream()
                 .map(ci -> ci.getProduct().getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            
 
-            BigDecimal rentalPlusDelivery = itemsRentalCost.add(deliveryCharge);
-            if (rentalPlusDelivery.compareTo(purchaseLimit) > 0) {
-                throw new InvalidRequestException(
-                    String.format(
-                        "Total rental amount (%.2f) + delivery charge (%.2f) exceeds purchase price limit (%.2f).",
-                        rentalPlusDelivery, deliveryCharge, purchaseLimit
-                    )
-                );
-            }
+//            BigDecimal rentalPlusDelivery = itemsRentalCost.add(deliveryCharge);
+//            if (rentalPlusDelivery.compareTo(purchaseLimit) > 0) {
+//                throw new InvalidRequestException(
+//                    String.format(
+//                        "Total rental amount (%.2f) + delivery charge (%.2f) exceeds purchase price limit (%.2f).",
+//                        rentalPlusDelivery, deliveryCharge, purchaseLimit
+//                    )
+//                );
+//            }
 
             BigDecimal totalAmount = itemsRentalCost.add(securityDeposit);
+            
+            
+
+            if (totalAmount.compareTo(purchaseLimit) > 0) {
+            	totalAmount = purchaseLimit;
+            	responseDetails.put("note",
+                "Total (rental + deposit) exceeded item price—capped to purchase price.");
+          }
 
             Map<String, Object> storeInfo = new HashMap<>();
             storeInfo.put("storeId",            selectedStore.getId());

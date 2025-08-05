@@ -1,20 +1,17 @@
 package com.rental.dto;
-import java.math.BigDecimal;
 
+import java.math.BigDecimal;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class CreateCheckoutSessionRequest {
 
-//    @Schema(description = "Amount in cents (e.g., 5000 = $50.00)", example = "5000",nullable = false)
-//    @Min(value = 1, message = "Amount must be greater than 0")
-//    private Long amount;
-	
-	@Schema(description = "Amount in dollars (e.g., 40 = $40.00)", example = "40", nullable = false)
-	@Min(value = 1, message = "Amount must be greater than 0")
+	@Schema(description = "Amount in dollars", example = "40.00")
+    @NotNull(message = "Amount is required")
+    @DecimalMin(value = "0.01", inclusive = true, message = "Amount must be greater than 0")
 	private BigDecimal amount;
-
 
     @Schema(description = "User ID", example = "101",nullable = false)
     @NotBlank(message = "User ID is required")

@@ -43,11 +43,11 @@ public class ProductDto {
     @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")
     private BigDecimal price;
 
-    @NotNull(message = "Discount percentage is required")
-    @DecimalMin(value = "0.0", inclusive = true)
-    private BigDecimal discountPercentage;
-
-    private BigDecimal finalPrice;
+//    @NotNull(message = "Discount percentage is required")
+//    @DecimalMin(value = "0.0", inclusive = true)
+//    private BigDecimal discountPercentage;
+//
+//    private BigDecimal finalPrice;
 
     @NotNull(message = "Stock quantity is required")
     @Min(value = 0, message = "Stock quantity cannot be negative")
@@ -122,18 +122,6 @@ public class ProductDto {
 	}
 	public void setPrice(BigDecimal price) {
 		this.price = price;
-	}
-	public BigDecimal getDiscountPercentage() {
-		return discountPercentage;
-	}
-	public void setDiscountPercentage(BigDecimal discountPercentage) {
-		this.discountPercentage = discountPercentage;
-	}
-	public BigDecimal getFinalPrice() {
-		return finalPrice;
-	}
-	public void setFinalPrice(BigDecimal finalPrice) {
-		this.finalPrice = finalPrice;
 	}
 	public Integer getStockQuantity() {
 		return stockQuantity;

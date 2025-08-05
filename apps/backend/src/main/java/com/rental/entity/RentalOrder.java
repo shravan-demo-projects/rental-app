@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import com.rental.enums.DeliveryOption;
+import com.rental.enums.PaymentMethod;
 import com.rental.enums.RentalStatus;
 
 @Entity
@@ -76,6 +77,10 @@ public class RentalOrder {
 
     @OneToMany(mappedBy = "rentalOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RentalOrderItem> rentalOrderItems = new ArrayList<>();
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_method", length = 20)
+    private PaymentMethod paymentMethod;
 
 	public Long getId() {
 		return id;
@@ -228,4 +233,13 @@ public class RentalOrder {
 	public void setRentalOrderItems(List<RentalOrderItem> rentalOrderItems) {
 		this.rentalOrderItems = rentalOrderItems;
 	}
+
+	public PaymentMethod getPaymentMethod() {
+		return paymentMethod;
+	}
+
+	public void setPaymentMethod(PaymentMethod paymentMethod) {
+		this.paymentMethod = paymentMethod;
+	}
+
 }

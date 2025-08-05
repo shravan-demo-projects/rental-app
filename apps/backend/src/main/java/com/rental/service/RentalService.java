@@ -1,8 +1,11 @@
 package com.rental.service;
 
+import com.rental.dto.RentalOrderDTO;
 import com.rental.dto.RentalOrderRequest;
 import com.rental.dto.SuccessResponse;
 import com.rental.enums.DeliveryOption;
+import com.rental.enums.PaymentMethod;
+
 import org.springframework.http.ResponseEntity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,4 +44,32 @@ public interface RentalService {
     List<Map<String, Object>> getAllDriverAvailableTimings(LocalDate from, LocalDate to);
 
     ResponseEntity<SuccessResponse> getAvailableDeliverySlotsForHomeDelivery(LocalDate startDate, LocalDate endDate);
+    
+    //===========NEW METHODS==============
+    
+    /** Store‐side deposit payment (cash/UPI) */
+    Map<String, Object> recordStorePayment(Long orderId,
+                                           BigDecimal amountPaid,
+                                           PaymentMethod method);
+
+    /** Reporting */
+    Map<String, Object> generateReport(LocalDate startDate,
+                                       LocalDate endDate,
+                                       String status);
+
+    /** Rental‐extension */
+    RentalOrderDTO extendRentalOrder(Long orderId, LocalDate newReturnDate);
+
+    /** Final “close” after RETURNED */
+    void closeRentalOrder(Long orderId);
+
+//================new methods==============
+
+ResponseEntity<SuccessResponse> dispatchOrder(Long orderId);
+ResponseEntity<SuccessResponse> markDelivered(Long orderId);
+ResponseEntity<SuccessResponse> markPickedUp(Long orderId);
+ResponseEntity<SuccessResponse> startRental(Long orderId);
+ResponseEntity<SuccessResponse> markOverdue(Long orderId);
+ResponseEntity<SuccessResponse> cancelOrder(Long orderId);
 }
+

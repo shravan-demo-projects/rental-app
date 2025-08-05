@@ -1,4 +1,5 @@
 //package com.rental.service;
+
 // 
 //import java.util.List;
 //import java.util.Map;
@@ -221,110 +222,7 @@ public class EmailService {
 
         sendHtmlEmail(to, subject, htmlContent);
     }
-//
-//    public void sendOrderConfirmationEmail(String to,
-//            RentalOrder order,
-//            List<Map<String, Object>> items,
-//            BigDecimal deliveryCharge,
-//            BigDecimal securityDeposit,
-//            DeliveryOption deliveryOption,
-//            StoreLocation storeLocation,
-//            Driver assignedDriver) {
-//   String subject = "Your WheelAssist Rental Order #" + order.getId() + " - Confirmed!";
-//
-//   StringBuilder html = new StringBuilder();
-//   html.append("<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>")
-//   .append("<meta name='viewport' content='width=device-width, initial-scale=1.0'>")
-//   .append("<title>Order Confirmation</title>")
-//   .append("<style>")
-//   .append("</style></head><body><div class='container'>")
-//   .append("<div class='header'><h2>Thank You for Your Order!</h2></div>")
-//   .append("<p>Hi ").append(order.getUser().getFirstName()).append(",</p>")
-//   .append("<p>Your WheelAssist rental order <strong>#")
-//   .append(order.getId()).append("</strong> has been confirmed.</p>")
-//
-//   .append("<div class='section'><h3>Order Details:</h3>")
-//   .append("<p><strong>Order ID:</strong> ").append(order.getId()).append("</p>")
-//   .append("<p><strong>Rental Period:</strong> ")
-//   .append(order.getRentalDate().format(DATE_FORMATTER))
-//   .append(" to ")
-//   .append(order.getReturnDate().format(DATE_FORMATTER))
-//   .append("</p>")
-//   .append("<p><strong>Time Slot:</strong> ")
-//   .append(order.getDeliveryTimeSlotLabel()).append("</p>")
-//   .append("<p><strong>Delivery Option:</strong> ")
-//   .append(deliveryOption == DeliveryOption.HOME_DELIVERY ? "Home Delivery" : "Store Pickup")
-//   .append("</p>");
-//
-//   if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
-//   html.append("<p><strong>Delivery Address:</strong><br>")
-//       .append(order.getDeliveryAddress().getStreet()).append(",<br>")
-//       .append(order.getDeliveryAddress().getCity()).append(", ")
-//       .append(order.getDeliveryAddress().getState()).append(" - ")
-//       .append(order.getDeliveryAddress().getZipCode()).append("</p>");
-//   if (assignedDriver != null) {
-//   html.append("<p><strong>Your Driver:</strong> ")
-//       .append(assignedDriver.getFirstName()).append(" ")
-//       .append(assignedDriver.getLastName())
-//       .append(" (Contact: ").append(assignedDriver.getPhoneNumber()).append(")</p>");
-//        } else {
-//       html.append("<p><strong>Driver Assignment:</strong> Pending — you’ll get another email once we assign someone.</p>");
-//        }
-//        } else {
-//      html.append("<p><strong>Pickup Location:</strong><br>")
-//          .append(storeLocation.getName()).append("<br>")
-//          .append(storeLocation.getAddress())
-//          .append("</p>");
-//}
-//
-//     html.append("</div>"); 
-//
-//     html.append("<div class='section'><h3>Items Rented:</h3>")
-//         .append("<table><thead><tr>")
-//         .append("<th>Product</th><th>Quantity</th><th>Rental Cost/Item</th><th>Total</th>")
-//         .append("</tr></thead><tbody>");
-//
-//    for (Map<String, Object> item : items) {
-//        html.append("<tr>")
-//            .append("<td>").append(item.get("ProductName")).append("</td>")
-//            .append("<td>").append(item.get("Quantity")).append("</td>")
-//            .append("<td>$").append(item.get("ProductTotalWeeklyCostPerItem")).append("</td>")
-//            .append("<td>$").append(item.get("ProductTotalCost")).append("</td>")
-//            .append("</tr>");
-//          }
-//
-//            html.append("</tbody></table></div>");
-//
-//            html.append("<div class='section'><h3>Payment Summary:</h3>")
-//
-//                .append("<p><strong>Items Rental Cost:</strong> $")
-//                .append(order.getTotalCost()
-//                .subtract(deliveryCharge)
-//                .subtract(securityDeposit)
-//                .setScale(2, RoundingMode.HALF_UP))
-//                .append("</p>")
-//                .append("<p><strong>Security Deposit:</strong> $")
-//                .append(securityDeposit.setScale(2, RoundingMode.HALF_UP))
-//                .append("</p>");
-//
-//                if (deliveryOption == DeliveryOption.HOME_DELIVERY) {
-//                   html.append("<p><strong>Delivery Charge:</strong> $")
-//                       .append(deliveryCharge.setScale(2, RoundingMode.HALF_UP))
-//                       .append("</p>");
-//                                     }
-//
-//                       html.append("<p class='total'><strong>Total Paid:</strong> $")
-//                           .append(order.getTotalCost().setScale(2, RoundingMode.HALF_UP))
-//                           .append("</p></div>");
-//
-//                      html.append("<p>If you have any questions, reply to this email or visit your account:</p>")
-//                          .append("<p><a href='").append(userFrontendUrl).append("/my-orders' class='button'>View My Orders</a></p>")
-//                          .append("<div class='footer'>")
-//                          .append("&copy; ").append(Year.now()).append(" WheelAssist Rental. All rights reserved.")
-//                          .append("</div></div></body></html>");
-//
-//                          sendHtmlEmail(to, subject, html.toString());
-//                 }
+
     
     public void sendOrderConfirmationEmail(String to,
             RentalOrder order,

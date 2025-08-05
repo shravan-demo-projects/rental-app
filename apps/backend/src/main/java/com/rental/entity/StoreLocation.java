@@ -25,10 +25,15 @@ public class StoreLocation {
     @Column(nullable = false)
     private String address;
 
-    @Column(nullable = false)
+//    @Column(nullable = false)
+//    private Double latitude;
+//
+//    @Column(nullable = false)
+//    private Double longitude;
+    
+   
     private Double latitude;
 
-    @Column(nullable = false)
     private Double longitude;
     
     @Column(nullable = false)

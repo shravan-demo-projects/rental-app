@@ -37,8 +37,8 @@ public class Product {
     private Set<StoreLocation> stores = new java.util.HashSet<>();
 
     private BigDecimal price;
-    private BigDecimal discountPercentage;
-    private BigDecimal finalPrice;
+//    private BigDecimal discountPercentage;
+//    private BigDecimal finalPrice;
 
     private Integer stockQuantity;
     private Integer availableQuantity;
@@ -115,18 +115,6 @@ public class Product {
 	public void setPrice(BigDecimal price) {
 		this.price = price;
 	}
-	public BigDecimal getDiscountPercentage() {
-		return discountPercentage;
-	}
-	public void setDiscountPercentage(BigDecimal discountPercentage) {
-		this.discountPercentage = discountPercentage;
-	}
-	public BigDecimal getFinalPrice() {
-		return finalPrice;
-	}
-	public void setFinalPrice(BigDecimal finalPrice) {
-		this.finalPrice = finalPrice;
-	}
 	public Integer getStockQuantity() {
 		return stockQuantity;
 	}
@@ -163,5 +151,4 @@ public class Product {
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
 	}
-    
 }

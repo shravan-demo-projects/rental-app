@@ -1,4 +1,5 @@
 package com.rental.dto;
+import jakarta.persistence.Column;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
@@ -13,10 +14,17 @@ public class StoreLocationDTO {
     @NotBlank(message = "Address is required")
     private String address;
 
-    @NotNull(message = "Latitude is required")
+//    @NotNull(message = "Latitude is required")
+//    @Column(name = "latitude", precision = 10, scale = 7)
+//    private Double latitude;
+//
+//    @NotNull(message = "Longitude is required")
+//    @Column(name = "longitude", precision = 10, scale = 7)
+//    private Double longitude;
+    
+    
     private Double latitude;
 
-    @NotNull(message = "Longitude is required")
     private Double longitude;
 
     private int radius;

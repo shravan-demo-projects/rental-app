@@ -12,9 +12,12 @@ import java.time.LocalTime;
 
 public class RecordPaymentRequest {
 
-    @NotBlank(message = "User ID is required")
+//    @NotBlank(message = "User ID is required")
+//    @Schema(description = "User ID", example = "101")
+//    private String userId;
+	@NotBlank(message = "User ID is required")
     @Schema(description = "User ID", example = "101")
-    private String userId;
+    private Long userId;
 
     @Schema(description = "Amount in dollars", example = "40.00")
     @NotNull(message = "Amount is required")
@@ -50,11 +53,11 @@ public class RecordPaymentRequest {
   @Schema(description = "StoreLocation ID", example = "15")
   private Long storeLocationId;
 
-public String getUserId() {
+public Long getUserId() {
 	return userId;
 }
 
-public void setUserId(String userId) {
+public void setUserId(Long userId) {
 	this.userId = userId;
 }
 
@@ -130,6 +133,4 @@ public void setStoreLocationId(Long storeLocationId) {
 	this.storeLocationId = storeLocationId;
 }
 
-  
-  
 }

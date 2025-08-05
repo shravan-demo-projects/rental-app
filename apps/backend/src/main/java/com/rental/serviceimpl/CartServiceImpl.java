@@ -62,8 +62,8 @@ public class CartServiceImpl implements CartService {
         CartItem cartItem = new CartItem();
         cartItem.setProduct(product);
         cartItem.setQuantity(request.getQuantity());
-        cartItem.setPrice(product.getFinalPrice());
-        cartItem.setTotalPrice(product.getFinalPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+        cartItem.setPrice(product.getPrice());
+        cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
         cartItem.setUser(user);
 
         CartItem savedItem = cartItemRepo.save(cartItem);
@@ -86,8 +86,8 @@ public class CartServiceImpl implements CartService {
         CartItem cartItem = new CartItem();
         cartItem.setProduct(product);
         cartItem.setQuantity(request.getQuantity());
-        cartItem.setPrice(product.getFinalPrice());
-        cartItem.setTotalPrice(product.getFinalPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+        cartItem.setPrice(product.getPrice());
+        cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
         cartItem.setSessionId(request.getSessionId());
 
         CartItem savedItem = cartItemRepo.save(cartItem);

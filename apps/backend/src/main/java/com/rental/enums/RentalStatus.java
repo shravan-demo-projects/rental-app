@@ -1,21 +1,3 @@
-//package com.rental.enums;
-//
-//public enum RentalStatus {
-//    DRAFT,                 
-//    PENDING_PAYMENT,       
-//    PENDING_CONFIRMATION,  
-//    CONFIRMED,           
-//    IN_RENTAL,             
-//    SHIPPED,              
-//    DELIVERED,            
-//    RETURNED,              
-//    CANCELLED,            
-//    OVERDUE,             
-//    PAYMENT_FAILED,        
-//    PENDING_DISPATCH,    
-//    PAYMENT_SUCCESSFUL
-//}
-
 package com.rental.enums;
 
 public enum RentalStatus {
@@ -35,7 +17,11 @@ public enum RentalStatus {
     RETURNED("Returned Successfully"),
     OVERDUE("Overdue - Item not returned on time"),
 
-    CANCELLED("Cancelled");
+    CANCELLED("Cancelled"),
+	
+	EXTENDED("Extended"),
+	
+	CLOSED("Closed");
 
     private final String displayName;
 

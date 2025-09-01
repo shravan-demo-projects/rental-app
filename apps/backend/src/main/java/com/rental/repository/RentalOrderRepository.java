@@ -18,4 +18,7 @@ JpaSpecificationExecutor<RentalOrder> {
 
     Page<RentalOrder> findAll(Specification<RentalOrder> spec, Pageable pageable);
 
+	boolean existsByStripeSessionId(String sessionId);
+
+
 }

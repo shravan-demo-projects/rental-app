@@ -6,10 +6,15 @@ import com.rental.repository.CostManagementRepository;
 import com.rental.repository.ProductRepository;
 import com.rental.service.CostManagementService;
 import com.rental.globalexception.CostConfigurationException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,6 +26,8 @@ public class CostManagementServiceImpl implements CostManagementService {
 
 	@Autowired
 	private ProductRepository productRepo;
+	
+	private static final Logger log=LoggerFactory.getLogger(CostManagementServiceImpl.class);
 
     @Override
     public CostManagementDTO createCost(CostManagementDTO dto) {
@@ -43,6 +50,23 @@ public class CostManagementServiceImpl implements CostManagementService {
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
     }
+    
+//    @Override
+//    public List<CostManagementDTO> getAllCosts() {
+//        List<CostManagement> entities = costManagementRepo.findAll();
+//
+//        if (entities == null || entities.isEmpty()) {
+//            log.warn("No CostManagement records found in database.");
+//            return Collections.emptyList(); // Or throw custom exception if required
+//        }
+//
+//        return entities.stream()
+//                .filter(Objects::nonNull) // prevent accidental null entries
+//                .map(this::mapToDTO)
+//                .filter(Objects::nonNull) // ensure DTO mapping worked
+//                .collect(Collectors.toList());
+//    }
+
 
     @Override
     public CostManagementDTO updateCost(Long id, CostManagementDTO dto) {

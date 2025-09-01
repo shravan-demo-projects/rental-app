@@ -33,6 +33,18 @@ public class CostManagementController {
         List<CostManagementDTO> allCosts = costService.getAllCosts();
         return ResponseBuilder.build(HttpStatus.OK, "All costs fetched successfully", allCosts);
     }
+    
+//    @GetMapping("/getall")
+//    public ResponseEntity<SuccessResponse> getAll() {
+//        List<CostManagementDTO> allCosts = costService.getAllCosts();
+//
+//        if (allCosts.isEmpty()) {
+//            return ResponseBuilder.build(HttpStatus.NO_CONTENT, "No cost records found", null);
+//        }
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "All costs fetched successfully", allCosts);
+//    }
+
 
     @PutMapping("/updatesecuritydeposit/{id}")
     public ResponseEntity<SuccessResponse> update(@PathVariable Long id, @Valid @RequestBody CostManagementDTO dto) {

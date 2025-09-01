@@ -2,11 +2,9 @@ package com.rental.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import com.rental.enums.DeliveryOption;
 import com.rental.enums.PaymentMethod;
 import com.rental.enums.RentalStatus;
 
@@ -22,49 +20,12 @@ public class RentalOrder {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "delivery_address_id")
-    private DeliveryAddress deliveryAddress;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "store_location_id")
-    private  StoreLocation storeLocation;
-    
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "driver_id")
-    private Driver driver;
-
-    @Column(name = "rental_date", nullable = false)
-    private LocalDate rentalDate;
-
-    @Column(name = "return_date", nullable = false)
-    private LocalDate returnDate;
-    
-    @Column(name = "deliveryTimeSlotLabel")
-    private String deliveryTimeSlotLabel;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_option")
-    private DeliveryOption deliveryOption;
-
-    @Column(name = "actual_return_date")
-    private LocalDate actualReturnDate;
-
-    @Column(name = "total_cost", precision = 10, scale = 2, nullable = false)
+    @Column(name = "total_cost", precision = 10, scale = 2)
     private BigDecimal totalCost;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rental_status", nullable = false)
     private RentalStatus rentalStatus;
-
-    @Column(name = "damage_report", columnDefinition = "TEXT")
-    private String damageReport;
-
-    @Column(name = "late_fee", precision = 10, scale = 2)
-    private BigDecimal lateFee;
-
-    @Column(name = "feedback", columnDefinition = "TEXT")
-    private String feedback;
 
     @Column(name = "stripe_session_id")
     private String stripeSessionId;
@@ -72,8 +33,14 @@ public class RentalOrder {
     @Column(name = "stripe_payment_intent_id")
     private String stripePaymentIntentId;
     
-    @Column(name = "security_deposit", precision = 10, scale = 2, nullable = false)
-    private BigDecimal securityDeposit;
+    @Column(name = "stripe_payment_method_id")
+    private String stripePaymentMethodId;
+    
+    @Column(name = "stripe_customer_id")
+    private String stripeCustomerId; 
+    
+    @Column(name = "card_onfile_consent")
+    private Boolean cardOnFileConsent = false;
 
     @OneToMany(mappedBy = "rentalOrder", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<RentalOrderItem> rentalOrderItems = new ArrayList<>();
@@ -81,6 +48,18 @@ public class RentalOrder {
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method", length = 20)
     private PaymentMethod paymentMethod;
+
+    @Column(name = "amount_paid_at_checkout", precision = 10, scale = 2)
+    private BigDecimal amountPaidAtCheckout;
+    
+    
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) createdAt = Instant.now();
+    }
 
 	public Long getId() {
 		return id;
@@ -96,70 +75,6 @@ public class RentalOrder {
 
 	public void setUser(User user) {
 		this.user = user;
-	}
-
-	public DeliveryAddress getDeliveryAddress() {
-		return deliveryAddress;
-	}
-
-	public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
-		this.deliveryAddress = deliveryAddress;
-	}
-
-	public StoreLocation getStoreLocation() {
-		return storeLocation;
-	}
-
-	public void setStoreLocation(StoreLocation storeLocation) {
-		this.storeLocation = storeLocation;
-	}
-
-	public Driver getDriver() {
-		return driver;
-	}
-
-	public void setDriver(Driver driver) {
-		this.driver = driver;
-	}
-
-	public LocalDate getRentalDate() {
-		return rentalDate;
-	}
-
-	public void setRentalDate(LocalDate rentalDate) {
-		this.rentalDate = rentalDate;
-	}
-
-	public LocalDate getReturnDate() {
-		return returnDate;
-	}
-
-	public void setReturnDate(LocalDate returnDate) {
-		this.returnDate = returnDate;
-	}
-
-	public String getDeliveryTimeSlotLabel() {
-		return deliveryTimeSlotLabel;
-	}
-
-	public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) {
-		this.deliveryTimeSlotLabel = deliveryTimeSlotLabel;
-	}
-
-	public DeliveryOption getDeliveryOption() {
-		return deliveryOption;
-	}
-
-	public void setDeliveryOption(DeliveryOption deliveryOption) {
-		this.deliveryOption = deliveryOption;
-	}
-
-	public LocalDate getActualReturnDate() {
-		return actualReturnDate;
-	}
-
-	public void setActualReturnDate(LocalDate actualReturnDate) {
-		this.actualReturnDate = actualReturnDate;
 	}
 
 	public BigDecimal getTotalCost() {
@@ -178,30 +93,6 @@ public class RentalOrder {
 		this.rentalStatus = rentalStatus;
 	}
 
-	public String getDamageReport() {
-		return damageReport;
-	}
-
-	public void setDamageReport(String damageReport) {
-		this.damageReport = damageReport;
-	}
-
-	public BigDecimal getLateFee() {
-		return lateFee;
-	}
-
-	public void setLateFee(BigDecimal lateFee) {
-		this.lateFee = lateFee;
-	}
-
-	public String getFeedback() {
-		return feedback;
-	}
-
-	public void setFeedback(String feedback) {
-		this.feedback = feedback;
-	}
-
 	public String getStripeSessionId() {
 		return stripeSessionId;
 	}
@@ -218,12 +109,28 @@ public class RentalOrder {
 		this.stripePaymentIntentId = stripePaymentIntentId;
 	}
 
-	public BigDecimal getSecurityDeposit() {
-		return securityDeposit;
+	public String getStripePaymentMethodId() {
+		return stripePaymentMethodId;
 	}
 
-	public void setSecurityDeposit(BigDecimal securityDeposit) {
-		this.securityDeposit = securityDeposit;
+	public void setStripePaymentMethodId(String stripePaymentMethodId) {
+		this.stripePaymentMethodId = stripePaymentMethodId;
+	}
+
+	public String getStripeCustomerId() {
+		return stripeCustomerId;
+	}
+
+	public void setStripeCustomerId(String stripeCustomerId) {
+		this.stripeCustomerId = stripeCustomerId;
+	}
+
+	public Boolean getCardOnFileConsent() {
+		return cardOnFileConsent;
+	}
+
+	public void setCardOnFileConsent(Boolean cardOnFileConsent) {
+		this.cardOnFileConsent = cardOnFileConsent;
 	}
 
 	public List<RentalOrderItem> getRentalOrderItems() {
@@ -242,4 +149,21 @@ public class RentalOrder {
 		this.paymentMethod = paymentMethod;
 	}
 
+	public BigDecimal getAmountPaidAtCheckout() {
+		return amountPaidAtCheckout;
+	}
+
+	public void setAmountPaidAtCheckout(BigDecimal amountPaidAtCheckout) {
+		this.amountPaidAtCheckout = amountPaidAtCheckout;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	
 }

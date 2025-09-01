@@ -20,8 +20,13 @@ public enum RentalStatus {
     CANCELLED("Cancelled"),
 	
 	EXTENDED("Extended"),
+	PENDING_STORE_PICKUP("Deposit Paid, Waiting at Store"),
+	
+	CANCELLED_AUTO("Auto Close"), 
 	
 	CLOSED("Closed");
+	
+	
 
     private final String displayName;
 

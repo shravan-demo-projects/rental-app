@@ -47,6 +47,9 @@ public class SecurityConfig {
             			    "/swagger-ui/**",
             			    "/swagger-ui.html"
             			).permitAll()	
+            	
+            	.requestMatchers("/about-us-images/**").permitAll()
+            	.requestMatchers("/product-images/**").permitAll()
                    
                 .requestMatchers(HttpMethod.POST, "/contact-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/contact-us").hasAuthority("ADMIN")
@@ -153,6 +156,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/rentals/drivers/available-time-slots-range").permitAll()
                 
                 .requestMatchers(HttpMethod.GET, "/rentals/available-timings").permitAll()
+                
+                .requestMatchers(HttpMethod.GET, "/rentals/barcode.png").permitAll()
+                
+                
                 
                 .requestMatchers(HttpMethod.POST, "/product/v1/checkout").hasAuthority("USER")
                 .requestMatchers(HttpMethod.GET, "/product/v1/success").permitAll()

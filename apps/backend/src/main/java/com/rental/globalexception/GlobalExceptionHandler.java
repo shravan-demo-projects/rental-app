@@ -792,6 +792,12 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(RentalOrderItemNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRentalOrderItemNotFoundException(RentalOrderItemNotFoundException ex) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+    
+    
     @ExceptionHandler(WeeklyRateConfigAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleWeeklyRateConfigAlreadyExists(WeeklyRateConfigAlreadyExistsException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());

@@ -1,4 +1,5 @@
 package com.rental.entity;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -52,6 +53,4 @@ public class PasswordResetToken {
 	public void setExpiryDate(LocalDateTime expiryDate) {
 		this.expiryDate = expiryDate;
 	}
-
-    
 }

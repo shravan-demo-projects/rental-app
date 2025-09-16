@@ -9,7 +9,6 @@ import com.rental.entity.ContactUs;
 public interface ContactUsRepository extends JpaRepository<ContactUs,Long>{
 
 	boolean existsBy();
-
 	Optional<ContactUs> findTopByOrderByIdDesc();
 
 }

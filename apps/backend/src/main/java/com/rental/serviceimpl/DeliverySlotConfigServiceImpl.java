@@ -1,9 +1,7 @@
 package com.rental.serviceimpl;
 
 import com.rental.dto.DeliverySlotConfigDto;
-import com.rental.dto.DeliveryTimeSlotDTO;
 import com.rental.entity.DeliverySlotConfig;
-import com.rental.entity.DeliveryTimeSlot;
 import com.rental.globalexception.DeliverySlotConfigNotFoundException;
 import com.rental.globalexception.DuplicateDeliverySlotConfigException;
 import com.rental.globalexception.InvalidDeliverySlotConfigException;
@@ -16,12 +14,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 

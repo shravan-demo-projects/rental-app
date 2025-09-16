@@ -47,7 +47,4 @@ public class PaymentConfirmationRequest {
 	public void setPaymentToken(String paymentToken) {
 		this.paymentToken = paymentToken;
 	}
-
-	
-    
 }

@@ -77,7 +77,4 @@ public class ContactFormField {
     public void setContactUs(ContactUs contactUs) {
         this.contactUs = contactUs;
     }
-
-    
-
 }

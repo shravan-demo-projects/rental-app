@@ -24,25 +24,20 @@ public class ContactUs {
 
     private String address;
 
-
     @OneToMany(mappedBy = "contactUs", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ContactFormField> formFields;
-
 
 	public Long getId() {
 		return id;
 	}
 
-
 	public void setId(Long id) {
 		this.id = id;
 	}
 
-
 	public String getTitle() {
 		return title;
 	}
-
 
 	public void setTitle(String title) {
 		this.title = title;
@@ -53,7 +48,6 @@ public class ContactUs {
 		return subtitle;
 	}
 
-
 	public void setSubtitle(String subtitle) {
 		this.subtitle = subtitle;
 	}
@@ -62,7 +56,6 @@ public class ContactUs {
 	public String getEmail() {
 		return email;
 	}
-
 
 	public void setEmail(String email) {
 		this.email = email;
@@ -73,19 +66,15 @@ public class ContactUs {
 		return address;
 	}
 
-
 	public void setAddress(String address) {
 		this.address = address;
 	}
-
 
 	public List<ContactFormField> getFormFields() {
 		return formFields;
 	}
 
-
 	public void setFormFields(List<ContactFormField> formFields) {
 		this.formFields = formFields;
 	}
-
 }

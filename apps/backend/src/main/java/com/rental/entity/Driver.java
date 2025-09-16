@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
@@ -190,7 +189,4 @@ public class Driver {
 	public void setDriverUnavailabilities(List<DriverUnavailability> driverUnavailabilities) {
 		this.driverUnavailabilities = driverUnavailabilities;
 	}
-   
-    
-    
 }

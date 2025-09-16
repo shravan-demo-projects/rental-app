@@ -23,27 +23,6 @@
 //		this.id = id;
 //	}
 //
-//	public int getWeek() {
-//		return week;
-//	}
-//
-//	public void setWeek(int week) {
-//		this.week = week;
-//	}
-//
-//	public BigDecimal getRate() {
-//		return rate;
-//	}
-//
-//	public void setRate(BigDecimal rate) {
-//		this.rate = rate;
-//	}
-//    
-//    
-//}
-//
-
-// src/main/java/com/rental/dto/WeeklyRateConfigDTO.java
 package com.rental.dto;
 
 import jakarta.validation.constraints.DecimalMin;

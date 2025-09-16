@@ -14,9 +14,15 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/about-us-images/**")
         .addResourceLocations("file:C:/uploads/about-us-images/");
+        
+        // Barcodes
+        registry.addResourceHandler("/barcodes/**")
+                .addResourceLocations("file:C:/uploads/barcodes/");
+
+        // Delivery Proofs
+        registry.addResourceHandler("/delivery-proofs/**")
+                .addResourceLocations("file:C:/uploads/delivery-proofs/");
        
     }
 }
-
-
 

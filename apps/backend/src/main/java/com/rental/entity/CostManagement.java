@@ -1,7 +1,6 @@
 package com.rental.entity;
 
 import java.math.BigDecimal;
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
@@ -43,7 +42,4 @@ public class CostManagement {
 	public void setSecurityDeposit(BigDecimal securityDeposit) {
 		this.securityDeposit = securityDeposit;
 	}
-
-    
-    
 }

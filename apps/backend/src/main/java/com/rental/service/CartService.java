@@ -3,7 +3,6 @@ package com.rental.service;
 import com.rental.dto.CartItemRequest;
 import com.rental.dto.CartItemResponseDTO;
 import com.rental.dto.MergeCartRequest;
-
 import java.util.List;
 
 public interface CartService {

@@ -1,5 +1,4 @@
 package com.rental.dto;
-import jakarta.persistence.Column;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
@@ -12,16 +11,7 @@ public class StoreLocationDTO {
     private String name;
 
     @NotBlank(message = "Address is required")
-    private String address;
-
-//    @NotNull(message = "Latitude is required")
-//    @Column(name = "latitude", precision = 10, scale = 7)
-//    private Double latitude;
-//
-//    @NotNull(message = "Longitude is required")
-//    @Column(name = "longitude", precision = 10, scale = 7)
-//    private Double longitude;
-    
+    private String address;    
     
     private Double latitude;
 
@@ -33,6 +23,27 @@ public class StoreLocationDTO {
 
     @NotNull(message = "Business Hours is required")
     private List<@Valid BusinessHourDTO> businessHours;
+    
+    
+    
+
+	public StoreLocationDTO() {
+		super();
+	}
+
+	public StoreLocationDTO(@NotBlank(message = "Address is required") String address) {
+		super();
+		this.address = address;
+	}
+
+	public StoreLocationDTO(@NotBlank(message = "Store name is required") String name,
+			@NotBlank(message = "Address is required") String address) {
+		super();
+		this.name = name;
+		this.address = address;
+	}
+
+
 
 	public Long getId() {
 		return id;

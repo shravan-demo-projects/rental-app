@@ -11,23 +11,15 @@ public enum RentalStatus {
     READY_FOR_PICKUP("Ready for Customer Pickup"),
     DELIVERED("Delivered to Customer"),
     PICKED_UP("Picked Up by Customer"),
-
     IN_RENTAL("Currently Rented"),
-
     RETURNED("Returned Successfully"),
     OVERDUE("Overdue - Item not returned on time"),
-
-    CANCELLED("Cancelled"),
-	
+    CANCELLED("Cancelled"),	
 	EXTENDED("Extended"),
-	PENDING_STORE_PICKUP("Deposit Paid, Waiting at Store"),
-	
+	PENDING_STORE_PICKUP("Deposit Paid, Waiting at Store"),	
 	CANCELLED_AUTO("Auto Close"), 
-	
 	CLOSED("Closed");
 	
-	
-
     private final String displayName;
 
     RentalStatus(String displayName) {

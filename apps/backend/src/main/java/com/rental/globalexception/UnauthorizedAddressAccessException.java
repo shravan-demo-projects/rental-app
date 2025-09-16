@@ -1,8 +1,6 @@
 package com.rental.globalexception;
 
-
-public class UnauthorizedAddressAccessException extends RuntimeException {
-	
+public class UnauthorizedAddressAccessException extends RuntimeException {	
 
 	private static final long serialVersionUID = 1L;
 

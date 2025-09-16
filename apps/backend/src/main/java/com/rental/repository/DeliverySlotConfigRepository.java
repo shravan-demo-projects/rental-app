@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalTime;
 import java.util.Optional;
 
-
 @Repository
 public interface DeliverySlotConfigRepository extends JpaRepository<DeliverySlotConfig, Long> {
 

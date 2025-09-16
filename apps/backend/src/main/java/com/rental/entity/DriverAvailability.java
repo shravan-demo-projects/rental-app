@@ -3,7 +3,6 @@ package com.rental.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity

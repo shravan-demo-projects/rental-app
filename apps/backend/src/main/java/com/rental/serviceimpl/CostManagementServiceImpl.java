@@ -6,15 +6,11 @@ import com.rental.repository.CostManagementRepository;
 import com.rental.repository.ProductRepository;
 import com.rental.service.CostManagementService;
 import com.rental.globalexception.CostConfigurationException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 

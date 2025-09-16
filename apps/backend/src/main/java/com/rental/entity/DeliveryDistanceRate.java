@@ -47,6 +47,4 @@ public class DeliveryDistanceRate {
 	public void setCharge(BigDecimal charge) {
 		this.charge = charge;
 	}
-    
-    
 }

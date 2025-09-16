@@ -5,8 +5,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-
 @Entity
 @Table(name = "product")
 public class Product {
@@ -37,9 +35,6 @@ public class Product {
     private Set<StoreLocation> stores = new java.util.HashSet<>();
 
     private BigDecimal price;
-//    private BigDecimal discountPercentage;
-//    private BigDecimal finalPrice;
-
     private Integer stockQuantity;
     private Integer availableQuantity;
 
@@ -50,11 +45,10 @@ public class Product {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "specification_id", nullable = false)
     private ProductSpecification specification;
-
-    
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    
 	public Long getId() {
 		return id;
 	}

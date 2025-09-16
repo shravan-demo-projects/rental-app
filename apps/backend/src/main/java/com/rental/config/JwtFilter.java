@@ -34,12 +34,12 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String authHeader = req.getHeader(AUTH_HEADER);
         
-        String path = req.getRequestURI();
-      
-        if (path.startsWith("/images/") || path.startsWith("/about-us-images/")) {
-            chain.doFilter(req, res);
-            return;
-        }
+//        String path = req.getRequestURI();
+//      
+//        if (path.startsWith("/images/") || path.startsWith("/about-us-images/")) {
+//            chain.doFilter(req, res);
+//            return;
+//        }
         
         if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
             String token = authHeader.substring(TOKEN_PREFIX.length());
@@ -61,29 +61,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
-
-        
-//        if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
-//            String token = authHeader.substring(TOKEN_PREFIX.length());
-//            String email = jwtService.extractEmail(token);
-//
-//            User user = userRepo.findByEmail(email)
-//                    .orElseThrow(() -> new UsernameNotFoundException("Email not found"));
-//
-//            if (jwtService.validateToken(token,
-//                    new org.springframework.security.core.userdetails.User(
-//                            user.getEmail(),
-//                            user.getPassword(),
-//                            user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList()))) {
-//
-//                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-//                        email,
-//                        null,
-//                        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.name())).toList());
-//
-//                SecurityContextHolder.getContext().setAuthentication(authToken);
-//            }
-//        }
 
         chain.doFilter(req, res);
     }

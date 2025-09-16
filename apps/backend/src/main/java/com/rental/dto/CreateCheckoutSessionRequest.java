@@ -1,7 +1,6 @@
 package com.rental.dto;
 
 import java.math.BigDecimal;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -54,5 +53,4 @@ public class CreateCheckoutSessionRequest {
 	public void setStripeCustomerId(String stripeCustomerId) {
 		this.stripeCustomerId = stripeCustomerId;
 	}
-    
 }

@@ -1,7 +1,6 @@
 package com.rental.service;
 
 import com.rental.dto.*;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import java.math.BigDecimal;
 

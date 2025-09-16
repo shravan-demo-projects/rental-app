@@ -2,7 +2,6 @@ package com.rental.entity;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -12,8 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
-//package com.rental.entity;
 
 @Entity
 @Table(name = "driver_time_slot")
@@ -85,6 +82,4 @@ public boolean isAvailable() {
 public void setAvailable(boolean available) {
 	this.available = available;
 }
-
- // getters/setters...
 }

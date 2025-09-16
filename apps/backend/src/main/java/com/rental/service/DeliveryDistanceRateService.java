@@ -1,7 +1,6 @@
 package com.rental.service;
 
 import com.rental.dto.DeliveryDistanceRateDTO;
-
 import java.util.List;
 
 public interface DeliveryDistanceRateService {

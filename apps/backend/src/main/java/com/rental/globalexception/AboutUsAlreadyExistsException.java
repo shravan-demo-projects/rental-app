@@ -1,7 +1,10 @@
 package com.rental.globalexception;
 
 public class AboutUsAlreadyExistsException extends RuntimeException {
- public AboutUsAlreadyExistsException(String message) {
+	
+	private static final long serialVersionUID = 1L;
+	
+    public AboutUsAlreadyExistsException(String message) {
      super(message);
- }
+    }
 }

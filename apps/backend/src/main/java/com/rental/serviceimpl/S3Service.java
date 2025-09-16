@@ -9,10 +9,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
@@ -57,32 +57,34 @@ public class S3Service {
         String fileExtension = getFileExtension(originalFilename);
         String fileName = UUID.randomUUID().toString() + (fileExtension.isEmpty() ? "" : "." + fileExtension);
 
-        // LOCAL DISK LOGIC FOR LOCAL PROFILE
         if ("local".equalsIgnoreCase(activeProfile)) {
-            if ("about-us-images".equals(folder)) {
-                Files.createDirectories(Paths.get(LOCAL_ABOUT_US_DIR));
-                Files.copy(file.getInputStream(), Paths.get(LOCAL_ABOUT_US_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
-                logger.info("File saved locally: {}{}", LOCAL_ABOUT_US_DIR, fileName);
-                return aboutUsImageBaseUrl + fileName;
-            } else if ("product-images".equals(folder)) {
-                Files.createDirectories(Paths.get(LOCAL_PRODUCT_IMAGES_DIR));
-                Files.copy(file.getInputStream(), Paths.get(LOCAL_PRODUCT_IMAGES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
-                logger.info("File saved locally: {}{}", LOCAL_PRODUCT_IMAGES_DIR, fileName);
-                return imageBaseUrl + fileName;
-            } else if ("barcodes".equals(folder)) {
-                Files.createDirectories(Paths.get(LOCAL_BARCODES_DIR));
-                Files.copy(file.getInputStream(), Paths.get(LOCAL_BARCODES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
-                logger.info("File saved locally: {}{}", LOCAL_BARCODES_DIR, fileName);
-                return barcodeImageBaseUrl + fileName;
-            } else if ("delivery-proofs".equals(folder)) {
-                Files.createDirectories(Paths.get(LOCAL_DELIVERY_PROOFS_DIR));
-                Files.copy(file.getInputStream(), Paths.get(LOCAL_DELIVERY_PROOFS_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
-                logger.info("File saved locally: {}{}", LOCAL_DELIVERY_PROOFS_DIR, fileName);
-                return deliveryProofImageBaseUrl + fileName;
+            switch (folder) {
+                case "about-us-images" -> {
+                    ensureDir(LOCAL_ABOUT_US_DIR);
+                    Files.copy(file.getInputStream(), Paths.get(LOCAL_ABOUT_US_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+                    logger.info("File saved locally: {}{}", LOCAL_ABOUT_US_DIR, fileName);
+                    return aboutUsImageBaseUrl + fileName;
+                }
+                case "product-images" -> {
+                    ensureDir(LOCAL_PRODUCT_IMAGES_DIR);
+                    Files.copy(file.getInputStream(), Paths.get(LOCAL_PRODUCT_IMAGES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+                    logger.info("File saved locally: {}{}", LOCAL_PRODUCT_IMAGES_DIR, fileName);
+                    return imageBaseUrl + fileName;
+                }
+                case "barcodes" -> {
+                    ensureDir(LOCAL_BARCODES_DIR);
+                    Files.copy(file.getInputStream(), Paths.get(LOCAL_BARCODES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+                    logger.info("File saved locally: {}{}", LOCAL_BARCODES_DIR, fileName);
+                    return barcodeImageBaseUrl + fileName;
+                }
+                case "delivery-proofs" -> {
+                    ensureDir(LOCAL_DELIVERY_PROOFS_DIR);
+                    Files.copy(file.getInputStream(), Paths.get(LOCAL_DELIVERY_PROOFS_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+                    logger.info("File saved locally: {}{}", LOCAL_DELIVERY_PROOFS_DIR, fileName);
+                    return deliveryProofImageBaseUrl + fileName;
+                }
             }
         }
-
-        // S3 LOGIC (default)
         String keyName = folder + "/" + fileName;
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(file.getSize());
@@ -106,8 +108,48 @@ public class S3Service {
         String safeName = (filenameHint == null || filenameHint.isBlank())
                 ? UUID.randomUUID().toString() + ".bin"
                 : filenameHint;
-        String keyName = folder + "/" + safeName;
 
+        if ("local".equalsIgnoreCase(activeProfile)) {
+            try {
+                Path outPath;
+                String baseUrl;
+                switch (folder) {
+                    case "barcodes" -> {
+                        ensureDir(LOCAL_BARCODES_DIR);
+                        outPath = Paths.get(LOCAL_BARCODES_DIR + safeName);
+                        baseUrl = barcodeImageBaseUrl;
+                    }
+                    case "delivery-proofs" -> {
+                        ensureDir(LOCAL_DELIVERY_PROOFS_DIR);
+                        outPath = Paths.get(LOCAL_DELIVERY_PROOFS_DIR + safeName);
+                        baseUrl = deliveryProofImageBaseUrl;
+                    }
+                    case "product-images" -> {
+                        ensureDir(LOCAL_PRODUCT_IMAGES_DIR);
+                        outPath = Paths.get(LOCAL_PRODUCT_IMAGES_DIR + safeName);
+                        baseUrl = imageBaseUrl;
+                    }
+                    case "about-us-images" -> {
+                        ensureDir(LOCAL_ABOUT_US_DIR);
+                        outPath = Paths.get(LOCAL_ABOUT_US_DIR + safeName);
+                        baseUrl = aboutUsImageBaseUrl;
+                    }
+                    default -> {
+                        ensureDir(LOCAL_BARCODES_DIR);
+                        outPath = Paths.get(LOCAL_BARCODES_DIR + safeName);
+                        baseUrl = barcodeImageBaseUrl;
+                    }
+                }
+                Files.write(outPath, bytes);
+                logger.info("Bytes saved locally: {}", outPath);
+                return baseUrl + outPath.getFileName();
+            } catch (IOException e) {
+                logger.error("Local uploadBytes failed", e);
+                throw new RuntimeException("Local uploadBytes failed", e);
+            }
+        }
+
+        String keyName = folder + "/" + safeName;
         ObjectMetadata metadata = new ObjectMetadata();
         metadata.setContentLength(bytes.length);
         if (contentType != null && !contentType.isBlank()) {
@@ -152,16 +194,20 @@ public class S3Service {
         } else if ("delivery-proofs".equals(folder) && notBlank(deliveryProofImageBaseUrl)) {
             return deliveryProofImageBaseUrl + keyName.substring("delivery-proofs/".length());
         }
-        // Fallback to the S3 public URL
         return s3Client.getUrl(bucketName, keyName).toString();
     }
 
     private static boolean notBlank(String s) {
         return s != null && !s.isBlank();
     }
+
+    private static void ensureDir(String dir) throws IOException {
+        Files.createDirectories(Paths.get(dir));
+    }
 }
 
-//==========================
+
+//================================
 
 //package com.rental.serviceimpl;
 //
@@ -171,13 +217,14 @@ public class S3Service {
 //import com.amazonaws.services.s3.model.PutObjectRequest;
 //import org.slf4j.Logger;
 //import org.slf4j.LoggerFactory;
-//import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.beans.factory.annotation.Value;
 //import org.springframework.stereotype.Service;
 //import org.springframework.web.multipart.MultipartFile;
-//
 //import java.io.ByteArrayInputStream;
 //import java.io.IOException;
+//import java.nio.file.Files;
+//import java.nio.file.Paths;
+//import java.nio.file.StandardCopyOption;
 //import java.util.UUID;
 //
 //@Service
@@ -185,36 +232,68 @@ public class S3Service {
 //
 //    private static final Logger logger = LoggerFactory.getLogger(S3Service.class);
 //
-//    @Autowired
-//    private AmazonS3 s3Client;
-//
 //    @Value("${aws.s3.bucket.name}")
 //    private String bucketName;
 //
-//    // Existing base URLs
 //    @Value("${image.base.url}")
 //    private String imageBaseUrl;
 //
 //    @Value("${about.us.image.base.url}")
 //    private String aboutUsImageBaseUrl;
 //
-//    // NEW: Optional base URLs for other folders (fallback to S3 URL if not set)
 //    @Value("${barcode.image.base.url:}")
 //    private String barcodeImageBaseUrl;
 //
 //    @Value("${delivery.proof.image.base.url:}")
 //    private String deliveryProofImageBaseUrl;
 //
-//    /**
-//     * Upload from a MultipartFile to a specific folder.
-//     * Supports: product-images, about-us-images, barcodes, delivery-proofs (and any other folder -> falls back to S3 URL).
-//     */
+//    @Value("${spring.profiles.active:}")
+//    private String activeProfile;
+//
+//    // Local disk paths for different folders
+//    private static final String LOCAL_PRODUCT_IMAGES_DIR   = "C:/uploads/product-images/";
+//    private static final String LOCAL_ABOUT_US_DIR         = "C:/uploads/about-us-images/";
+//    private static final String LOCAL_BARCODES_DIR         = "C:/uploads/barcodes/";
+//    private static final String LOCAL_DELIVERY_PROOFS_DIR  = "C:/uploads/delivery-proofs/";
+//
+//    private final AmazonS3 s3Client;
+//
+//    public S3Service(AmazonS3 s3Client) {
+//        this.s3Client = s3Client;
+//    }
+//
 //    public String uploadFile(MultipartFile file, String folder) throws IOException {
 //        String originalFilename = file.getOriginalFilename();
 //        String fileExtension = getFileExtension(originalFilename);
 //        String fileName = UUID.randomUUID().toString() + (fileExtension.isEmpty() ? "" : "." + fileExtension);
-//        String keyName = folder + "/" + fileName;
 //
+//        // LOCAL DISK
+//        if ("local".equalsIgnoreCase(activeProfile)) {
+//            if ("about-us-images".equals(folder)) {
+//                Files.createDirectories(Paths.get(LOCAL_ABOUT_US_DIR));
+//                Files.copy(file.getInputStream(), Paths.get(LOCAL_ABOUT_US_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+//                logger.info("File saved locally: {}{}", LOCAL_ABOUT_US_DIR, fileName);
+//                return aboutUsImageBaseUrl + fileName;
+//            } else if ("product-images".equals(folder)) {
+//                Files.createDirectories(Paths.get(LOCAL_PRODUCT_IMAGES_DIR));
+//                Files.copy(file.getInputStream(), Paths.get(LOCAL_PRODUCT_IMAGES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+//                logger.info("File saved locally: {}{}", LOCAL_PRODUCT_IMAGES_DIR, fileName);
+//                return imageBaseUrl + fileName;
+//            } else if ("barcodes".equals(folder)) {
+//                Files.createDirectories(Paths.get(LOCAL_BARCODES_DIR));
+//                Files.copy(file.getInputStream(), Paths.get(LOCAL_BARCODES_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+//                logger.info("File saved locally: {}{}", LOCAL_BARCODES_DIR, fileName);
+//                return barcodeImageBaseUrl + fileName;
+//            } else if ("delivery-proofs".equals(folder)) {
+//                Files.createDirectories(Paths.get(LOCAL_DELIVERY_PROOFS_DIR));
+//                Files.copy(file.getInputStream(), Paths.get(LOCAL_DELIVERY_PROOFS_DIR + fileName), StandardCopyOption.REPLACE_EXISTING);
+//                logger.info("File saved locally: {}{}", LOCAL_DELIVERY_PROOFS_DIR, fileName);
+//                return deliveryProofImageBaseUrl + fileName;
+//            }
+//        }
+//
+//        // S3 (default)
+//        String keyName = folder + "/" + fileName;
 //        ObjectMetadata metadata = new ObjectMetadata();
 //        metadata.setContentLength(file.getSize());
 //        metadata.setContentType(file.getContentType());
@@ -222,10 +301,8 @@ public class S3Service {
 //        try {
 //            PutObjectRequest putObjectRequest = new PutObjectRequest(bucketName, keyName, file.getInputStream(), metadata)
 //                    .withCannedAcl(CannedAccessControlList.PublicRead);
-//
 //            s3Client.putObject(putObjectRequest);
 //            logger.info("File uploaded successfully to S3: {}", keyName);
-//
 //            return urlForFolder(folder, keyName);
 //        } catch (IOException e) {
 //            logger.error("Failed to upload file to S3: {}", keyName, e);
@@ -233,15 +310,39 @@ public class S3Service {
 //        }
 //    }
 //
-//    /**
-//     * NEW: Upload raw bytes (e.g., generated barcode PNG) to a specific folder with a filename hint.
-//     */
+//    // UPDATED: respects local profile & folders for raw bytes
 //    public String uploadBytes(byte[] bytes, String folder, String contentType, String filenameHint) {
 //        String safeName = (filenameHint == null || filenameHint.isBlank())
-//                ? UUID.randomUUID().toString() + ".bin"
+//                ? UUID.randomUUID().toString()
 //                : filenameHint;
-//        String keyName = folder + "/" + safeName;
 //
+//        // LOCAL
+//        if ("local".equalsIgnoreCase(activeProfile)) {
+//            try {
+//                if ("product-images".equals(folder)) {
+//                    Files.createDirectories(Paths.get(LOCAL_PRODUCT_IMAGES_DIR));
+//                    Files.write(Paths.get(LOCAL_PRODUCT_IMAGES_DIR, safeName), bytes);
+//                    return imageBaseUrl + safeName;
+//                } else if ("about-us-images".equals(folder)) {
+//                    Files.createDirectories(Paths.get(LOCAL_ABOUT_US_DIR));
+//                    Files.write(Paths.get(LOCAL_ABOUT_US_DIR, safeName), bytes);
+//                    return aboutUsImageBaseUrl + safeName;
+//                } else if ("barcodes".equals(folder)) {
+//                    Files.createDirectories(Paths.get(LOCAL_BARCODES_DIR));
+//                    Files.write(Paths.get(LOCAL_BARCODES_DIR, safeName), bytes);
+//                    return barcodeImageBaseUrl + safeName;
+//                } else if ("delivery-proofs".equals(folder)) {
+//                    Files.createDirectories(Paths.get(LOCAL_DELIVERY_PROOFS_DIR));
+//                    Files.write(Paths.get(LOCAL_DELIVERY_PROOFS_DIR, safeName), bytes);
+//                    return deliveryProofImageBaseUrl + safeName;
+//                }
+//            } catch (IOException e) {
+//                throw new RuntimeException("Local write failed", e);
+//            }
+//        }
+//
+//        // S3
+//        String keyName = folder + "/" + safeName;
 //        ObjectMetadata metadata = new ObjectMetadata();
 //        metadata.setContentLength(bytes.length);
 //        if (contentType != null && !contentType.isBlank()) {
@@ -255,7 +356,6 @@ public class S3Service {
 //            logger.info("Bytes uploaded successfully to S3: {}", keyName);
 //            return urlForFolder(folder, keyName);
 //        } catch (IOException e) {
-//            // ByteArrayInputStream#close doesn't throw, but just in case
 //            logger.error("Failed to upload bytes to S3: {}", keyName, e);
 //            throw new RuntimeException("S3 upload failed", e);
 //        }
@@ -278,101 +378,19 @@ public class S3Service {
 //    }
 //
 //    private String urlForFolder(String folder, String keyName) {
-//        // Prefer configured CDN/base URLs when present
 //        if ("product-images".equals(folder) && notBlank(imageBaseUrl)) {
-//            return imageBaseUrl + keyName;
+//            return imageBaseUrl + keyName.substring("product-images/".length());
 //        } else if ("about-us-images".equals(folder) && notBlank(aboutUsImageBaseUrl)) {
-//            return aboutUsImageBaseUrl + keyName;
+//            return aboutUsImageBaseUrl + keyName.substring("about-us-images/".length());
 //        } else if ("barcodes".equals(folder) && notBlank(barcodeImageBaseUrl)) {
-//            return barcodeImageBaseUrl + keyName;
+//            return barcodeImageBaseUrl + keyName.substring("barcodes/".length());
 //        } else if ("delivery-proofs".equals(folder) && notBlank(deliveryProofImageBaseUrl)) {
-//            return deliveryProofImageBaseUrl + keyName;
+//            return deliveryProofImageBaseUrl + keyName.substring("delivery-proofs/".length());
 //        }
-//        // Fallback to the S3 public URL
 //        return s3Client.getUrl(bucketName, keyName).toString();
 //    }
 //
 //    private static boolean notBlank(String s) {
 //        return s != null && !s.isBlank();
-//    }
-//}
-
-
-//==========================
-
-//package com.rental.serviceimpl;
-//
-//import com.amazonaws.services.s3.AmazonS3;
-//import com.amazonaws.services.s3.model.CannedAccessControlList;
-//import com.amazonaws.services.s3.model.ObjectMetadata;
-//import com.amazonaws.services.s3.model.PutObjectRequest;
-//import org.slf4j.Logger;
-//import org.slf4j.LoggerFactory;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.beans.factory.annotation.Value;
-//import org.springframework.stereotype.Service;
-//import org.springframework.web.multipart.MultipartFile;
-//import java.io.IOException;
-//import java.util.UUID;
-//
-//@Service
-//public class S3Service {
-//
-//    private static final Logger logger = LoggerFactory.getLogger(S3Service.class);
-//
-//    @Autowired
-//    private AmazonS3 s3Client;
-//
-//    @Value("${aws.s3.bucket.name}")
-//    private String bucketName;
-//
-//    @Value("${image.base.url}")
-//    private String imageBaseUrl;
-//    
-//    @Value("${about.us.image.base.url}")
-//    private String aboutUsImageBaseUrl;
-//
-//    public String uploadFile(MultipartFile file, String folder) throws IOException {
-//        String originalFilename = file.getOriginalFilename();
-//        String fileExtension = getFileExtension(originalFilename);
-//        String fileName = UUID.randomUUID().toString() + "." + fileExtension;
-//        String keyName = folder + "/" + fileName;
-//
-//        ObjectMetadata metadata = new ObjectMetadata();
-//        metadata.setContentLength(file.getSize());
-//        metadata.setContentType(file.getContentType());
-//
-//        try {
-//            PutObjectRequest putObjectRequest = new PutObjectRequest(bucketName, keyName, file.getInputStream(), metadata)
-//                    .withCannedAcl(CannedAccessControlList.PublicRead);
-//
-//            s3Client.putObject(putObjectRequest);
-//            logger.info("File uploaded successfully to S3: {}", keyName);
-//
-//            if ("product-images".equals(folder)) {
-//                return imageBaseUrl + keyName;
-//            } else if ("about-us-images".equals(folder)) {
-//                return aboutUsImageBaseUrl + keyName;
-//            }
-//            return s3Client.getUrl(bucketName, keyName).toString();
-//        } catch (IOException e) {
-//            logger.error("Failed to upload file to S3: {}", keyName, e);
-//            throw e;
-//        }
-//    }
-//
-//    public void deleteFile(String fileUrl) {
-//        try {
-//            String keyName = fileUrl.substring(fileUrl.indexOf(".com/") + 5); 
-//            s3Client.deleteObject(bucketName, keyName);
-//            logger.info("File deleted successfully from S3: {}", keyName);
-//        } catch (Exception e) {
-//            logger.error("Failed to delete file from S3: {}", fileUrl, e);
-//        }
-//    }
-//
-//    private String getFileExtension(String filename) {
-//        int dotIndex = filename.lastIndexOf('.');
-//        return (dotIndex == -1) ? "" : filename.substring(dotIndex + 1);
 //    }
 //}

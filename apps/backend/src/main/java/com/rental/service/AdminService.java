@@ -2,7 +2,6 @@ package com.rental.service;
 
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactUsDto;
-import com.rental.dto.SuccessResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 

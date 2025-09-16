@@ -42,9 +42,26 @@ public class DeliveryAddressDTO {
     private BigDecimal longitude;
 
     public DeliveryAddressDTO() {
+    	
     }
+    
+    
 
-    public DeliveryAddressDTO(Long id, Long userId, String sessionId, String street, String city, String state, String zipCode, BigDecimal latitude, BigDecimal longitude) {
+    public DeliveryAddressDTO(
+			@NotBlank(message = "Street cannot be blank") @Size(max = 255, message = "Street cannot exceed 255 characters") String street,
+			@NotBlank(message = "City cannot be blank") @Size(max = 100, message = "City cannot exceed 100 characters") String city,
+			@NotBlank(message = "State cannot be blank") @Size(max = 100, message = "State cannot exceed 100 characters") String state,
+			@NotBlank(message = "Zip code cannot be blank") @Pattern(regexp = "^\\d{5}(-\\d{4})?$", message = "Invalid zip code format") String zipCode) {
+		super();
+		this.street = street;
+		this.city = city;
+		this.state = state;
+		this.zipCode = zipCode;
+	}
+
+
+
+	public DeliveryAddressDTO(Long id, Long userId, String sessionId, String street, String city, String state, String zipCode, BigDecimal latitude, BigDecimal longitude) {
         this.id = id;
         this.userId = userId;
         this.sessionId = sessionId;

@@ -6,7 +6,6 @@ import jakarta.validation.constraints.Pattern;
 
 public class LoginDto {
 	
-	    
 	    @NotBlank(message = "Email is required")
 	    @Email(message = "Invalid email format")
 	    @Pattern(
@@ -14,7 +13,6 @@ public class LoginDto {
 	        message = "Email must be a valid format like user@example.com"
 	    )
 	    private String email;
-
 
 	    @NotBlank(message = "Password is required")
 	    private String password;
@@ -33,9 +31,5 @@ public class LoginDto {
 
 		public void setPassword(String password) {
 			this.password = password;
-		}
-	    
-	    
-
-
+		}	    
 }

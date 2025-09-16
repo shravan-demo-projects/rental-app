@@ -13,8 +13,4 @@ public class CostConfigurationException extends RuntimeException {
     public CostConfigurationException(String message) {
         super(message);
     }
-//
-//    public CostConfigurationException(String message, Throwable cause) {
-//        super(message, cause);
-//    }
 }

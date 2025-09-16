@@ -1,7 +1,6 @@
 package com.rental.dto;
 
 import java.math.BigDecimal;
-
 import jakarta.validation.constraints.*;
 
 public class CostManagementDTO {

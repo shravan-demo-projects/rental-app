@@ -82,6 +82,4 @@ public class AboutUs {
 	public void setOurStory(String ourStory) {
 		this.ourStory = ourStory;
 	}
-
-    
 }

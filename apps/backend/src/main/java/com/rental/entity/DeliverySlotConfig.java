@@ -1,6 +1,6 @@
 package com.rental.entity;
-import jakarta.persistence.*;
 
+import jakarta.persistence.*;
 import java.time.LocalTime;
 
 @Entity
@@ -50,6 +50,5 @@ public class DeliverySlotConfig {
 
 	public void setSlotInterval(Integer slotInterval) {
 		this.slotInterval = slotInterval;
-	}
-    
+	}    
 }

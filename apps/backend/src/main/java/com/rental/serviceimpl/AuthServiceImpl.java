@@ -17,21 +17,17 @@ import com.rental.service.AuthService;
 import com.rental.service.EmailService;
 import com.rental.service.JwtService;
 import jakarta.transaction.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
 public class AuthServiceImpl implements AuthService {
-
 
     @Autowired
     private UserRepository userRepo;
@@ -111,8 +107,6 @@ public class AuthServiceImpl implements AuthService {
                      "Email not verified"
                  );
                  return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
-        	
-//            return ResponseBuilder.build(HttpStatus.UNAUTHORIZED, "Email not verified", null);
         }
 
         if (!new BCryptPasswordEncoder().matches(dto.getPassword(), user.getPassword())) {
@@ -123,8 +117,6 @@ public class AuthServiceImpl implements AuthService {
                      "Invalid password"
                  );
                  return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
-        	
-//            return ResponseBuilder.build(HttpStatus.UNAUTHORIZED, "Invalid password", null);
         }
 
         String token = jwtService.generateToken(user);
@@ -142,8 +134,6 @@ public class AuthServiceImpl implements AuthService {
                     "Invalid or already used token"
                 );
                 return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-                
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid or already used token", null);
         }
         if (vt.getExpiryDate().isBefore(LocalDateTime.now())) {
             tokenRepo.delete(vt);
@@ -154,7 +144,6 @@ public class AuthServiceImpl implements AuthService {
                 );
                 return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
             
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Token expired. Please signup again.", null);
         }
 
         User user = vt.getUser();
@@ -177,8 +166,6 @@ public class AuthServiceImpl implements AuthService {
                      "Email not verified. Cannot reset password."
                  );
                  return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-        	
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Email not verified. Cannot reset password.", null);
         }
 
         String token = UUID.randomUUID().toString();
@@ -206,7 +193,6 @@ public class AuthServiceImpl implements AuthService {
                      "Reset token expired"
                  );
                  return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Reset token expired", null);
         }
 
         User user = prt.getUser();
@@ -230,8 +216,6 @@ public class AuthServiceImpl implements AuthService {
                      "Token expired"
                  );
                  return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-        	
-//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Token expired", null);
         }
 
         User user = vt.getUser();

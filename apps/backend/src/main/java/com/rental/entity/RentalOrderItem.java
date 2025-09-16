@@ -459,7 +459,10 @@ public class RentalOrderItem {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
-
+    
+    @Column(name = "product_category", nullable = false)
+    private String productCategory;
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_address_id")
     private DeliveryAddress deliveryAddress;
@@ -595,115 +598,306 @@ public class RentalOrderItem {
         this.updatedAt = Instant.now();
     }
 
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public RentalOrder getRentalOrder() {
+		return rentalOrder;
+	}
+
+	public void setRentalOrder(RentalOrder rentalOrder) {
+		this.rentalOrder = rentalOrder;
+	}
+
+	public Product getProduct() {
+		return product;
+	}
+
+	public void setProduct(Product product) {
+		this.product = product;
+	}
+
+	public String getProductCategory() {
+		return productCategory;
+	}
+
+	public void setProductCategory(String productCategory) {
+		this.productCategory = productCategory;
+	}
+
+	public DeliveryAddress getDeliveryAddress() {
+		return deliveryAddress;
+	}
+
+	public void setDeliveryAddress(DeliveryAddress deliveryAddress) {
+		this.deliveryAddress = deliveryAddress;
+	}
+
+	public StoreLocation getStoreLocation() {
+		return storeLocation;
+	}
+
+	public void setStoreLocation(StoreLocation storeLocation) {
+		this.storeLocation = storeLocation;
+	}
+
+	public Driver getDriver() {
+		return driver;
+	}
+
+	public void setDriver(Driver driver) {
+		this.driver = driver;
+	}
+
+	public Driver getReturnDriver() {
+		return returnDriver;
+	}
+
+	public void setReturnDriver(Driver returnDriver) {
+		this.returnDriver = returnDriver;
+	}
+
+	public Integer getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(Integer quantity) {
+		this.quantity = quantity;
+	}
+
+	public BigDecimal getRentalPrice() {
+		return rentalPrice;
+	}
+
+	public void setRentalPrice(BigDecimal rentalPrice) {
+		this.rentalPrice = rentalPrice;
+	}
+
+	public BigDecimal getSecurityDeposit() {
+		return securityDeposit;
+	}
+
+	public void setSecurityDeposit(BigDecimal securityDeposit) {
+		this.securityDeposit = securityDeposit;
+	}
+
+	public LocalDate getRentalDate() {
+		return rentalDate;
+	}
+
+	public void setRentalDate(LocalDate rentalDate) {
+		this.rentalDate = rentalDate;
+	}
+
+	public LocalDate getReturnDate() {
+		return returnDate;
+	}
+
+	public void setReturnDate(LocalDate returnDate) {
+		this.returnDate = returnDate;
+	}
+
+	public LocalDate getActualReturnDate() {
+		return actualReturnDate;
+	}
+
+	public void setActualReturnDate(LocalDate actualReturnDate) {
+		this.actualReturnDate = actualReturnDate;
+	}
+
+	public BigDecimal getLateFee() {
+		return lateFee;
+	}
+
+	public void setLateFee(BigDecimal lateFee) {
+		this.lateFee = lateFee;
+	}
+
+	public DeliveryOption getDeliveryOption() {
+		return deliveryOption;
+	}
+
+	public void setDeliveryOption(DeliveryOption deliveryOption) {
+		this.deliveryOption = deliveryOption;
+	}
+
+	public RentalStatus getItemStatus() {
+		return itemStatus;
+	}
+
+	public void setItemStatus(RentalStatus itemStatus) {
+		this.itemStatus = itemStatus;
+	}
+
+	public String getDeliveryTimeSlotLabel() {
+		return deliveryTimeSlotLabel;
+	}
+
+	public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) {
+		this.deliveryTimeSlotLabel = deliveryTimeSlotLabel;
+	}
+
+	public String getDispatchBarcode() {
+		return dispatchBarcode;
+	}
+
+	public void setDispatchBarcode(String dispatchBarcode) {
+		this.dispatchBarcode = dispatchBarcode;
+	}
+
+	public Instant getDispatchScannedAt() {
+		return dispatchScannedAt;
+	}
+
+	public void setDispatchScannedAt(Instant dispatchScannedAt) {
+		this.dispatchScannedAt = dispatchScannedAt;
+	}
+
+	public String getPickupBarcode() {
+		return pickupBarcode;
+	}
+
+	public void setPickupBarcode(String pickupBarcode) {
+		this.pickupBarcode = pickupBarcode;
+	}
+
+	public Instant getPickupScannedAt() {
+		return pickupScannedAt;
+	}
+
+	public void setPickupScannedAt(Instant pickupScannedAt) {
+		this.pickupScannedAt = pickupScannedAt;
+	}
+
+	public Instant getPickupBarcodeExpiresAt() {
+		return pickupBarcodeExpiresAt;
+	}
+
+	public void setPickupBarcodeExpiresAt(Instant pickupBarcodeExpiresAt) {
+		this.pickupBarcodeExpiresAt = pickupBarcodeExpiresAt;
+	}
+
+	public String getReturnBarcode() {
+		return returnBarcode;
+	}
+
+	public void setReturnBarcode(String returnBarcode) {
+		this.returnBarcode = returnBarcode;
+	}
+
+	public Instant getReturnScannedAt() {
+		return returnScannedAt;
+	}
+
+	public void setReturnScannedAt(Instant returnScannedAt) {
+		this.returnScannedAt = returnScannedAt;
+	}
+
+	public Instant getReturnBarcodeExpiresAt() {
+		return returnBarcodeExpiresAt;
+	}
+
+	public void setReturnBarcodeExpiresAt(Instant returnBarcodeExpiresAt) {
+		this.returnBarcodeExpiresAt = returnBarcodeExpiresAt;
+	}
+
+	public String getDeliveryProofPhotoUrl() {
+		return deliveryProofPhotoUrl;
+	}
+
+	public void setDeliveryProofPhotoUrl(String deliveryProofPhotoUrl) {
+		this.deliveryProofPhotoUrl = deliveryProofPhotoUrl;
+	}
+
+	public String getDeliveryProofSignatureUrl() {
+		return deliveryProofSignatureUrl;
+	}
+
+	public void setDeliveryProofSignatureUrl(String deliveryProofSignatureUrl) {
+		this.deliveryProofSignatureUrl = deliveryProofSignatureUrl;
+	}
+
+	public Instant getDeliveredAt() {
+		return deliveredAt;
+	}
+
+	public void setDeliveredAt(Instant deliveredAt) {
+		this.deliveredAt = deliveredAt;
+	}
+
+	public String getPickedUpByName() {
+		return pickedUpByName;
+	}
+
+	public void setPickedUpByName(String pickedUpByName) {
+		this.pickedUpByName = pickedUpByName;
+	}
+
+	public String getPickedUpByEmail() {
+		return pickedUpByEmail;
+	}
+
+	public void setPickedUpByEmail(String pickedUpByEmail) {
+		this.pickedUpByEmail = pickedUpByEmail;
+	}
+
+	public Instant getReminder3dSentAt() {
+		return reminder3dSentAt;
+	}
+
+	public void setReminder3dSentAt(Instant reminder3dSentAt) {
+		this.reminder3dSentAt = reminder3dSentAt;
+	}
+
+	public Instant getReminder1dSentAt() {
+		return reminder1dSentAt;
+	}
+
+	public void setReminder1dSentAt(Instant reminder1dSentAt) {
+		this.reminder1dSentAt = reminder1dSentAt;
+	}
+
+	public String getReturnPickupSlotLabel() {
+		return returnPickupSlotLabel;
+	}
+
+	public void setReturnPickupSlotLabel(String returnPickupSlotLabel) {
+		this.returnPickupSlotLabel = returnPickupSlotLabel;
+	}
+
+	public Instant getReturnPickupAssignedAt() {
+		return returnPickupAssignedAt;
+	}
+
+	public void setReturnPickupAssignedAt(Instant returnPickupAssignedAt) {
+		this.returnPickupAssignedAt = returnPickupAssignedAt;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+
+	public Instant getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public void setUpdatedAt(Instant updatedAt) {
+		this.updatedAt = updatedAt;
+	}
+
     /* ------------ Getters & Setters ------------ */
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public RentalOrder getRentalOrder() { return rentalOrder; }
-    public void setRentalOrder(RentalOrder rentalOrder) { this.rentalOrder = rentalOrder; }
-
-    public Product getProduct() { return product; }
-    public void setProduct(Product product) { this.product = product; }
-
-    public DeliveryAddress getDeliveryAddress() { return deliveryAddress; }
-    public void setDeliveryAddress(DeliveryAddress deliveryAddress) { this.deliveryAddress = deliveryAddress; }
-
-    public StoreLocation getStoreLocation() { return storeLocation; }
-    public void setStoreLocation(StoreLocation storeLocation) { this.storeLocation = storeLocation; }
-
-    public Driver getDriver() { return driver; }
-    public void setDriver(Driver driver) { this.driver = driver; }
-
-    public Driver getReturnDriver() { return returnDriver; }
-    public void setReturnDriver(Driver returnDriver) { this.returnDriver = returnDriver; }
-
-    public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
-
-    public BigDecimal getRentalPrice() { return rentalPrice; }
-    public void setRentalPrice(BigDecimal rentalPrice) { this.rentalPrice = rentalPrice; }
-
-    public BigDecimal getSecurityDeposit() { return securityDeposit; }
-    public void setSecurityDeposit(BigDecimal securityDeposit) { this.securityDeposit = securityDeposit; }
-
-    public LocalDate getRentalDate() { return rentalDate; }
-    public void setRentalDate(LocalDate rentalDate) { this.rentalDate = rentalDate; }
-
-    public LocalDate getReturnDate() { return returnDate; }
-    public void setReturnDate(LocalDate returnDate) { this.returnDate = returnDate; }
-
-    public LocalDate getActualReturnDate() { return actualReturnDate; }
-    public void setActualReturnDate(LocalDate actualReturnDate) { this.actualReturnDate = actualReturnDate; }
-
-    public BigDecimal getLateFee() { return lateFee; }
-    public void setLateFee(BigDecimal lateFee) { this.lateFee = lateFee; }
-
-    public DeliveryOption getDeliveryOption() { return deliveryOption; }
-    public void setDeliveryOption(DeliveryOption deliveryOption) { this.deliveryOption = deliveryOption; }
-
-    public RentalStatus getItemStatus() { return itemStatus; }
-    public void setItemStatus(RentalStatus itemStatus) { this.itemStatus = itemStatus; }
-
-    public String getDeliveryTimeSlotLabel() { return deliveryTimeSlotLabel; }
-    public void setDeliveryTimeSlotLabel(String deliveryTimeSlotLabel) { this.deliveryTimeSlotLabel = deliveryTimeSlotLabel; }
-
-    public String getDispatchBarcode() { return dispatchBarcode; }
-    public void setDispatchBarcode(String dispatchBarcode) { this.dispatchBarcode = dispatchBarcode; }
-
-    public Instant getDispatchScannedAt() { return dispatchScannedAt; }
-    public void setDispatchScannedAt(Instant dispatchScannedAt) { this.dispatchScannedAt = dispatchScannedAt; }
-
-    public String getPickupBarcode() { return pickupBarcode; }
-    public void setPickupBarcode(String pickupBarcode) { this.pickupBarcode = pickupBarcode; }
-
-    public Instant getPickupScannedAt() { return pickupScannedAt; }
-    public void setPickupScannedAt(Instant pickupScannedAt) { this.pickupScannedAt = pickupScannedAt; }
-
-    public Instant getPickupBarcodeExpiresAt() { return pickupBarcodeExpiresAt; }
-    public void setPickupBarcodeExpiresAt(Instant pickupBarcodeExpiresAt) { this.pickupBarcodeExpiresAt = pickupBarcodeExpiresAt; }
-
-    public String getReturnBarcode() { return returnBarcode; }
-    public void setReturnBarcode(String returnBarcode) { this.returnBarcode = returnBarcode; }
-
-    public Instant getReturnScannedAt() { return returnScannedAt; }
-    public void setReturnScannedAt(Instant returnScannedAt) { this.returnScannedAt = returnScannedAt; }
-
-    public Instant getReturnBarcodeExpiresAt() { return returnBarcodeExpiresAt; }
-    public void setReturnBarcodeExpiresAt(Instant returnBarcodeExpiresAt) { this.returnBarcodeExpiresAt = returnBarcodeExpiresAt; }
-
-    public String getDeliveryProofPhotoUrl() { return deliveryProofPhotoUrl; }
-    public void setDeliveryProofPhotoUrl(String deliveryProofPhotoUrl) { this.deliveryProofPhotoUrl = deliveryProofPhotoUrl; }
-
-    public String getDeliveryProofSignatureUrl() { return deliveryProofSignatureUrl; }
-    public void setDeliveryProofSignatureUrl(String deliveryProofSignatureUrl) { this.deliveryProofSignatureUrl = deliveryProofSignatureUrl; }
-
-    public Instant getDeliveredAt() { return deliveredAt; }
-    public void setDeliveredAt(Instant deliveredAt) { this.deliveredAt = deliveredAt; }
-
-    public String getPickedUpByName() { return pickedUpByName; }
-    public void setPickedUpByName(String pickedUpByName) { this.pickedUpByName = pickedUpByName; }
-
-    public String getPickedUpByEmail() { return pickedUpByEmail; }
-    public void setPickedUpByEmail(String pickedUpByEmail) { this.pickedUpByEmail = pickedUpByEmail; }
-
-    public Instant getReminder3dSentAt() { return reminder3dSentAt; }
-    public void setReminder3dSentAt(Instant reminder3dSentAt) { this.reminder3dSentAt = reminder3dSentAt; }
-
-    public Instant getReminder1dSentAt() { return reminder1dSentAt; }
-    public void setReminder1dSentAt(Instant reminder1dSentAt) { this.reminder1dSentAt = reminder1dSentAt; }
-
-    public String getReturnPickupSlotLabel() { return returnPickupSlotLabel; }
-    public void setReturnPickupSlotLabel(String returnPickupSlotLabel) { this.returnPickupSlotLabel = returnPickupSlotLabel; }
-
-    public Instant getReturnPickupAssignedAt() { return returnPickupAssignedAt; }
-    public void setReturnPickupAssignedAt(Instant returnPickupAssignedAt) { this.returnPickupAssignedAt = returnPickupAssignedAt; }
-
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
-
-    public Instant getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+    
+    
 }
 
 

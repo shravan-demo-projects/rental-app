@@ -3,7 +3,6 @@ package com.rental.dto;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-//package com.rental.dto;
 public class DriverTimeSlotDTO {
  private LocalDate date;
  private LocalTime startTime;
@@ -15,7 +14,6 @@ public class DriverTimeSlotDTO {
 	this.startTime = startTime;
 	this.endTime = endTime;
 }
-// constructor, getters
 public LocalDate getDate() {
 	return date;
 }

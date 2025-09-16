@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public class RentalOrderRequest {
+	
     @NotNull(message = "User ID is required")
     private Long userId;
     

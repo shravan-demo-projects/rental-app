@@ -266,8 +266,6 @@ public class ProductServiceImpl implements ProductService {
         dto.setTags(product.getTags());
         dto.setImages(product.getImages());
         dto.setPrice(product.getPrice());
-//        dto.setDiscountPercentage(product.getDiscountPercentage());
-//        dto.setFinalPrice(product.getFinalPrice());
         dto.setStockQuantity(product.getStockQuantity());
         dto.setAvailableQuantity(product.getAvailableQuantity());
         dto.setIsActive(product.getIsActive());
@@ -313,10 +311,6 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(dto.getSku());
         product.setTags(dto.getTags());
         product.setPrice(dto.getPrice());
-//        product.setDiscountPercentage(dto.getDiscountPercentage());
-//
-//        BigDecimal finalPrice = calculateFinalPrice(dto.getPrice(), dto.getDiscountPercentage());
-//        product.setFinalPrice(finalPrice);
 
         product.setStockQuantity(dto.getStockQuantity());
 
@@ -332,18 +326,6 @@ public class ProductServiceImpl implements ProductService {
         return availableQuantity;
     }
 
-//    private BigDecimal calculateFinalPrice(BigDecimal price, BigDecimal discountPercentage) {
-//        if (price != null && discountPercentage != null) {
-//            if (discountPercentage.compareTo(BigDecimal.ZERO) == 0) {
-//                return price;
-//            }
-//            BigDecimal discountAmount = price.multiply(discountPercentage)
-//                                            .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-//            return price.subtract(discountAmount);
-//        }
-//        return price != null ? price : BigDecimal.ZERO;
-//    }
-    
     private void attachStores(Product product, Set<Long> storeIds) {
         if (storeIds == null || storeIds.isEmpty()) {
             product.getStores().clear();

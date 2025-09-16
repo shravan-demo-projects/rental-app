@@ -164,6 +164,4 @@ public class RentalOrder {
 	public void setCreatedAt(Instant createdAt) {
 		this.createdAt = createdAt;
 	}
-
-	
 }

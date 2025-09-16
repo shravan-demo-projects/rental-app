@@ -531,6 +531,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalid(InvalidException ex) {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+    
+
+    // 400s for validation/stock problems
+    @ExceptionHandler(QuantityException.class)
+    public ResponseEntity<ErrorResponse> handleQuantity(QuantityException ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
 
     @ExceptionHandler(SpecificationNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleSpecificationNotFound(SpecificationNotFoundException ex) {

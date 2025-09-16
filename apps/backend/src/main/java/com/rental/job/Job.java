@@ -67,8 +67,6 @@
 //}
 
 
-
-
 package com.rental.job;
 
 import com.rental.entity.RentalOrderItem;
@@ -77,7 +75,6 @@ import com.rental.repository.RentalOrderItemRepository;
 import com.rental.service.EmailService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
 import java.time.*;
 import java.util.EnumSet;
 import java.util.List;

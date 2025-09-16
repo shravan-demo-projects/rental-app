@@ -10,5 +10,4 @@ public interface ProductSpecificationRepository extends JpaRepository<ProductSpe
 
 	Optional<ProductSpecification> findTopByOrderByIdDesc();
 	
-
 }

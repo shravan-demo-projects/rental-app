@@ -21,6 +21,4 @@ public class ForgotPasswordDto {
 	public void setEmail(String email) {
 		this.email = email;
 	}
-    
-    
 }

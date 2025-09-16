@@ -1,4 +1,5 @@
 package com.rental.entity;
+
 import jakarta.persistence.*;
 import java.time.LocalTime;
 

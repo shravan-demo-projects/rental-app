@@ -82,16 +82,37 @@ public class EmailService {
         sendHtmlEmail(supportEmail, "New Contact Form Submission: " + esc(subject), fullMessage);
     }
 
+//    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
+//        String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
+//        String subject = "Verify your new email address - WheelAssist Rental";
+//        String htmlContent =
+//                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the link below:</p>" +
+//                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+//                "<p>If you didn't request this change, contact our support team immediately.</p>" +
+//                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+//        sendHtmlEmail(to, subject, htmlContent);
+//    }
+    
     public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
         String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
         String subject = "Verify your new email address - WheelAssist Rental";
+
         String htmlContent =
-                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the link below:</p>" +
-                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the button below:</p>" +
+                "<p style=\"text-align:center;\">" +
+                "  <a href=\"" + link + "\" " +
+                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
+                "            color:#ffffff; background-color:#007bff; text-decoration:none; " +
+                "            border-radius:5px;\">" +
+                "     Verify Email" +
+                "  </a>" +
+                "</p>" +
                 "<p>If you didn't request this change, contact our support team immediately.</p>" +
                 "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+
         sendHtmlEmail(to, subject, htmlContent);
     }
+
     
     public void sendOrderConfirmationEmail(
             String recipientEmail,
@@ -107,11 +128,11 @@ public class EmailService {
         User u = order.getUser();
         String customerName = safe(u != null ? u.getFirstName() : null);
 
-        String customerOrdersEmail = System.getenv("CUSTOMER_ORDERS_URL");
+//        String customerOrdersEmail = System.getenv("CUSTOMER_ORDERS_URL");
         if (customerOrdersEmail == null || customerOrdersEmail.isBlank()) {
             customerOrdersEmail = "https://wheelassist.example.com";
         }
-        String supportEmail = System.getenv("SUPPORT_EMAIL");
+//        String supportEmail = System.getenv("SUPPORT_EMAIL");
         if (supportEmail == null || supportEmail.isBlank()) {
             supportEmail = "support@wheelassist.example.com";
         }

@@ -19,7 +19,10 @@ public class RentalOrder {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
+    
+    @Column(name = "user_full_name")
+    private String userFullName;
+    
     @Column(name = "total_cost", precision = 10, scale = 2)
     private BigDecimal totalCost;
 
@@ -75,6 +78,14 @@ public class RentalOrder {
 
 	public void setUser(User user) {
 		this.user = user;
+	}
+
+	public String getUserFullName() {
+		return userFullName;
+	}
+
+	public void setUserFullName(String userFullName) {
+		this.userFullName = userFullName;
 	}
 
 	public BigDecimal getTotalCost() {

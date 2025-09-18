@@ -775,6 +775,7 @@ public class RentalServiceImpl implements RentalService {
 
         RentalOrder orderHeader = new RentalOrder();
         orderHeader.setUser(user);
+        orderHeader.setUserFullName(user.getFirstName()+" "+user.getLastName());
         orderHeader.setStripeSessionId(sessionId);
         orderHeader.setStripePaymentIntentId(paymentIntentId);
         orderHeader.setStripeCustomerId(stripeCustomerId);
@@ -782,6 +783,7 @@ public class RentalServiceImpl implements RentalService {
         orderHeader.setStripePaymentMethodId(consent ? paymentMethodId : null);
         orderHeader.setRentalStatus(RentalStatus.PENDING_DISPATCH);
         orderHeader.setCreatedAt(Instant.now());
+        
 
         rentalOrderRepo.save(orderHeader);
 
@@ -1565,6 +1567,7 @@ public class RentalServiceImpl implements RentalService {
         }
         
         dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
+        dto.setUserFullName(ro.getUser() != null ? ro.getUserFullName() : null);
         dto.setTotalCost(ro.getTotalCost());
         dto.setDeliveryStatus(ro.getRentalStatus());
         dto.setAmountPaidAtCheckout(ro.getAmountPaidAtCheckout());

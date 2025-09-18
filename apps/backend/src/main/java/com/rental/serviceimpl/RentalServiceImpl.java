@@ -97,6 +97,8 @@ import com.stripe.model.PaymentIntent;
 import com.stripe.model.Refund;
 import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.RefundCreateParams;
+
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
@@ -1083,20 +1085,92 @@ public class RentalServiceImpl implements RentalService {
         return ResponseBuilder.build(HttpStatus.OK, "Orders fetched successfully", dtos);
     }
 
+//    public ResponseEntity<SuccessResponse> getAllRentalOrders(
+//            int page, int size, String sortBy, String direction,
+//            String status, Long userId,String userName,
+//            LocalDate rentalDate, LocalDate returnDate) {
+//        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy));
+//        Specification<RentalOrder> spec = (root, query, cb) -> {
+//            List<Predicate> preds = new ArrayList<>();
+//            if (status != null && !status.isEmpty()) {
+//                preds.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
+//            }
+//            if (userId != null) {
+//                preds.add(cb.equal(root.get("user").get("id"), userId));
+//            }
+//            Join<RentalOrder, RentalOrderItem> itemsJoin = root.join("rentalOrderItems", JoinType.LEFT);
+//            if (rentalDate != null) {
+//                preds.add(cb.greaterThanOrEqualTo(itemsJoin.get("rentalDate"), rentalDate));
+//            }
+//            if (returnDate != null) {
+//                preds.add(cb.lessThanOrEqualTo(itemsJoin.get("returnDate"), returnDate));
+//            }
+//            query.distinct(true);
+//            return cb.and(preds.toArray(new Predicate[0]));
+//        };
+//        Page<RentalOrder> pageRes = rentalOrderRepo.findAll(spec, pageable);
+//        Map<String, Object> resp = new HashMap<>();
+//        resp.put("orders", pageRes.getContent().stream().map(this::mapEntityToDto).collect(Collectors.toList()));
+//        resp.put("currentPage", pageRes.getNumber());
+//        resp.put("totalItems", pageRes.getTotalElements());
+//        resp.put("totalPages", pageRes.getTotalPages());
+//        return ResponseBuilder.build(HttpStatus.OK, "Orders retrieved successfully", resp);
+//    }
+
     @Override
     public ResponseEntity<SuccessResponse> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
-            String status, Long userId,
+            String status, Long userId, String userName,
             LocalDate rentalDate, LocalDate returnDate) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.fromString(direction), sortBy));
+
+        // defensive sort whitelist (adjust as your entity fields allow)
+        Set<String> allowedSort = Set.of("id", "createdAt", "totalCost", "rentalStatus");
+        if (sortBy == null || !allowedSort.contains(sortBy)) {
+            sortBy = "id";
+        }
+
+        Sort.Direction sortDir = Sort.Direction.fromOptionalString(direction).orElse(Sort.Direction.ASC);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDir, sortBy));
+
         Specification<RentalOrder> spec = (root, query, cb) -> {
             List<Predicate> preds = new ArrayList<>();
-            if (status != null && !status.isEmpty()) {
-                preds.add(cb.equal(root.get("rentalStatus"), RentalStatus.valueOf(status.toUpperCase())));
+
+            // status filter (defensive against bad enum values)
+            if (status != null && !status.isBlank()) {
+                try {
+                    preds.add(cb.equal(root.get("rentalStatus"),
+                            RentalStatus.valueOf(status.trim().toUpperCase())));
+                } catch (IllegalArgumentException ignore) {
+                    // invalid status -> force empty result
+                    preds.add(cb.disjunction()); // always FALSE
+                }
             }
+
+            // userId filter
             if (userId != null) {
                 preds.add(cb.equal(root.get("user").get("id"), userId));
             }
+
+            // userName filter: case-insensitive, matches first, last, or "first last"
+            if (userName != null && !userName.isBlank()) {
+                String q = "%" + userName.trim().toLowerCase() + "%";
+                Join<RentalOrder, ?> userJoin = root.join("user", JoinType.LEFT);
+
+                // COALESCE to avoid null issues with lower/concat/like
+                Expression<String> fn = cb.lower(
+                        cb.coalesce(userJoin.get("firstName"), cb.literal("")));
+                Expression<String> ln = cb.lower(
+                        cb.coalesce(userJoin.get("lastName"), cb.literal("")));
+                Expression<String> full = cb.concat(cb.concat(fn, cb.literal(" ")), ln);
+
+                preds.add(cb.or(
+                        cb.like(fn, q),
+                        cb.like(ln, q),
+                        cb.like(full, q)
+                ));
+            }
+
+            // date filters on items (LEFT join since not all orders may have items yet)
             Join<RentalOrder, RentalOrderItem> itemsJoin = root.join("rentalOrderItems", JoinType.LEFT);
             if (rentalDate != null) {
                 preds.add(cb.greaterThanOrEqualTo(itemsJoin.get("rentalDate"), rentalDate));
@@ -1104,50 +1178,178 @@ public class RentalServiceImpl implements RentalService {
             if (returnDate != null) {
                 preds.add(cb.lessThanOrEqualTo(itemsJoin.get("returnDate"), returnDate));
             }
-            query.distinct(true);
-            return cb.and(preds.toArray(new Predicate[0]));
+
+            query.distinct(true); // avoid duplicates due to join
+            return preds.isEmpty() ? cb.conjunction() : cb.and(preds.toArray(new Predicate[0]));
         };
+
         Page<RentalOrder> pageRes = rentalOrderRepo.findAll(spec, pageable);
+
         Map<String, Object> resp = new HashMap<>();
         resp.put("orders", pageRes.getContent().stream().map(this::mapEntityToDto).collect(Collectors.toList()));
         resp.put("currentPage", pageRes.getNumber());
         resp.put("totalItems", pageRes.getTotalElements());
         resp.put("totalPages", pageRes.getTotalPages());
+
         return ResponseBuilder.build(HttpStatus.OK, "Orders retrieved successfully", resp);
     }
 
+    
+//    @Override
+//    @Transactional
+//    public ResponseEntity<SuccessResponse> collectBalanceAtPickup(Long orderId, Long itemId) {
+//        RentalOrder order = rentalOrderRepo.findById(orderId)
+//                .orElseThrow(() -> new RentalOrderNotFoundException("Rental Order Not Found"));
+//
+//        List<RentalOrderItem> list = itemsOf(orderId, itemId);
+//        if (list.size() != 1) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid item reference.", null);
+//        }
+//        RentalOrderItem it = list.get(0);
+//
+//        if (it.getDeliveryOption() != DeliveryOption.STORE_PICKUP) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Not a STORE_PICKUP item.", null);
+//        }
+//        if (it.getItemStatus() != RentalStatus.PENDING_STORE_PICKUP) {
+//            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item is in PENDING_STORE_PICKUP state.", null);
+//        }
+//
+//        if (!Boolean.TRUE.equals(order.getCardOnFileConsent())) {
+//            return ResponseBuilder.build(
+//                    HttpStatus.OK,
+//                    "Nothing left to pay (no card on file; full store-pickup amount collected at checkout).",
+//                    Map.of("amountCharged", 0)
+//            );		
+//        }
+//
+//        BigDecimal deposit = Optional.ofNullable(it.getSecurityDeposit()).orElse(BigDecimal.ZERO);
+//        BigDecimal outstanding = it.getRentalPrice().subtract(deposit).setScale(2, RoundingMode.HALF_UP);
+//
+//        if (outstanding.compareTo(BigDecimal.ZERO) <= 0) {
+//            return ResponseBuilder.build(HttpStatus.OK, "Nothing left to pay.", Map.of("amountCharged", 0));
+//        }
+//
+//        String pmId = order.getStripePaymentMethodId();
+//        String customerId = order.getStripeCustomerId();
+//        if (pmId == null || pmId.isBlank() || customerId == null || customerId.isBlank()) {
+//            return ResponseBuilder.build(
+//                    HttpStatus.BAD_REQUEST,
+//                    "No saved card on file. Please add a card or set a default card to proceed.",
+//                    null
+//            );
+//        }
+//
+//        Stripe.apiKey = stripeSecretKey;
+//        try {
+//            long amountInCents = outstanding
+//                    .multiply(BigDecimal.valueOf(100))
+//                    .setScale(0, RoundingMode.HALF_UP)
+//                    .longValueExact();
+//
+//            PaymentIntentCreateParams params =
+//                    PaymentIntentCreateParams.builder()
+//                            .setAmount(amountInCents)
+//                            .setCurrency("usd")
+//                            .setCustomer(customerId)
+//                            .setPaymentMethod(pmId)
+//                            .setConfirm(true)
+//                            .setOffSession(true)
+//                            .setDescription("Store-pickup balance at pickup")
+//                            .putMetadata("orderId", String.valueOf(order.getId()))
+//                            .putMetadata("orderItemId", String.valueOf(it.getId()))
+//                            .build();
+//
+//            PaymentIntent pi = PaymentIntent.create(params);
+//
+//            if (!"succeeded".equals(pi.getStatus())) {
+//                return ResponseBuilder.build(
+//                        HttpStatus.PAYMENT_REQUIRED,
+//                        "Card charge did not succeed.",
+//                        Map.of(
+//                                "stripeStatus", pi.getStatus(),
+//                                "paymentIntentId", pi.getId()
+//                        )
+//                );
+//            }
+//
+//            order.setPaymentMethod(PaymentMethod.CARD_ON_FILE);
+//            rentalOrderRepo.save(order);
+//
+//            return ResponseBuilder.build(
+//                    HttpStatus.OK,
+//                    "Balance collected successfully for the item.",
+//                    Map.of(
+//                            "amountCharged", outstanding,
+//                            "paymentIntentId", pi.getId()
+//                    )
+//            );
+//
+//        } catch (StripeException ex) {
+//            log.error("Stripe charge failed: {}", ex.getMessage(), ex);
+//            return ResponseBuilder.build(
+//                    HttpStatus.INTERNAL_SERVER_ERROR,
+//                    "Stripe error while charging the saved card.",
+//                    ex.getMessage()
+//            );
+//        } catch (Exception ex) {
+//            log.error("Unexpected error during Stripe charge: {}", ex.getMessage(), ex);
+//            return ResponseBuilder.build(
+//                    HttpStatus.INTERNAL_SERVER_ERROR,
+//                    "Unexpected error while charging the saved card.",
+//                    ex.getMessage()
+//            );
+//        }
+//    }
+    
+    
     @Override
     @Transactional
     public ResponseEntity<SuccessResponse> collectBalanceAtPickup(Long orderId, Long itemId) {
         RentalOrder order = rentalOrderRepo.findById(orderId)
                 .orElseThrow(() -> new RentalOrderNotFoundException("Rental Order Not Found"));
 
+        // --- Start: Build base response data upfront ---
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("orderId", orderId);
+        responseData.put("itemId", itemId);
+
+        User user = order.getUser();
+        if (user != null) {
+            String fullName = (user.getFirstName() + " " + user.getLastName()).trim();
+            if (!fullName.isBlank()) {
+                responseData.put("userFullName", fullName);
+            }
+        }
+        // --- End: Build base response data upfront ---
+
         List<RentalOrderItem> list = itemsOf(orderId, itemId);
         if (list.size() != 1) {
-            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid item reference.", null);
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid item reference.", responseData);
         }
         RentalOrderItem it = list.get(0);
 
         if (it.getDeliveryOption() != DeliveryOption.STORE_PICKUP) {
-            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Not a STORE_PICKUP item.", null);
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Not a STORE_PICKUP item.", responseData);
         }
         if (it.getItemStatus() != RentalStatus.PENDING_STORE_PICKUP) {
-            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item is in PENDING_STORE_PICKUP state.", null);
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item is not in PENDING_STORE_PICKUP state.", responseData);
         }
 
         if (!Boolean.TRUE.equals(order.getCardOnFileConsent())) {
+            responseData.put("amountCharged", 0);
             return ResponseBuilder.build(
                     HttpStatus.OK,
                     "Nothing left to pay (no card on file; full store-pickup amount collected at checkout).",
-                    Map.of("amountCharged", 0)
-            );		
+                    responseData
+            );
         }
 
         BigDecimal deposit = Optional.ofNullable(it.getSecurityDeposit()).orElse(BigDecimal.ZERO);
         BigDecimal outstanding = it.getRentalPrice().subtract(deposit).setScale(2, RoundingMode.HALF_UP);
 
         if (outstanding.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseBuilder.build(HttpStatus.OK, "Nothing left to pay.", Map.of("amountCharged", 0));
+            responseData.put("amountCharged", 0);
+            return ResponseBuilder.build(HttpStatus.OK, "Nothing left to pay.", responseData);
         }
 
         String pmId = order.getStripePaymentMethodId();
@@ -1156,7 +1358,7 @@ public class RentalServiceImpl implements RentalService {
             return ResponseBuilder.build(
                     HttpStatus.BAD_REQUEST,
                     "No saved card on file. Please add a card or set a default card to proceed.",
-                    null
+                    responseData
             );
         }
 
@@ -1182,27 +1384,25 @@ public class RentalServiceImpl implements RentalService {
 
             PaymentIntent pi = PaymentIntent.create(params);
 
+            responseData.put("paymentIntentId", pi.getId());
+
             if (!"succeeded".equals(pi.getStatus())) {
+                responseData.put("stripeStatus", pi.getStatus());
                 return ResponseBuilder.build(
                         HttpStatus.PAYMENT_REQUIRED,
                         "Card charge did not succeed.",
-                        Map.of(
-                                "stripeStatus", pi.getStatus(),
-                                "paymentIntentId", pi.getId()
-                        )
+                        responseData
                 );
             }
 
             order.setPaymentMethod(PaymentMethod.CARD_ON_FILE);
             rentalOrderRepo.save(order);
 
+            responseData.put("amountCharged", outstanding);
             return ResponseBuilder.build(
                     HttpStatus.OK,
                     "Balance collected successfully for the item.",
-                    Map.of(
-                            "amountCharged", outstanding,
-                            "paymentIntentId", pi.getId()
-                    )
+                    responseData
             );
 
         } catch (StripeException ex) {
@@ -1355,6 +1555,15 @@ public class RentalServiceImpl implements RentalService {
     private RentalOrderDTO mapEntityToDto(RentalOrder ro) {
         RentalOrderDTO dto = new RentalOrderDTO();
         dto.setId(ro.getId());
+        
+        if (ro.getUser() != null) {
+            String fn = ro.getUser().getFirstName();
+            String ln = ro.getUser().getLastName();
+            dto.setUserFirstName(fn);
+            dto.setUserLastName(ln);
+            dto.setUserFullName(joinNames(fn, ln)); // "First Last" or null if both missing
+        }
+        
         dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
         dto.setTotalCost(ro.getTotalCost());
         dto.setDeliveryStatus(ro.getRentalStatus());
@@ -1437,6 +1646,14 @@ public class RentalServiceImpl implements RentalService {
         return dto;
     }
 
+    
+    private static String joinNames(String first, String last) {
+        String f = first == null ? "" : first.trim();
+        String l = last == null ? "" : last.trim();
+        String full = (f + " " + l).trim();
+        return full.isEmpty() ? null : full;
+    }
+    
     @Override
     public ResponseEntity<SuccessResponse> getItemByBarcode(String code) {
         return findByAnyBarcode(code)

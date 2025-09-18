@@ -27,7 +27,7 @@ public interface UserService {
     
     
     
-    public ResponseEntity<SuccessResponse> resendEmailChangeVerification(User user);
+//    public ResponseEntity<SuccessResponse> resendEmailChangeVerification(User user);
 
 
 }

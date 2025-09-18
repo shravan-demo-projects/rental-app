@@ -60,12 +60,18 @@ public class ProofUiController {
             """.formatted(rows, images);
         }
 
+//        String inner = """
+//            <h2 class="title">%s %s</h2>
+//            <p>%s</p>
+//            %s
+//            <p class="footer"><a href="/scan">Done</a></p>
+//        """.formatted(face, esc(title), msg, thumbs);
+        
         String inner = """
-            <h2 class="title">%s %s</h2>
-            <p>%s</p>
-            %s
-            <p class="footer"><a href="/scan">Done</a></p>
-        """.formatted(face, esc(title), msg, thumbs);
+                <h2 class="title">%s %s</h2>
+                <p>%s</p>
+                %s
+            """.formatted(face, esc(title), msg, thumbs);
 
         return shell(title, inner);
     }
@@ -106,39 +112,77 @@ public class ProofUiController {
     private static String esc(String s){
         return s==null?"":s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
     }
-
+    
+ // ...existing code...
     private static String shell(String title, String inner){
-        return """
-<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title>
-<style>
- :root{
-   --bg:#0b0f19; --card:#111827; --muted:#9aa4b2; --border:#1f2937; --ink:#e6e6e6; --ink-soft:#cfd6df; --brand:#2563eb; --brand-soft:#93c5fd;
- }
- *{box-sizing:border-box}
- body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
- main{margin:auto;max-width:720px;padding:24px}
- .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
- .title{margin:0 0 8px 0}
- .muted{color:var(--muted);margin:6px 0 16px}
- a{color:var(--brand-soft);text-decoration:none}
- a:hover{text-decoration:underline}
- button{background:var(--brand);color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
- .summary{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
- .row{display:grid;grid-template-columns:140px 1fr;gap:10px;background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
- .k{color:var(--ink-soft)}
- .v{font-weight:600}
- .footer{margin-top:16px}
- .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
- .thumb{background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
- .thumb img{width:100%;height:auto;border-radius:8px;display:block}
- .thumb figcaption{color:var(--ink-soft);font-size:.9rem;margin-top:6px;text-align:center}
- @media (min-width:640px){ .summary{grid-template-columns:1fr 1fr} .grid{grid-template-columns:1fr 1fr} }
-</style></head>
-<body><main><div class="card">%s</div></main></body></html>
-""".formatted(esc(title), inner);
+        String tpl = """
+    <!doctype html><html lang="en"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${TITLE}</title>
+    <style>
+     :root{
+       --bg:#0b0f19; --card:#111827; --muted:#9aa4b2; --border:#1f2937; --ink:#e6e6e6; --ink-soft:#cfd6df; --brand:#2563eb; --brand-soft:#93c5fd;
+     }
+     *{box-sizing:border-box}
+     body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+     main{margin:auto;max-width:720px;padding:24px}
+     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+     .title{margin:0 0 8px 0}
+     .muted{color:var(--muted);margin:6px 0 16px}
+     a{color:var(--brand-soft);text-decoration:none}
+     a:hover{text-decoration:underline}
+     button{background:var(--brand);color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+     button:focus{outline:2px solid var(--brand-soft)}
+     .summary{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+     .row{display:grid;grid-template-columns:140px 1fr;gap:10px;background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
+     .k{color:var(--ink-soft)}
+     .v{font-weight:600}
+     .footer{margin-top:16px}
+     .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+     .thumb{background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
+     .thumb img{width:100%;height:auto;border-radius:8px;display:block}
+     .thumb figcaption{color:var(--ink-soft);font-size:.9rem;margin-top:6px;text-align:center}
+     @media (min-width:640px){ .summary{grid-template-columns:1fr 1fr} .grid{grid-template-columns:1fr 1fr} }
+    </style></head>
+    <body><main><div class="card">${CONTENT}</div></main></body></html>
+    """;
+        return tpl.replace("${TITLE}", esc(title))
+                  .replace("${CONTENT}", inner);
     }
+    // ...existing code...
+
+//    private static String shell(String title, String inner){
+//        return """
+//<!doctype html><html lang="en"><head>
+//<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+//<title>%s</title>
+//<style>
+// :root{
+//   --bg:#0b0f19; --card:#111827; --muted:#9aa4b2; --border:#1f2937; --ink:#e6e6e6; --ink-soft:#cfd6df; --brand:#2563eb; --brand-soft:#93c5fd;
+// }
+// *{box-sizing:border-box}
+// body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+// main{margin:auto;max-width:720px;padding:24px}
+// .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+// .title{margin:0 0 8px 0}
+// .muted{color:var(--muted);margin:6px 0 16px}
+// a{color:var(--brand-soft);text-decoration:none}
+// a:hover{text-decoration:underline}
+// button{background:var(--brand);color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+// .summary{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+// .row{display:grid;grid-template-columns:140px 1fr;gap:10px;background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
+// .k{color:var(--ink-soft)}
+// .v{font-weight:600}
+// .footer{margin-top:16px}
+// .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+// .thumb{background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px}
+// .thumb img{width:100%;height:auto;border-radius:8px;display:block}
+// .thumb figcaption{color:var(--ink-soft);font-size:.9rem;margin-top:6px;text-align:center}
+// @media (min-width:640px){ .summary{grid-template-columns:1fr 1fr} .grid{grid-template-columns:1fr 1fr} }
+//</style></head>
+//<body><main><div class="card">%s</div></main></body></html>
+//""".formatted(esc(title), inner);
+//    }
 }
 
 

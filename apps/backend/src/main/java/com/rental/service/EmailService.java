@@ -44,7 +44,10 @@ public class EmailService {
 
     @Value("${customer.orders.email}")
     private String customerOrdersEmail;
-
+    
+    @Value("${app.public-base-url}")
+    private String appBaseUrl;
+    
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.US);
     
@@ -719,12 +722,24 @@ public class EmailService {
             e.printStackTrace();
         }
     }
+//    private String generateFrontendLink(Set<Role> roles) {
+//        if (roles != null && roles.contains(Role.ADMIN)) {
+//            return adminFrontendUrl;
+//        }
+//        return userFrontendUrl;
+//    }
+    
     private String generateFrontendLink(Set<Role> roles) {
-        if (roles != null && roles.contains(Role.ADMIN)) {
-            return adminFrontendUrl;
+        try {
+            boolean isAdmin = roles != null && roles.stream()
+                .anyMatch(r -> r != null && "ADMIN".equalsIgnoreCase(
+                    r.getName() != null ? r.getName().trim() : null));
+            return isAdmin ? adminFrontendUrl : userFrontendUrl;
+        } catch (Exception e) {
+            return userFrontendUrl; // safe fallback
         }
-        return userFrontendUrl;
     }
+
 
     private static String th(String text) {
         return "<th style=\"border:1px solid #e2e8f0;padding:8px;text-align:left;\">" + esc(text) + "</th>";
@@ -878,7 +893,20 @@ public class EmailService {
                          : v.setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static String esc(String s) { return s == null ? "" : s; }
+//    private static String esc(String s) { return s == null ? "" : s; }
+    
+    private static String esc(String s) {
+        if (s == null) return "";
+        return s.replace("&","&amp;")
+                .replace("<","&lt;")
+                .replace(">","&gt;")
+                .replace("\"","&quot;")
+                .replace("'","&#39;");
+    }
+
+    
+    
+    
     private static String safe(String s) { return s == null ? "" : s; }
 
     private static Object val(Map<String, Object> m, String... keys) {
@@ -942,11 +970,18 @@ public class EmailService {
         return Math.max((int) Math.ceil(days / 7.0), 1);
     }
 
-    private static String ensureAbsoluteUrl(String url) {
+//    private static String ensureAbsoluteUrl(String url) {
+//        if (url == null || url.isBlank()) return "";
+//        String u = url.trim();
+//        if (u.startsWith("http://") || u.startsWith("https://")) return u;
+//        return "http://localhost:8080/" + u.replaceFirst("^/+", "");
+//    }
+    
+    private String ensureAbsoluteUrl(String url) {
         if (url == null || url.isBlank()) return "";
         String u = url.trim();
         if (u.startsWith("http://") || u.startsWith("https://")) return u;
-        return "http://localhost:8080/" + u.replaceFirst("^/+", "");
+        return appBaseUrl.replaceAll("/+$","") + "/" + u.replaceFirst("^/+", "");
     }
 
     private static String toDeliveryLabel(String v) {

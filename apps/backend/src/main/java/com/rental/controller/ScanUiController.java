@@ -1,46 +1,46 @@
-package com.rental.controller;
-
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
-
-@RestController
-@RequestMapping("/scan")
-public class ScanUiController {
-	
-    @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
-    public String home() {
-        return shell("Scan", """
-                <h2>Scan Portal</h2>
-                <p>Use the printed barcodes on your pick-list or the customer’s email. When scanned on a phone,
-                the link will open here and the status will update automatically.</p>
-                <ul>
-                  <li><code>/scan/dispatch/{itemId}</code> – mark item Out for Delivery + issues Return barcode</li>
-                  <li><code>/scan/pickup/{itemId}</code> – mark item Picked Up (store)</li>
-                  <li><code>/scan/return/{itemId}</code> – mark item Returned &amp; Closed</li>
-                  <li><code>/scan/proof/{itemId}</code> – upload delivery proof (photo/signature)</li>
-                </ul>
-                """);
-    }
-    private static String esc(String s){
-        return s==null?"":s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
-    }
-    private static String shell(String title, String inner){
-        return """
-<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%s</title>
-<style>
- body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background:#0b0f19;color:#e6e6e6;display:flex;min-height:100vh}
- main{margin:auto;max-width:720px;padding:24px}
- .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px}
- a{color:#93c5fd}
- button{background:#2563eb;color:white;border:0;border-radius:10px;padding:10px 16px}
- input,select{padding:8px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e6e6e6}
-</style></head>
-<body><main><div class="card">%s</div></main></body></html>
-""".formatted(esc(title), inner);
-    }
-}
+//package com.rental.controller;
+//
+//import org.springframework.http.MediaType;
+//import org.springframework.web.bind.annotation.*;
+//
+//@RestController
+//@RequestMapping("/scan")
+//public class ScanUiController {
+//	
+//    @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
+//    public String home() {
+//        return shell("Scan", """
+//                <h2>Scan Portal</h2>
+//                <p>Use the printed barcodes on your pick-list or the customer’s email. When scanned on a phone,
+//                the link will open here and the status will update automatically.</p>
+//                <ul>
+//                  <li><code>/scan/dispatch/{itemId}</code> – mark item Out for Delivery + issues Return barcode</li>
+//                  <li><code>/scan/pickup/{itemId}</code> – mark item Picked Up (store)</li>
+//                  <li><code>/scan/return/{itemId}</code> – mark item Returned &amp; Closed</li>
+//                  <li><code>/scan/proof/{itemId}</code> – upload delivery proof (photo/signature)</li>
+//                </ul>
+//                """);
+//    }
+//    private static String esc(String s){
+//        return s==null?"":s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;");
+//    }
+//    private static String shell(String title, String inner){
+//        return """
+//<!doctype html><html lang="en"><head>
+//<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+//<title>%s</title>
+//<style>
+// body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;background:#0b0f19;color:#e6e6e6;display:flex;min-height:100vh}
+// main{margin:auto;max-width:720px;padding:24px}
+// .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:18px}
+// a{color:#93c5fd}
+// button{background:#2563eb;color:white;border:0;border-radius:10px;padding:10px 16px}
+// input,select{padding:8px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e6e6e6}
+//</style></head>
+//<body><main><div class="card">%s</div></main></body></html>
+//""".formatted(esc(title), inner);
+//    }
+//}
 
 
 //=================================================

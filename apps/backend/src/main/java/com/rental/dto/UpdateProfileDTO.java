@@ -13,6 +13,17 @@ public class UpdateProfileDTO {
 
 	    @Email(message = "Please provide a valid email")
 	    private String email;
+	    
+	    
+
+		public UpdateProfileDTO(@NotBlank(message = "First name is required") String firstName,
+				@NotBlank(message = "Last name is required") String lastName,
+				@Email(message = "Please provide a valid email") String email) {
+			super();
+			this.firstName = firstName;
+			this.lastName = lastName;
+			this.email = email;
+		}
 
 		public String getFirstName() {
 			return firstName;

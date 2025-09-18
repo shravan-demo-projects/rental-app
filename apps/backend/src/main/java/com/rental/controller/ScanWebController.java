@@ -28,6 +28,21 @@ public class ScanWebController {
         ResponseEntity<SuccessResponse> resp = rentalService.scanStorePickupByCode(req);
         return htmlFrom(resp, "Store Pickup", "pickup");
     }
+    
+ // ...existing code...
+    @GetMapping(value = "/proof/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
+    public String showProofForm(@PathVariable Long itemId) {
+        return shell("Upload Proof", """
+            <h2 class="title">Delivery Proof</h2>
+            <p class="muted">Attach a photo and optional signature, then submit.</p>
+            <form action="/scan/proof/%s" method="post" enctype="multipart/form-data">
+              <div class="row"><div class="k">Photo</div><div class="v"><input type="file" name="photo" accept="image/*" required></div></div>
+              <div class="row"><div class="k">Signature</div><div class="v"><input type="file" name="signature" accept="image/*"></div></div>
+              <div style="margin-top:12px"><button type="submit">Upload</button></div>
+            </form>
+        """.formatted(itemId));
+    }
+// ...existing code...
 
     @GetMapping(value = "/return/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
     public String ret(@PathVariable Long itemId) {

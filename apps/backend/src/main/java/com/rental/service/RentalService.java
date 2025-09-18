@@ -29,11 +29,15 @@ public interface RentalService {
 
     ResponseEntity<SuccessResponse> getRentalOrdersByUser(Long userId);
 
-    ResponseEntity<SuccessResponse> getAllRentalOrders(
+//    ResponseEntity<SuccessResponse> getAllRentalOrders(
+//            int page, int size, String sortBy, String direction,
+//            String status, Long userId,
+//            LocalDate rentalDate, LocalDate returnDate
+//    );
+    public ResponseEntity<SuccessResponse> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
-            String status, Long userId,
-            LocalDate rentalDate, LocalDate returnDate
-    );
+            String status, Long userId, String userName,
+            LocalDate rentalDate, LocalDate returnDate);
 
     ResponseEntity<SuccessResponse> collectBalanceAtPickup(Long orderId, Long itemId);
 

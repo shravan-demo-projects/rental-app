@@ -12,4 +12,5 @@ public interface AuthService {
     ResponseEntity<?> sendResetLink(String email);
     ResponseEntity<?> resetPassword(String token, String newPassword);
     ResponseEntity<?> verifyUpdatedEmail(String token);
+    ResponseEntity<?> resendVerification(String email);
 }

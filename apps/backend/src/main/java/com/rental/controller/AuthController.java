@@ -43,4 +43,9 @@ public class AuthController {
     public ResponseEntity<?> verifyUpdatedEmail(@RequestParam String token) {
         return authService.verifyUpdatedEmail(token);
     }
+    
+    @PostMapping("/resend-verification")
+    public ResponseEntity<?> resendVerification(@RequestParam String email){
+        return authService.resendVerification(email);
+    }
 }

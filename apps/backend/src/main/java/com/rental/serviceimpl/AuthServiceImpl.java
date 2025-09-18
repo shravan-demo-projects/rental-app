@@ -17,6 +17,8 @@ import com.rental.service.AuthService;
 import com.rental.service.EmailService;
 import com.rental.service.JwtService;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -46,6 +48,8 @@ public class AuthServiceImpl implements AuthService {
 
     @Value("${admin.email.domain}")
     private String adminEmails;
+    
+    private static final Logger logger= LoggerFactory.getLogger(AuthServiceImpl.class);
 
     @Override
     public ResponseEntity<?> signup(SignupDto dto) {
@@ -225,6 +229,63 @@ public class AuthServiceImpl implements AuthService {
         tokenRepo.delete(vt);
 
         return ResponseBuilder.build(HttpStatus.OK, "Email updated and verified", null);
+    }
+    
+    @Override
+    public ResponseEntity<?> resendVerification(String email) {
+
+        Optional<User> optionalUser = userRepo.findByEmail(email);
+
+        //If user doesn't exist
+        if(optionalUser.isEmpty()) {
+            return ResponseBuilder.build(
+                    HttpStatus.NOT_FOUND,
+                    "Email doesn't exist. Please register.",
+                    null
+            );
+        }
+
+        //If Existing User
+        User user = optionalUser.get();
+        //If already verified → return 400.
+        if(user.isVerified()) {
+            return ResponseBuilder.build(
+                    HttpStatus.BAD_REQUEST,
+                    "Email is already verified.",
+                    null
+            );
+        }
+
+        // Delete existing verification tokens for the user
+        tokenRepo.deleteByUserId(user.getId());
+
+        //create a new token
+        String token = UUID.randomUUID().toString();
+        VerificationToken verificationToken = new VerificationToken();
+        verificationToken.setToken(token);
+        verificationToken.setUser(user);
+        verificationToken.setExpiryDate(LocalDateTime.now().plusMinutes(5)); //expiry policy 10 Minutes
+        tokenRepo.save(verificationToken);
+
+        // Send verification email
+        try {
+            emailService.sendVerificationEmail(email, token, user.getRoles());
+        } catch (Exception e) {
+            // In case of any exception, deleting the token from the DB, to not cause the 500 Internal server (Database access error) as Duplicate entry
+            tokenRepo.deleteByUserId(user.getId());
+            logger.error("Failed to send verification email to: {}",user.getEmail(), e);
+            return ResponseBuilder.build(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Verification email sending failed for "+email+".",
+                    null
+            );
+        }
+
+        return ResponseBuilder.build(
+                HttpStatus.OK,
+                "Verification link has been resent to "+email+".",
+                null
+        );
     }
 }
 

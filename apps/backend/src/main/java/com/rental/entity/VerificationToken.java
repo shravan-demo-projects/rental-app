@@ -33,6 +33,12 @@ public class VerificationToken {
     
     @Column(name = "new_email")
     private String newEmail;
+    
+    @Column(name = "first_name")
+    private String firstName;
+    
+    @Column(name = "last_name")
+    private String lastName;
 
 	public Long getId() {
 		return id;
@@ -72,6 +78,22 @@ public class VerificationToken {
 
 	public void setNewEmail(String newEmail) {
 		this.newEmail = newEmail;
-	}	
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
 }
 

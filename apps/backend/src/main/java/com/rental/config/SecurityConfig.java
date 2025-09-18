@@ -45,8 +45,8 @@ public class SecurityConfig {
                 .requestMatchers("/product-images/**").permitAll()
                 .requestMatchers("/barcodes/**").permitAll()
                 .requestMatchers("/delivery-proofs/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/favicon.ico").permitAll()
-                .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
+//                .requestMatchers(HttpMethod.GET, "/favicon.ico").permitAll()
+//                .requestMatchers(HttpMethod.GET, "/static/**").permitAll()
 
                 // Simple health/demo
                 .requestMatchers(HttpMethod.GET, "/hello").permitAll()
@@ -57,6 +57,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,  "/auth/verify-token").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/resend-verification").permitAll()
 
                 // ---------------- Contact-Us ----------------
                 .requestMatchers(HttpMethod.POST,   "/contact-us").hasAuthority("ADMIN")
@@ -160,6 +161,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,  "/r/go/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/r/proof").permitAll()
                 .requestMatchers(HttpMethod.GET,  "/rentals/scan/**").permitAll()
+                
+                .requestMatchers("/scan", "/scan/**").permitAll()
+
 
                 .requestMatchers(HttpMethod.POST, "/rentals/scan/store-pickup").permitAll()
                 .requestMatchers(HttpMethod.POST, "/rentals/scan/dispatch").permitAll()
@@ -182,7 +186,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/rentals/items/{itemId}/dispatch-barcode.png").permitAll()
                 .requestMatchers(HttpMethod.GET, "/rentals/items/{itemId}/pickup-barcode.png").permitAll()
                 .requestMatchers(HttpMethod.GET, "/rentals/items/{itemId}/return-barcode.png").permitAll()
-                .requestMatchers(HttpMethod.GET, "/rentals/items/{itemId}/proof-barcode.png").permitAll()
+                .requestMatchers(HttpMethod.POST, "/rentals/items/{itemId}/proof-barcode.png").permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/rentals/items/*/proof-barcode.png").permitAll()
+                .requestMatchers(HttpMethod.GET,  "/rentals/items/*/proof-barcode.png").permitAll()
 
                 // ---------------- Payment ----------------
                 .requestMatchers(HttpMethod.POST, "/api/payment/create-checkout-session").hasAuthority("USER")

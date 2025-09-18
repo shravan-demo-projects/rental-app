@@ -58,6 +58,19 @@ public class RentalController {
     	 return rentalService.getRentalItemByOrderAndItem(orderId,itemId);
    }
 
+//    @GetMapping("/getallorders")
+//    public ResponseEntity<SuccessResponse> getAllRentalOrders(
+//            @RequestParam(defaultValue = "0") int page,
+//            @RequestParam(defaultValue = "10") int size,
+//            @RequestParam(defaultValue = "id") String sortBy,
+//            @RequestParam(defaultValue = "asc") String direction,
+//            @RequestParam(required = false) String status,
+//            @RequestParam(required = false) Long userId,
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate rentalDate,
+//            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate returnDate) {
+//        return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId, rentalDate, returnDate);
+//    }
+    
     @GetMapping("/getallorders")
     public ResponseEntity<SuccessResponse> getAllRentalOrders(
             @RequestParam(defaultValue = "0") int page,
@@ -66,9 +79,10 @@ public class RentalController {
             @RequestParam(defaultValue = "asc") String direction,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String userName,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate rentalDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate returnDate) {
-        return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId, rentalDate, returnDate);
+        return rentalService.getAllRentalOrders(page, size, sortBy, direction, status, userId,userName, rentalDate, returnDate);
     }
 
     @PutMapping("/{orderId}/items/{itemId}/cancel")
@@ -147,7 +161,24 @@ public class RentalController {
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
     }
 
-    @GetMapping(value = "/items/{itemId}/proof-barcode.png", produces = MediaType.IMAGE_PNG_VALUE)
+//    @PostMapping(value = "/items/{itemId}/proof-barcode.png", produces = MediaType.IMAGE_PNG_VALUE)
+//    public ResponseEntity<byte[]> proofBarcode(@PathVariable Long itemId,
+//                                               @RequestParam(defaultValue = "1400") int sizeIgnored,
+//                                               HttpServletRequest req) {
+//        rentalOrderItemRepo.findById(itemId)
+//                .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
+//        String base = effectiveBase(req);
+//        String url  = base + "/scan/proof/" + itemId;
+//        byte[] png  = code128WithHriPng(url);
+//        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
+//    }
+    
+ // ...existing code...
+    @RequestMapping(
+        value = "/items/{itemId}/proof-barcode.png",
+        method = { RequestMethod.GET, RequestMethod.POST },
+        produces = MediaType.IMAGE_PNG_VALUE
+    )
     public ResponseEntity<byte[]> proofBarcode(@PathVariable Long itemId,
                                                @RequestParam(defaultValue = "1400") int sizeIgnored,
                                                HttpServletRequest req) {
@@ -158,6 +189,7 @@ public class RentalController {
         byte[] png  = code128WithHriPng(url);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
     }
+// ...existing code...
 
     private byte[] code128WithHriPng(String longUrl) {
         String hri = (longUrl.length() <= 72)

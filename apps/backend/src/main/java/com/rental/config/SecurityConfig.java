@@ -178,7 +178,7 @@ public class SecurityConfig {
                 // Rentals (items actions)
                 .requestMatchers(HttpMethod.PUT,  "/rentals/{orderId}/items/{itemId}/cancel").hasAuthority("USER")
                 .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/items/{itemId}/extend").hasAuthority("USER")
-                .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/items/{itemId}/collect-balance").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/items/{itemId}/collect-balance").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/rentals/items/{itemId}").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/rentals/{orderId}/items/{itemId}").hasAuthority("ADMIN")
 

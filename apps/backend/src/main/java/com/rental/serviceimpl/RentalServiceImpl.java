@@ -1567,7 +1567,7 @@ public class RentalServiceImpl implements RentalService {
         }
         
         dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
-        dto.setUserFullName(ro.getUser() != null ? ro.getUserFullName() : null);
+//        dto.setUserFullName(ro.getUser() != null ? ro.getUserFullName() : null);
         dto.setTotalCost(ro.getTotalCost());
         dto.setDeliveryStatus(ro.getRentalStatus());
         dto.setAmountPaidAtCheckout(ro.getAmountPaidAtCheckout());

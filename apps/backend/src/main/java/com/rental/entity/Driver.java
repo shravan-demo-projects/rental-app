@@ -46,8 +46,12 @@ public class Driver {
     @Column(nullable = false)
     private LicenseType licenseType;
 
+//    @Column(unique = true,nullable = false)
+//    private Long vehicleId;
+    
     @Column(unique = true,nullable = false)
-    private Long vehicleId;
+    private String vehicleId;
+
 
     @Column(nullable = false)
     private LocalDate joiningDate;
@@ -69,7 +73,7 @@ public class Driver {
     @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)
     private List<DriverUnavailability> driverUnavailabilities = new ArrayList<>();
-    
+
 	public Long getId() {
 		return id;
 	}
@@ -150,11 +154,11 @@ public class Driver {
 		this.licenseType = licenseType;
 	}
 
-	public Long getVehicleId() {
+	public String getVehicleId() {
 		return vehicleId;
 	}
 
-	public void setVehicleId(Long vehicleId) {
+	public void setVehicleId(String vehicleId) {
 		this.vehicleId = vehicleId;
 	}
 
@@ -189,4 +193,5 @@ public class Driver {
 	public void setDriverUnavailabilities(List<DriverUnavailability> driverUnavailabilities) {
 		this.driverUnavailabilities = driverUnavailabilities;
 	}
+    
 }

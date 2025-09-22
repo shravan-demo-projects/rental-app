@@ -149,7 +149,7 @@ public interface DriverRepository extends JpaRepository<Driver, Long>,
     Optional<Driver> findByPhoneNumber(String phoneNumber);
     Optional<Driver> findByEmail(String email);
     Optional<Driver> findByLicenseNumber(String licenseNumber);
-    Optional<Driver> findByVehicleId(Long vehicleId);
+    Optional<Driver> findByVehicleId(String vehicleId);
 
     /**
      * Used to check duplicates when creating/updating a driver.
@@ -157,7 +157,7 @@ public interface DriverRepository extends JpaRepository<Driver, Long>,
     List<Driver> findByPhoneNumberOrEmailOrLicenseNumberOrVehicleId(String phoneNumber,
                                                                      String email,
                                                                      String licenseNumber,
-                                                                     Long vehicleId);
+                                                                     String vehicleId);
 
     /* ------------ Lightweight loads to avoid MultipleBagFetchException ------------ */
 

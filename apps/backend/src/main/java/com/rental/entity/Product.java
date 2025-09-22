@@ -6,7 +6,9 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
-@Table(name = "product")
+@Table(name = "product", uniqueConstraints = {
+	    @UniqueConstraint(columnNames = "sku")
+	})
 public class Product {
 
     @Id
@@ -18,6 +20,8 @@ public class Product {
     private String description;
     private String brand;
     private String category;
+    
+    @Column(unique = true)
     private String sku;
 
     @ElementCollection

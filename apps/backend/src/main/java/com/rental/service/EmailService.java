@@ -29,6 +29,11 @@ public class EmailService {
 
     @Autowired
     private JavaMailSender mailSender;
+    
+    
+    @Value("${admin.email.domain}")
+    private String adminEmailCsv;
+
 
     @Value("${support.email}")
     private String supportEmail;
@@ -51,29 +56,63 @@ public class EmailService {
     private static final DateTimeFormatter DATE_FMT =
             DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.US);
     
+//    public void sendVerificationEmail(String to, String token, Set<Role> roles) {
+//        String link = generateFrontendLink(roles) + "/verify?token=" + token;
+//        String subject = "Email Verification - WheelAssist Rental";
+//        String htmlContent =
+//                "<p>Welcome to WheelAssist Rental!</p>" +
+//                "<p>To complete your registration, please verify your email address by clicking the link below:</p>" +
+//                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+//                "<p>If you did not create an account with us, please ignore this email.</p>" +
+//                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+//        sendHtmlEmail(to, subject, htmlContent);
+//    }
+
     public void sendVerificationEmail(String to, String token, Set<Role> roles) {
         String link = generateFrontendLink(roles) + "/verify?token=" + token;
         String subject = "Email Verification - WheelAssist Rental";
+
         String htmlContent =
                 "<p>Welcome to WheelAssist Rental!</p>" +
-                "<p>To complete your registration, please verify your email address by clicking the link below:</p>" +
-                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+                "<p>To complete your registration, please verify your email address by clicking the button below:</p>" +
+                "<p style=\"text-align:center;\">" +
+                "  <a href=\"" + link + "\" " +
+                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
+                "            color:#ffffff; background-color:#28a745; text-decoration:none; " +
+                "            border-radius:5px;\">" +
+                "     Verify Email" +
+                "  </a>" +
+                "</p>" +
                 "<p>If you did not create an account with us, please ignore this email.</p>" +
                 "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+
         sendHtmlEmail(to, subject, htmlContent);
     }
 
+    
     public void sendResetPasswordEmail(String to, String token, Set<Role> roles) {
         String link = generateFrontendLink(roles) + "/reset-password?token=" + token;
         String subject = "Password Reset Request - WheelAssist Rental";
         String htmlContent =
                 "<p>We received a request to reset your password for your WheelAssist Rental account.</p>" +
                 "<p>Reset your password using the link below:</p>" +
-                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+//                "<p><a href=\"" + link + "\">" + link + "</a></p>" +
+
+"<p>" +
+"<a href=\"" + link + "\" " +
+"style=\"display: inline-block; padding: 10px 20px; font-size: 16px; " +
+"color: #ffffff; background-color: #28a745; text-decoration: none; " +
+"border-radius: 5px; font-weight: bold;\">" +
+"Reset Password</a>" +
+"</p>"+
+
                 "<p>This link is valid for a limited time. If you did not request a password reset, please ignore this email.</p>" +
                 "<p>Thank you,<br>The WheelAssist Rental Team</p>";
         sendHtmlEmail(to, subject, htmlContent);
     }
+    
+  
+
 
     public void sendContactFormSubmissionToSupport(String name, String email, String subject, String messageBody) {
         String fullMessage =
@@ -85,6 +124,30 @@ public class EmailService {
         sendHtmlEmail(supportEmail, "New Contact Form Submission: " + esc(subject), fullMessage);
     }
 
+    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
+        String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
+        String subject = "Verify your new email address - WheelAssist Rental";
+
+        String htmlContent =
+                "<div style=\"font-family: Arial, sans-serif; color: #333; line-height: 1.6;\">" +
+                "  <h2 style=\"color:#007bff; text-align:center;\">Confirm Your New Email</h2>" +
+                "  <p style=\"text-align:center;\">You updated your email address for your WheelAssist Rental account. Please verify it using the button below:</p>" +
+                "  <div style=\"text-align:center; margin: 30px 0;\">" +
+                "    <a href=\"" + link + "\" " +
+                "       style=\"display:inline-block; padding: 12px 25px; font-size:16px; " +
+                "              color:#ffffff; background-color:#28a745; text-decoration:none; " +
+                "              border-radius:8px; font-weight:bold;\">" +
+                "       Verify New Email" +
+                "    </a>" +
+                "  </div>" +
+                "  <p style=\"text-align:center; font-size:14px; color:#666;\">If you didn't request this change, contact our support team immediately.</p>" +
+                "  <p style=\"text-align:center; margin-top:40px;\">Thank you,<br>The WheelAssist Rental Team</p>" +
+                "</div>";
+
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
+    
 //    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
 //        String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
 //        String subject = "Verify your new email address - WheelAssist Rental";
@@ -96,25 +159,60 @@ public class EmailService {
 //        sendHtmlEmail(to, subject, htmlContent);
 //    }
     
-    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
-        String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
-        String subject = "Verify your new email address - WheelAssist Rental";
+//    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
+//        String link = generateFrontendLink(roles) + "/verify-updated-email?token=" + token;
+//        String subject = "Verify your new email address - WheelAssist Rental";
+//
+//        String htmlContent =
+//                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the button below:</p>" +
+//                "<p style=\"text-align:center;\">" +
+//                "  <a href=\"" + link + "\" " +
+//                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
+//                "            color:#ffffff; background-color:#007bff; text-decoration:none; " +
+//                "            border-radius:5px;\">" +
+//                "     Verify Email" +
+//                "  </a>" +
+//                "</p>" +
+//                "<p>If you didn't request this change, contact our support team immediately.</p>" +
+//                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+//
+//        sendHtmlEmail(to, subject, htmlContent);
+//    }
+    
+//    public void sendEmailChangeVerification(String to, String token, Set<Role> roles) {
+//        // Decide portal by target email first (admin list), ignore caller's roles
+//        boolean isAdminEmail = false;
+//        if (to != null && adminEmailCsv != null && !adminEmailCsv.isBlank()) {
+//            String norm = to.trim().toLowerCase(Locale.ROOT);
+//            for (String e : adminEmailCsv.split("\\s*,\\s*")) {
+//                if (!e.isBlank() && norm.equals(e.trim().toLowerCase(Locale.ROOT))) {
+//                    isAdminEmail = true;
+//                    break;
+//                }
+//            }
+//        }
+//
+//        // If target email is in admin list -> admin portal, else user portal
+//        String base = isAdminEmail ? adminFrontendUrl : userFrontendUrl;
+//        String link = base + "/verify-updated-email?token=" + token;
+//        String subject = "Verify your new email address - WheelAssist Rental";
+//
+//        String htmlContent =
+//                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the button below:</p>" +
+//                "<p style=\"text-align:center;\">" +
+//                "  <a href=\"" + link + "\" " +
+//                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
+//                "            color:#ffffff; background-color:#007bff; text-decoration:none; " +
+//                "            border-radius:5px;\">" +
+//                "     Verify Email" +
+//                "  </a>" +
+//                "</p>" +
+//                "<p>If you didn't request this change, contact our support team immediately.</p>" +
+//                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+//
+//        sendHtmlEmail(to, subject, htmlContent);
+//    }
 
-        String htmlContent =
-                "<p>You updated your email address for your WheelAssist Rental account. Please verify it using the button below:</p>" +
-                "<p style=\"text-align:center;\">" +
-                "  <a href=\"" + link + "\" " +
-                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
-                "            color:#ffffff; background-color:#007bff; text-decoration:none; " +
-                "            border-radius:5px;\">" +
-                "     Verify Email" +
-                "  </a>" +
-                "</p>" +
-                "<p>If you didn't request this change, contact our support team immediately.</p>" +
-                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
-
-        sendHtmlEmail(to, subject, htmlContent);
-    }
 
     
     public void sendOrderConfirmationEmail(

@@ -48,7 +48,6 @@ public class StoreController {
         return ResponseBuilder.build(HttpStatus.OK, "Store updated successfully.", storeId);
     }
 
-
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> deleteStore(@PathVariable Long id) {

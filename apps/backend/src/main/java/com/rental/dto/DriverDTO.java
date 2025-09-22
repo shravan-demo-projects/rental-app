@@ -47,9 +47,18 @@ public class DriverDTO {
     @NotNull(message = "License type is required.")
     private LicenseType licenseType;
 
-    @Positive(message = "Vehicle ID must be a positive number.")
-    @NotNull(message = "Vehicle ID is required")
-    private Long vehicleId;
+//    @Positive(message = "Vehicle ID must be a positive number.")
+//    @NotNull(message = "Vehicle ID is required")
+//    private Long vehicleId;
+    
+    
+    @NotBlank(message = "Vehicle ID (VIN) is required")
+    @Size(min = 17, max = 17, message = "VIN must be exactly 17 characters long")
+    @Pattern(
+        regexp = "^[A-HJ-NPR-Z0-9]{17}$",
+        message = "VIN must contain only letters (A-H, J-N, P, R-Z) and numbers, no I, O, or Q"
+    )
+    private String vehicleId;
 
     @NotNull(message = "Joining date is required.")
     private LocalDate joiningDate;
@@ -143,11 +152,11 @@ public class DriverDTO {
 		this.licenseType = licenseType;
 	}
 
-	public Long getVehicleId() {
+	public String getVehicleId() {
 		return vehicleId;
 	}
 
-	public void setVehicleId(Long vehicleId) {
+	public void setVehicleId(String vehicleId) {
 		this.vehicleId = vehicleId;
 	}
 

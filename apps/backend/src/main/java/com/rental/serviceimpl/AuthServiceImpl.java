@@ -158,31 +158,68 @@ public class AuthServiceImpl implements AuthService {
         return ResponseBuilder.build(HttpStatus.OK, "Email verified successfully!", null);
     }
 
+//    @Override
+//    public ResponseEntity<?> sendResetLink(String email) {
+//        User user = userRepo.findByEmail(email)
+//                .orElseThrow(() -> new EmailNotFoundException("No user found with that email"));
+//
+//        if (!user.isVerified()) {
+//        	 ErrorResponse error = new ErrorResponse(
+//                     HttpStatus.BAD_REQUEST.value(),
+//                     HttpStatus.BAD_REQUEST.getReasonPhrase(),
+//                     "Email not verified. Cannot reset password."
+//                 );
+//                 return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+//        }
+//
+//        String token = UUID.randomUUID().toString();
+//        PasswordResetToken prt =new PasswordResetToken();
+//        prt.setToken(token);
+//        prt.setUser(user);
+//        prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
+//        
+//        resetTokenRepo.save(prt);
+//
+//        emailService.sendResetPasswordEmail(email, token, user.getRoles());
+//        return ResponseBuilder.build(HttpStatus.OK, "Reset password link sent", null);
+//    }
+    
     @Override
     public ResponseEntity<?> sendResetLink(String email) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new EmailNotFoundException("No user found with that email"));
 
         if (!user.isVerified()) {
-        	 ErrorResponse error = new ErrorResponse(
-                     HttpStatus.BAD_REQUEST.value(),
-                     HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                     "Email not verified. Cannot reset password."
-                 );
-                 return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+            ErrorResponse error = new ErrorResponse(
+                    HttpStatus.BAD_REQUEST.value(),
+                    HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                    "Email not verified. Cannot reset password."
+            );
+            return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
         }
 
         String token = UUID.randomUUID().toString();
-        PasswordResetToken prt =new PasswordResetToken();
-        prt.setToken(token);
-        prt.setUser(user);
-        prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
-        
+        Optional<PasswordResetToken> existingToken = resetTokenRepo.findByUser(user);
+
+        PasswordResetToken prt;
+        if (existingToken.isPresent()) {
+            prt = existingToken.get();
+            prt.setToken(token);
+            prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
+        } else {
+            prt = new PasswordResetToken();
+            prt.setToken(token);
+            prt.setUser(user);
+            prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
+        }
+
         resetTokenRepo.save(prt);
 
         emailService.sendResetPasswordEmail(email, token, user.getRoles());
+
         return ResponseBuilder.build(HttpStatus.OK, "Reset password link sent", null);
     }
+
 
     @Override
     public ResponseEntity<?> resetPassword(String token, String newPassword) {

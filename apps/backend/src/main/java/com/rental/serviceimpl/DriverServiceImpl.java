@@ -1215,7 +1215,7 @@ public class DriverServiceImpl implements DriverService {
             int page, int size, String sortBy, String direction,
             String name, String city, String state, String licenseType,
             Boolean active, String availableOn, String unavailableOn,
-            String joiningDate, String licenseExpiryDate, Long vehicleId) {
+            String joiningDate, String licenseExpiryDate, String vehicleId) {
 
         Pageable pageable = PageRequest.of(page, size,
                 "desc".equalsIgnoreCase(direction) ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending());
@@ -1432,7 +1432,7 @@ public class DriverServiceImpl implements DriverService {
         }
         return set;
     }
-    private Specification<Driver> buildSearchSpec(String name, String city, String state, String licenseType,Boolean active, Long vehicleId,String availableOn, String unavailableOn,
+    private Specification<Driver> buildSearchSpec(String name, String city, String state, String licenseType,Boolean active, String vehicleId,String availableOn, String unavailableOn,
                                                   String joiningDate, String licenseExpiryDate) {
         return (root, query, cb) -> {
             List<Predicate> ps = new ArrayList<>();

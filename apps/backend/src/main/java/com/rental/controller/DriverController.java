@@ -77,7 +77,7 @@ public class DriverController {
             @RequestParam(required = false) String unavailableOn,
             @RequestParam(required = false) String joiningDate,
             @RequestParam(required = false) String licenseExpiryDate,
-            @RequestParam(required = false) Long vehicleId
+            @RequestParam(required = false) String vehicleId
     ) {
         return driverService.getDrivers(page, size, sortBy, direction, name, city, state,
                                         licenseType, active, availableOn, unavailableOn,

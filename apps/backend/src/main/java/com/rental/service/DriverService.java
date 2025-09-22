@@ -125,7 +125,7 @@ public interface DriverService {
             String unavailableOn,
             String joiningDate,
             String licenseExpiryDate,
-            Long vehicleId
+            String vehicleId
     );
 
     /* ===== Availability / Unavailability ===== */

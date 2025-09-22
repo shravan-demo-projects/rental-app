@@ -159,14 +159,34 @@ public class ProductServiceImpl implements ProductService {
                 }
             }
         }
-
-        product.setImages(updatedImages);
-        product.setUpdatedAt(LocalDateTime.now());
+        
+        if (dto.getImages() != null || (files != null && files.length > 0)) {
+            product.setImages(updatedImages);
+        }
         attachStores(product, dto.getStoreIds());
+        product.setUpdatedAt(LocalDateTime.now());
+        
         productRepo.save(product);
         logger.info("Product {} updated.", id);
     }
-
+    
+    
+    private void attachStores(Product product, Set<Long> storeIds) {
+        if (storeIds == null) {
+            return; 
+        }
+        if (storeIds.isEmpty()) {
+            product.getStores().clear();
+            return;
+        }
+        List<StoreLocation> stores = storeRepo.findAllById(storeIds);
+        if (stores.size() != storeIds.size()) {
+            throw new StoreNotFoundException("One or more storeIds are invalid.");
+        }
+        product.getStores().clear();
+        product.getStores().addAll(stores);
+    }
+    
     @Override
     @Transactional
     public void softDeleteProduct(Long id) {
@@ -180,7 +200,7 @@ public class ProductServiceImpl implements ProductService {
         productRepo.save(product);
         logger.info("Product {} soft-deleted.", id);
     }
-
+    
     @Override
     @Transactional
     public void deleteProduct(Long id) {
@@ -304,20 +324,20 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void updateProduct(Product product, ProductDto dto) {
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setBrand(dto.getBrand());
-        product.setCategory(dto.getCategory());
-        product.setSku(dto.getSku());
-        product.setTags(dto.getTags());
-        product.setPrice(dto.getPrice());
-
-        product.setStockQuantity(dto.getStockQuantity());
-
+    	
+        if (dto.getName() != null) product.setName(dto.getName());
+        if (dto.getDescription() != null) product.setDescription(dto.getDescription());
+        if (dto.getBrand() != null) product.setBrand(dto.getBrand());
+        if (dto.getCategory() != null) product.setCategory(dto.getCategory());
+        if (dto.getSku() != null) product.setSku(dto.getSku());
+        if (dto.getTags() != null) product.setTags(dto.getTags());
+        if (dto.getPrice() != null) product.setPrice(dto.getPrice());
+        if (dto.getStockQuantity() != null) product.setStockQuantity(dto.getStockQuantity());
+        
         Integer availableQuantity = calculateAvailableQuantity(dto.getStockQuantity(), dto.getAvailableQuantity());
-
-        product.setAvailableQuantity(availableQuantity);
+        if (availableQuantity != null) product.setAvailableQuantity(availableQuantity);
     }
+    
 
     private Integer calculateAvailableQuantity(Integer stockQuantity, Integer availableQuantity) {
         if (availableQuantity == null && stockQuantity != null) {
@@ -326,17 +346,5 @@ public class ProductServiceImpl implements ProductService {
         return availableQuantity;
     }
 
-    private void attachStores(Product product, Set<Long> storeIds) {
-        if (storeIds == null || storeIds.isEmpty()) {
-            product.getStores().clear();
-            return;
-        }
-        List<StoreLocation> stores = storeRepo.findAllById(storeIds);
-        if (stores.size() != storeIds.size()) {
-            throw new StoreNotFoundException("One or more storeIds are invalid.");
-        }
-        product.getStores().clear();
-        product.getStores().addAll(stores);
-    }
-
+ 
 }

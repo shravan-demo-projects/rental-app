@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Set;
 
@@ -34,24 +33,11 @@ public class CostManagementController {
         return ResponseBuilder.build(HttpStatus.OK, "All costs fetched successfully", allCosts);
     }
     
-//    @GetMapping("/getall")
-//    public ResponseEntity<SuccessResponse> getAll() {
-//        List<CostManagementDTO> allCosts = costService.getAllCosts();
-//
-//        if (allCosts.isEmpty()) {
-//            return ResponseBuilder.build(HttpStatus.NO_CONTENT, "No cost records found", null);
-//        }
-//
-//        return ResponseBuilder.build(HttpStatus.OK, "All costs fetched successfully", allCosts);
-//    }
-
-
     @PutMapping("/updatesecuritydeposit/{id}")
     public ResponseEntity<SuccessResponse> update(@PathVariable Long id, @Valid @RequestBody CostManagementDTO dto) {
         CostManagementDTO updated = costService.updateCost(id, dto);
         return ResponseBuilder.build(HttpStatus.OK, "Cost updated successfully", updated);
     }
-
 
   @DeleteMapping("/deletesecuritydeposit/{id}")
   public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {

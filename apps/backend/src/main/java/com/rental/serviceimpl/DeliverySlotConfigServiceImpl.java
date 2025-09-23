@@ -151,35 +151,6 @@ public class DeliverySlotConfigServiceImpl implements DeliverySlotConfigService 
         return dto;
     }
     
-//    @Override
-//    @Transactional(readOnly = true)
-//    public List<Map<String, String>> getSlotsForCurrentConfig() {
-//        DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream()
-//                .findFirst()
-//                .orElseThrow(() -> new DeliverySlotConfigNotFoundException("Delivery slot configuration not found."));
-//
-//        LocalTime start = cfg.getDeliveryServicesStartTime();
-//        LocalTime end   = cfg.getDeliveryServicesEndTime();
-//        int interval    = cfg.getSlotInterval();
-//
-//        List<Map<String, String>> result = new ArrayList<>();
-//        LocalTime cursor = start;
-//        while (!cursor.plusMinutes(interval).isAfter(end)) {
-//            LocalTime slotEnd = cursor.plusMinutes(interval);
-//            String label = toLabel(cursor, slotEnd);
-//            Map<String, String> m = new HashMap<>();
-//            m.put("slotLabel", label);
-//            result.add(m);
-//            cursor = slotEnd;
-//        }
-//        return result;
-//    }
-//
-//    private String toLabel(LocalTime s, LocalTime e) {
-//        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("hh:mm a");
-//        return (s.format(fmt) + " - " + e.format(fmt)).toLowerCase(); 
-//    }
-    
     @Override
     public List<Map<String, String>> getSlotsForCurrentConfig() {
         DeliverySlotConfig cfg = deliverySlotConfigRepo.findAll().stream()

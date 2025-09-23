@@ -35,9 +35,6 @@ public class ProductSpecification {
     private String warranty;
     private String countryOfOrigin;
 
-//    @OneToOne(mappedBy = "specification", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-//    @JsonBackReference
-//    private Product product;
     
     @OneToMany(mappedBy = "specification", cascade = CascadeType.ALL)
     private Set<Product> products = new HashSet<>();

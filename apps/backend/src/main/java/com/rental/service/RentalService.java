@@ -1,7 +1,6 @@
 package com.rental.service;
 
 import com.rental.dto.*;
-
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,11 +28,6 @@ public interface RentalService {
 
     ResponseEntity<SuccessResponse> getRentalOrdersByUser(Long userId);
 
-//    ResponseEntity<SuccessResponse> getAllRentalOrders(
-//            int page, int size, String sortBy, String direction,
-//            String status, Long userId,
-//            LocalDate rentalDate, LocalDate returnDate
-//    );
     public ResponseEntity<SuccessResponse> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
             String status, Long userId, String userName,

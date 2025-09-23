@@ -4,14 +4,17 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public class BarcodeScanRequest {
+	
     @NotBlank
     private String code;
 
-    // optional – for alternate person pickup validation at the store
     private String altFirstName;
+    
     private String altLastName;
+    
     @Email
     private String altEmail;
+    
 	public String getCode() {
 		return code;
 	}

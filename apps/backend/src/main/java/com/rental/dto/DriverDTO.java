@@ -47,11 +47,6 @@ public class DriverDTO {
     @NotNull(message = "License type is required.")
     private LicenseType licenseType;
 
-//    @Positive(message = "Vehicle ID must be a positive number.")
-//    @NotNull(message = "Vehicle ID is required")
-//    private Long vehicleId;
-    
-    
     @NotBlank(message = "Vehicle ID (VIN) is required")
     @Size(min = 17, max = 17, message = "VIN must be exactly 17 characters long")
     @Pattern(

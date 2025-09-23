@@ -29,7 +29,6 @@ public class ScanWebController {
         return htmlFrom(resp, "Store Pickup", "pickup");
     }
     
- // ...existing code...
     @GetMapping(value = "/proof/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
     public String showProofForm(@PathVariable Long itemId) {
         return shell("Upload Proof", """
@@ -42,8 +41,6 @@ public class ScanWebController {
             </form>
         """.formatted(itemId));
     }
-// ...existing code...
-
     @GetMapping(value = "/return/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
     public String ret(@PathVariable Long itemId) {
         String code = "/scan/return/" + itemId;

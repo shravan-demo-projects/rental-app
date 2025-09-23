@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -133,7 +132,6 @@ public class StoreServiceImpl implements StoreService {
         int effectiveRadius = (radius != null) ? radius : existingStore.getRadius();
         existingStore.setRadius(effectiveRadius);
 
-        // ZIP codes update
         if (effectiveRadius > 0) {
             List<GeoZipDataDTO> newZipData = geoNamesClient.fetchNearbyZipData(dto.getLatitude(), dto.getLongitude(), effectiveRadius);
             if (newZipData.isEmpty()) {
@@ -160,7 +158,6 @@ public class StoreServiceImpl implements StoreService {
             existingStore.getDeliveryZipCodes().clear();
         }
 
-        // Business hours (update in-place; do NOT clear)
         validateBusinessHours(dto.getBusinessHours());
 
         Map<String, BusinessHourDTO> incoming = dto.getBusinessHours().stream()
@@ -181,7 +178,7 @@ public class StoreServiceImpl implements StoreService {
                 bh.setCloseTime(in.getCloseTime());
                 seen.add(key);
             } else {
-                it.remove(); // orphanRemoval deletes missing rows
+                it.remove();
             }
         }
 
@@ -206,7 +203,6 @@ public class StoreServiceImpl implements StoreService {
         StoreLocation store = storeRepo.findById(id)
                 .orElseThrow(() -> new StoreNotFoundException("Store not found with ID: " + id));
 
-        // clear join table mappings (requires @Modifying query in ProductRepository)
         productRepo.deleteMappingsForStore(id);
 
         if (store.getDeliveryZipCodes() != null) store.getDeliveryZipCodes().clear();

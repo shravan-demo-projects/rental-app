@@ -122,10 +122,8 @@ public class AdminServiceImpl implements AdminService {
      aboutUs.setDescription(dto.getDescription());
 
      if (file != null && !file.isEmpty()) {
-         // 1) Clean up the filename
          String filename = StringUtils.cleanPath(file.getOriginalFilename());
 
-         // 2) Pull out the extension
          String ext = StringUtils.getFilenameExtension(filename);
          if (ext == null) {
              throw new InvalidFileFormatException(
@@ -133,7 +131,6 @@ public class AdminServiceImpl implements AdminService {
              );
          }
 
-         // 3) Normalize and check
          ext = ext.trim().toLowerCase();
          if (!Set.of("jpg","jpeg","png").contains(ext)) {
              throw new InvalidFileFormatException(
@@ -141,7 +138,6 @@ public class AdminServiceImpl implements AdminService {
              );
          }
 
-         // 4) (Optional) check Content‐Type too
          String contentType = file.getContentType();
          if (contentType == null || !contentType.startsWith("image/")) {
              throw new InvalidFileFormatException("File is not an image");
@@ -209,78 +205,6 @@ public class AdminServiceImpl implements AdminService {
      aboutUsRepo.save(aboutUs);
      return ResponseBuilder.build(HttpStatus.OK, "AboutUs updated successfully", aboutUs);
  }
-
-    
-//    @Override
-//    @Transactional
-//    public ResponseEntity<?> createAboutUs(AboutUsDto dto, MultipartFile file) {
-//        if (aboutUsRepo.findTopByOrderByIdDesc().isPresent()) {
-//            throw new AboutUsAlreadyExistsException("About Us already exists");
-//        }
-//
-//        AboutUs aboutUs = new AboutUs();
-//        aboutUs.setTitle(dto.getTitle());
-//        aboutUs.setDescription(dto.getDescription());
-//
-//        if (file != null && !file.isEmpty()) {
-//            String extension = getFileExtension(file.getOriginalFilename());
-//            if (!List.of("jpg", "jpeg", "png").contains(extension)) {
-//                throw new InvalidFileFormatException("Invalid file format");
-//            }
-//            try {
-//                String imageUrl = s3Service.uploadFile(file, "about-us-images");
-//                aboutUs.setImage(imageUrl);
-//            } catch (IOException e) {
-//                throw new FileUploadException("File upload error");
-//            }
-//        }
-//
-//        aboutUs.setOurMission(dto.getOurMission());
-//        aboutUs.setOurVision(dto.getOurVision());
-//        aboutUs.setOurStory(dto.getOurStory());
-//
-//        AboutUs saved = aboutUsRepo.save(aboutUs);
-//        return ResponseBuilder.build(HttpStatus.CREATED, "AboutUs added successfully", saved);
-//    }
-//
-//
-//    @Override
-//    @Transactional
-//    public ResponseEntity<?> updateAboutUs(AboutUsDto dto, MultipartFile file) {
-//        AboutUs aboutUs = aboutUsRepo.findTopByOrderByIdDesc()
-//                .orElseThrow(() -> new AboutUsNotFoundException("No About Us entry found"));
-//
-//        aboutUs.setTitle(dto.getTitle());
-//        aboutUs.setDescription(dto.getDescription());
-//
-//        if (file != null && !file.isEmpty()) {
-//            String extension = getFileExtension(file.getOriginalFilename());
-//            if (!List.of("jpg", "jpeg", "png").contains(extension)) {
-//                throw new InvalidFileFormatException("Invalid file format");
-//            }
-//            try {
-//                if (aboutUs.getImage() != null) {
-//                    s3Service.deleteFile(aboutUs.getImage());
-//                }
-//                String imageUrl = s3Service.uploadFile(file, "about-us-images");
-//                aboutUs.setImage(imageUrl);
-//            } catch (IOException e) {
-//                throw new FileUploadException("File upload error");
-//            }
-//        }
-//
-//        aboutUs.setOurMission(dto.getOurMission());
-//        aboutUs.setOurVision(dto.getOurVision());
-//        aboutUs.setOurStory(dto.getOurStory());
-//
-//        aboutUsRepo.save(aboutUs);
-//        return ResponseBuilder.build(HttpStatus.OK, "AboutUs updated successfully", aboutUs);
-//    }
-
-
-    private String getFileExtension(String filename) {
-        return filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();
-    }
 
     private ContactUsDto mapToContactUsDto(ContactUs contactUs) {
         ContactUsDto dto = new ContactUsDto();

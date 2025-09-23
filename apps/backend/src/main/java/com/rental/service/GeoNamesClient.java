@@ -3,12 +3,10 @@ package com.rental.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rental.dto.GeoZipDataDTO;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
-
 import java.util.*;
 
 @Component
@@ -60,5 +58,4 @@ public class GeoNamesClient {
             return null;
         }
     }
-
 }

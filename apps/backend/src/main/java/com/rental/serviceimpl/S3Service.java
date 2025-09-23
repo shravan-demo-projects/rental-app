@@ -40,7 +40,6 @@ public class S3Service {
     @Value("${spring.profiles.active:}")
     private String activeProfile;
 
-    // Local disk paths for different folders
     private static final String LOCAL_PRODUCT_IMAGES_DIR = "C:/uploads/product-images/";
     private static final String LOCAL_ABOUT_US_DIR = "C:/uploads/about-us-images/";
     private static final String LOCAL_BARCODES_DIR = "C:/uploads/barcodes/";

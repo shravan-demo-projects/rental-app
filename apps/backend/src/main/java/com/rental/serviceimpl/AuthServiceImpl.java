@@ -157,32 +157,6 @@ public class AuthServiceImpl implements AuthService {
 
         return ResponseBuilder.build(HttpStatus.OK, "Email verified successfully!", null);
     }
-
-//    @Override
-//    public ResponseEntity<?> sendResetLink(String email) {
-//        User user = userRepo.findByEmail(email)
-//                .orElseThrow(() -> new EmailNotFoundException("No user found with that email"));
-//
-//        if (!user.isVerified()) {
-//        	 ErrorResponse error = new ErrorResponse(
-//                     HttpStatus.BAD_REQUEST.value(),
-//                     HttpStatus.BAD_REQUEST.getReasonPhrase(),
-//                     "Email not verified. Cannot reset password."
-//                 );
-//                 return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
-//        }
-//
-//        String token = UUID.randomUUID().toString();
-//        PasswordResetToken prt =new PasswordResetToken();
-//        prt.setToken(token);
-//        prt.setUser(user);
-//        prt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
-//        
-//        resetTokenRepo.save(prt);
-//
-//        emailService.sendResetPasswordEmail(email, token, user.getRoles());
-//        return ResponseBuilder.build(HttpStatus.OK, "Reset password link sent", null);
-//    }
     
     @Override
     public ResponseEntity<?> sendResetLink(String email) {
@@ -273,18 +247,14 @@ public class AuthServiceImpl implements AuthService {
 
         Optional<User> optionalUser = userRepo.findByEmail(email);
 
-        //If user doesn't exist
         if(optionalUser.isEmpty()) {
             return ResponseBuilder.build(
                     HttpStatus.NOT_FOUND,
-                    "Email doesn't exist. Please register.",
+                    "Email doesn't exist. Please register to create an account.",
                     null
             );
         }
-
-        //If Existing User
         User user = optionalUser.get();
-        //If already verified → return 400.
         if(user.isVerified()) {
             return ResponseBuilder.build(
                     HttpStatus.BAD_REQUEST,
@@ -293,10 +263,8 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-        // Delete existing verification tokens for the user
         tokenRepo.deleteByUserId(user.getId());
 
-        //create a new token
         String token = UUID.randomUUID().toString();
         VerificationToken verificationToken = new VerificationToken();
         verificationToken.setToken(token);
@@ -304,12 +272,9 @@ public class AuthServiceImpl implements AuthService {
         verificationToken.setExpiryDate(LocalDateTime.now().plusMinutes(5)); //expiry policy 10 Minutes
         tokenRepo.save(verificationToken);
 
-        // Send verification email
         try {
             emailService.sendVerificationEmail(email, token, user.getRoles());
-        } catch (Exception e) {
-            // In case of any exception, deleting the token from the DB, to not cause the 500 Internal server (Database access error) as Duplicate entry
-            tokenRepo.deleteByUserId(user.getId());
+        } catch (Exception e) {            tokenRepo.deleteByUserId(user.getId());
             logger.error("Failed to send verification email to: {}",user.getEmail(), e);
             return ResponseBuilder.build(
                     HttpStatus.INTERNAL_SERVER_ERROR,

@@ -23,7 +23,6 @@ public class CostManagementServiceImpl implements CostManagementService {
 	@Autowired
 	private ProductRepository productRepo;
 	
-	private static final Logger log=LoggerFactory.getLogger(CostManagementServiceImpl.class);
 
     @Override
     public CostManagementDTO createCost(CostManagementDTO dto) {
@@ -46,23 +45,6 @@ public class CostManagementServiceImpl implements CostManagementService {
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
     }
-    
-//    @Override
-//    public List<CostManagementDTO> getAllCosts() {
-//        List<CostManagement> entities = costManagementRepo.findAll();
-//
-//        if (entities == null || entities.isEmpty()) {
-//            log.warn("No CostManagement records found in database.");
-//            return Collections.emptyList(); // Or throw custom exception if required
-//        }
-//
-//        return entities.stream()
-//                .filter(Objects::nonNull) // prevent accidental null entries
-//                .map(this::mapToDTO)
-//                .filter(Objects::nonNull) // ensure DTO mapping worked
-//                .collect(Collectors.toList());
-//    }
-
 
     @Override
     public CostManagementDTO updateCost(Long id, CostManagementDTO dto) {

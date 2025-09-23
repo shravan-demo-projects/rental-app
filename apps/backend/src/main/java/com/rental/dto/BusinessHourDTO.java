@@ -1,9 +1,10 @@
 package com.rental.dto;
+
 import jakarta.validation.constraints.Pattern;
 
 public class BusinessHourDTO {
 
-	@Pattern(regexp = "(?i)^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
+   @Pattern(regexp = "(?i)^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$",
             message = "Day must be a valid day of the week (e.g., Monday, Tuesday, ...)")
    private String day;
 

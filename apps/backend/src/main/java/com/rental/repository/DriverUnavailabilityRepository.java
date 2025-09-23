@@ -17,6 +17,4 @@ public interface DriverUnavailabilityRepository extends JpaRepository<DriverUnav
 	@Query("SELECT u FROM DriverUnavailability u WHERE u.driver.id = :driverId AND u.unavailableFrom <= :date AND u.unavailableTo >= :date")
 	List<DriverUnavailability> findByDriverIdAndDate(@Param("driverId") Long driverId, @Param("date") LocalDate date);
 
-//	Optional<DriverUnavailability> findByDriverAndOrderId(Driver driver, Long id);
-
 }

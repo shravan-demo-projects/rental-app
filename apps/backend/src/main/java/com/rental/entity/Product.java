@@ -41,14 +41,11 @@ public class Product {
     private BigDecimal price;
     private Integer stockQuantity;
     private Integer availableQuantity;
-
-//    @OneToOne(cascade = CascadeType.ALL)
-//    @JsonManagedReference
-//    private ProductSpecification specification;
     
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "specification_id", nullable = false)
     private ProductSpecification specification;
+    
     private Boolean isActive;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

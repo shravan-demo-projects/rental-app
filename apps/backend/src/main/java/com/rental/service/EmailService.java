@@ -31,8 +31,8 @@ public class EmailService {
     private JavaMailSender mailSender;
     
     
-    @Value("${admin.email.domain}")
-    private String adminEmailCsv;
+//    @Value("${admin.email.domain}")
+//    private String adminEmailCsv;
 
 
     @Value("${support.email}")
@@ -528,7 +528,7 @@ public class EmailService {
         }
     }
 
-    public void sendOutForDeliveryEmailWithReturnBarcode(User customer, RentalOrderItem item, String barcodeImageUrl) {
+   /* public void sendOutForDeliveryEmailWithReturnBarcode(User customer, RentalOrderItem item, String barcodeImageUrl) {
         sendOutForDeliveryEmailWithReturnBarcode(customer, item, barcodeImageUrl, null);
     }
 
@@ -559,6 +559,70 @@ public class EmailService {
             sendHtmlEmail(customer.getEmail(), subject, html.toString());
         }
     }
+    */
+    
+ // Out-for-delivery (home delivery) — returns barcode email
+    public void sendOutForDeliveryEmailWithReturnBarcode(User customer, RentalOrderItem item, String barcodeImageUrl) {
+        sendOutForDeliveryEmailWithReturnBarcode(customer, item, barcodeImageUrl, null);
+    }
+
+    public void sendOutForDeliveryEmailWithReturnBarcode(User customer, RentalOrderItem item, String barcodeImageUrl, byte[] inlinePng) {
+        String subject = "Out for delivery — Return barcode inside (Order " + item.getRentalOrder().getId() + ")";
+        sendReturnBarcodeEmailCommon(
+                subject,
+                "Your item is out for delivery. Keep this barcode safe for returning the item.",
+                "return_" + item.getId(),
+                customer, item, barcodeImageUrl, inlinePng
+        );
+    }
+
+    // Picked-up (store pickup) — returns barcode email (NEW name, no conflict)
+    public void sendPickedUpReturnBarcodeEmail(User customer, RentalOrderItem item, String barcodeImageUrl) {
+        sendPickedUpReturnBarcodeEmail(customer, item, barcodeImageUrl, null);
+    }
+
+    public void sendPickedUpReturnBarcodeEmail(User customer, RentalOrderItem item, String barcodeImageUrl, byte[] inlinePng) {
+        String subject = "Picked up — Return barcode inside (Order " + item.getRentalOrder().getId() + ")";
+        sendReturnBarcodeEmailCommon(
+                subject,
+                "Your item has been picked up. Keep this barcode safe for returning the item.",
+                "return_" + item.getId(),
+                customer, item, barcodeImageUrl, inlinePng
+        );
+    }
+
+    // Shared builder (single place for HTML + inline handling)
+    private void sendReturnBarcodeEmailCommon(String subject,
+                                              String lead,
+                                              String cid,
+                                              User customer,
+                                              RentalOrderItem item,
+                                              String barcodeImageUrl,
+                                              byte[] inlinePng) {
+        StringBuilder html = new StringBuilder();
+        html.append("<p>Hello ").append(esc(customer != null ? customer.getFirstName() : "")).append(",</p>")
+            .append("<p>").append(esc(lead)).append("</p>")
+            .append("<p><strong>Order:</strong> ").append(item.getRentalOrder().getId()).append("<br/>")
+            .append("<strong>Item:</strong> ").append(esc(item.getProduct() != null ? item.getProduct().getName() : "Item")).append("</p>");
+
+        if (inlinePng != null && inlinePng.length > 0) {
+            html.append("<p><img src=\"cid:").append(cid).append("\" alt=\"Return Barcode\"/></p>")
+                .append("<p>Thanks,<br/>WheelAssist Rental</p>");
+            sendHtmlEmailWithInline(customer.getEmail(), subject, html.toString(), cid, inlinePng, "image/png");
+            return;
+        }
+
+        if (barcodeImageUrl != null && !barcodeImageUrl.isBlank()) {
+            String abs = ensureAbsoluteUrl(barcodeImageUrl);
+            html.append("<p><img src=\"").append(abs).append("\" alt=\"Return Barcode\"/></p>")
+                .append("<p>If you can't see the image, open this link: <a href=\"").append(abs).append("\">barcode</a></p>");
+        } else {
+            html.append("<p><i>No barcode image available</i></p>");
+        }
+        html.append("<p>Thanks,<br/>WheelAssist Rental</p>");
+        sendHtmlEmail(customer.getEmail(), subject, html.toString());
+    }
+
 
     public void sendPickupProofEmail(User customer, RentalOrderItem item, List<String> imageUrls, List<byte[]> inlineImages) {
         sendProofEmail("Pickup Proof Photos", "pickup", customer, item, imageUrls, inlineImages);

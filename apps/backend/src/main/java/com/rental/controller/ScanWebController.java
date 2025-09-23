@@ -6,7 +6,6 @@ import com.rental.service.RentalService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/scan")
@@ -42,17 +41,6 @@ public class ScanWebController {
             </form>
         """.formatted(itemId));
     }
-    
-    @PostMapping(value = "/proof/{itemId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.TEXT_HTML_VALUE)
-    public String uploadProof(@PathVariable Long itemId,
-                              @RequestParam("photo") MultipartFile photo,
-                              @RequestParam(value = "signature", required = false) MultipartFile signature) {
-        String code = "/scan/proof/" + itemId; // URL-backed barcode code
-        ResponseEntity<SuccessResponse> resp = rentalService.uploadProofByCode(code, photo, signature);
-        return htmlFrom(resp, "Upload Proof", "proof");
-    }
-
-    
     @GetMapping(value = "/return/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
     public String ret(@PathVariable Long itemId) {
         String code = "/scan/return/" + itemId;

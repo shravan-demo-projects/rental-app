@@ -127,7 +127,7 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/scan/dispatch/" + itemId;
+        String payloadUrl  = base + "/rentals/scan/dispatch/" + itemId;
         String hri = item.getDispatchBarcode(); // show the generated dispatch code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -140,7 +140,7 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/scan/pickup/" + itemId;
+        String payloadUrl  = base + "/rentals/scan/pickup/" + itemId;
         String hri = item.getPickupBarcode(); // show the generated pickup code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -153,7 +153,7 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/scan/return/" + itemId;
+        String payloadUrl  = base + "/rentals/scan/return/" + itemId;
         String hri = item.getReturnBarcode(); // show the generated return code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -172,7 +172,7 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/scan/proof/" + itemId;
+        String payloadUrl  = base + "/rentals/scan/proof/" + itemId;
         String hri = item.getReturnBarcode(); // or null to hide text
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -197,6 +197,70 @@ public class RentalController {
         boolean std = (scheme.equals("http") && port==80) || (scheme.equals("https") && port==443);
         return scheme + "://" + host + (std ? "" : ":"+port);
     }
+    
+    //=====================
+    
+    @GetMapping(value = "/scan/pickup/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> pickupScanLanding(@PathVariable Long itemId) {
+        // Optional: existence check to fail fast instead of spinning
+        rentalOrderItemRepo.findById(itemId).orElse(null);
+        String html = """
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Pickup Code Detected</title>
+          <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial;padding:24px;line-height:1.5}</style>
+          </head><body>
+          <h1>Pickup Code Detected</h1>
+          <p>This link is meant to be scanned by our staff app. If you reached this page by tapping a barcode, you're all set—please show this screen to the store associate.</p>
+          </body></html>
+        """;
+        return ResponseEntity.ok(html);
+    }
+
+    @GetMapping(value = "/scan/dispatch/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> dispatchScanLanding(@PathVariable Long itemId) {
+        rentalOrderItemRepo.findById(itemId).orElse(null);
+        String html = """
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Dispatch Code Detected</title>
+          <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial;padding:24px;line-height:1.5}</style>
+          </head><body>
+          <h1>Dispatch Code Detected</h1>
+          <p>Thanks! Our internal app will handle this scan. If you're a customer, no action is required.</p>
+          </body></html>
+        """;
+        return ResponseEntity.ok(html);
+    }
+
+    @GetMapping(value = "/scan/return/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> returnScanLanding(@PathVariable Long itemId) {
+        rentalOrderItemRepo.findById(itemId).orElse(null);
+        String html = """
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Return Code Detected</title>
+          <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial;padding:24px;line-height:1.5}</style>
+          </head><body>
+          <h1>Return Code Detected</h1>
+          <p>This is a landing page for camera apps. Returns are finalized by staff using the internal app.</p>
+          </body></html>
+        """;
+        return ResponseEntity.ok(html);
+    }
+
+    @GetMapping(value = "/scan/proof/{itemId}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> proofScanLanding(@PathVariable Long itemId) {
+        rentalOrderItemRepo.findById(itemId).orElse(null);
+        String html = """
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>Proof Code Detected</title>
+          <style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial;padding:24px;line-height:1.5}</style>
+          </head><body>
+          <h1>Proof Code Detected</h1>
+          <p>Delivery proof is submitted via the driver/staff app. This page just confirms the QR/Barcode is valid.</p>
+          </body></html>
+        """;
+        return ResponseEntity.ok(html);
+    }
+
 }
 
 

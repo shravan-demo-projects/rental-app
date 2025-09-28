@@ -70,6 +70,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/about-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.PUT,  "/about-us").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET,  "/about-us").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/privacy-policy/update").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET,  "/privacy-policy/get").permitAll()
 
                 // ---------------- Profile ----------------
                 .requestMatchers(HttpMethod.GET, "/profile/me").permitAll()

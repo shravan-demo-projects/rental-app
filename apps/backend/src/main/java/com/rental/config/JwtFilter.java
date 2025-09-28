@@ -41,6 +41,7 @@ public class JwtFilter extends OncePerRequestFilter {
 //            return;
 //        }
         
+        
         if (authHeader != null && authHeader.startsWith(TOKEN_PREFIX)) {
             String token = authHeader.substring(TOKEN_PREFIX.length());
             String email = jwtService.extractEmail(token);

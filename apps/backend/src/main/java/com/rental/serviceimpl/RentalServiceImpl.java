@@ -1026,7 +1026,9 @@ public class RentalServiceImpl implements RentalService {
                 if (rio.getDeliveryOption() == DeliveryOption.STORE_PICKUP) {
                     try {
                         String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-                        String payloadUrl  = base + "/rentals/scan/pickup/" + rio.getId();
+//                        String payloadUrl  = base + "/rentals/scan/pickup/" + rio.getId();
+                        String payloadUrl  = base + "/scan/pickup/" + rio.getId();
+
                         String hri         = rio.getPickupBarcode(); // show generated pickup code under bars
 
                         byte[] png = barcodeService.toCode128PngWithText(
@@ -1544,7 +1546,9 @@ public class RentalServiceImpl implements RentalService {
 
             try {
                 String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-                String payloadUrl = base + "/rentals/scan/return/" + it.getId();
+//                String payloadUrl = base + "/rentals/scan/return/" + it.getId();
+                String payloadUrl = base + "/scan/return/" + it.getId();
+
                 String hri        = it.getReturnBarcode(); // <<< show generated return code >>>
 
                 byte[] png = barcodeService.toCode128PngWithText(
@@ -1783,7 +1787,9 @@ public class RentalServiceImpl implements RentalService {
 
             try {
                 String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-                String payloadUrl  = base + "/rentals/scan/return/" + it.getId();
+//                String payloadUrl  = base + "/rentals/scan/return/" + it.getId();
+                String payloadUrl  = base + "/scan/return/" + it.getId();
+
                 String hri         = it.getReturnBarcode(); // <<< show generated return code >>>
 
                 byte[] png = barcodeService.toCode128PngWithText(payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);

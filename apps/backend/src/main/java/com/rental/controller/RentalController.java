@@ -127,7 +127,9 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/rentals/scan/dispatch/" + itemId;
+//        String payloadUrl  = base + "/rentals/scan/dispatch/" + itemId;
+        String payloadUrl  = base + "/scan/dispatch/" + itemId;
+
         String hri = item.getDispatchBarcode(); // show the generated dispatch code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -140,7 +142,9 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/rentals/scan/pickup/" + itemId;
+//        String payloadUrl  = base + "/rentals/scan/pickup/" + itemId;
+        String payloadUrl  = base + "/scan/pickup/" + itemId;
+
         String hri = item.getPickupBarcode(); // show the generated pickup code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -153,7 +157,9 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/rentals/scan/return/" + itemId;
+//        String payloadUrl  = base + "/rentals/scan/return/" + itemId;
+        String payloadUrl  = base + "/scan/return/" + itemId;
+
         String hri = item.getReturnBarcode(); // show the generated return code
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);
@@ -172,7 +178,9 @@ public class RentalController {
         RentalOrderItem item = rentalOrderItemRepo.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item not found: " + itemId));
         String base = effectiveBase(req);
-        String payloadUrl  = base + "/rentals/scan/proof/" + itemId;
+//        String payloadUrl  = base + "/rentals/scan/proof/" + itemId;
+        String payloadUrl  = base + "/scan/proof/" + itemId;
+
         String hri = item.getReturnBarcode(); // or null to hide text
         byte[] png  = code128WithHriPng(payloadUrl, hri);
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).body(png);

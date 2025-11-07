@@ -97,5 +97,52 @@ public class UserController {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         return userService.changeUserPassword(user, dto);
     }
-}
 
+    @PostMapping("referrals/apply")
+    public ResponseEntity<SuccessResponse> applyReferral(@AuthenticationPrincipal UserDetails userDetails,
+                                                @RequestBody ReferralRequestDto dto) {
+        if (userDetails.getUsername().equals(dto.getReferredEmail())){
+            return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                    .body(new SuccessResponse(
+                            HttpStatus.NOT_ACCEPTABLE.value(),
+                            "User cannot refer themselves.",
+                            null
+                    ));
+        }
+        String str = referralService.applyReferral(userDetails.getUsername(), dto);
+        if(str.equals("Referral program is currently disabled")){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new SuccessResponse(
+                    HttpStatus.FORBIDDEN.value(),
+                    "Referral program is currently disabled.",
+                    str
+            ));
+        }
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new SuccessResponse(
+                        HttpStatus.OK.value(),
+                        "",
+                        str
+                ));
+    }
+
+    @GetMapping("/referrals/coupons")
+    public ResponseEntity<SuccessResponse> getCoupons(@AuthenticationPrincipal UserDetails userDetails) {
+        List<CouponDto> coupons = referralService.getAvailableCoupons(userDetails.getUsername());
+        if (coupons == null || coupons.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(new SuccessResponse(
+                            HttpStatus.OK.value(),
+                            "No coupons available for this user.",
+                            null
+                    ));
+        }
+        return ResponseEntity.ok(
+                new SuccessResponse(
+                        HttpStatus.OK.value(),
+                        "Coupons fetched successfully.",
+                        coupons
+                )
+        );
+    }
+}

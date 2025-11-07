@@ -39,6 +39,51 @@ public class StoreController {
         return ResponseBuilder.build(HttpStatus.OK, "Store fetched successfully.", store);
     }
 
+    @GetMapping("/by-name")
+    public ResponseEntity<SuccessResponse> getStoresByName(@RequestParam String name) {
+        List<StoreLocationDTO> stores = storeService.getStoresByName(name);
+        if (stores.isEmpty()) {
+            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No stores found with that name.", null);
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Stores fetched successfully by name.", stores);
+    }
+    
+    @GetMapping("/by-address")
+    public ResponseEntity<SuccessResponse> getStoresByAddress(@RequestParam String address) {
+        List<StoreLocationDTO> stores = storeService.getStoresByAddress(address);
+        if (stores.isEmpty()) {
+            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No stores found with that address.", null);
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Stores fetched successfully by address.", stores);
+    }
+
+    @GetMapping("/by-city")
+    public ResponseEntity<SuccessResponse> getStoresByCity(@RequestParam String city) {
+        List<StoreLocationDTO> stores = storeService.getStoresByCity(city);
+        if (stores.isEmpty()) {
+            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No stores found with that city.", null);
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Stores fetched successfully by city.", stores);
+    }
+
+    @GetMapping("/by-state")
+    public ResponseEntity<SuccessResponse> getStoresByState(@RequestParam String state) {
+        List<StoreLocationDTO> stores = storeService.getStoresByState(state);
+        if (stores.isEmpty()) {
+            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No stores found with that state.", null);
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Stores fetched successfully by state.", stores);
+    }
+
+    @GetMapping("/by-radius")
+    public ResponseEntity<SuccessResponse> getStoresByRadius(@RequestParam String radius) {
+        List<StoreLocationDTO> stores = storeService.getStoresByRadius(radius);
+        if (stores.isEmpty()) {
+            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "No stores found within that radius.", null);
+        }
+        return ResponseBuilder.build(HttpStatus.OK, "Stores fetched successfully by radius.", stores);
+    }
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<?> updateStore(@PathVariable Long id,

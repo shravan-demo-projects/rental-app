@@ -1023,4 +1023,38 @@ public class EmailService {
         String cs = (city + (state.isEmpty() ? "" : (city.isEmpty() ? "" : ", ") + state) + (zip.isEmpty() ? "" : " " + zip)).trim();
         return (line1.isEmpty() ? "" : line1) + (cs.isEmpty() ? "" : (line1.isEmpty() ? "" : ", ") + cs);
     }
+
+    public void sendNewsletterSubscriptionConfirmation(String to) {
+        String subject = "Welcome to the WheelAssist Rental Newsletter!";
+        String htmlContent = "<div style='font-family: Arial, sans-serif;'>"
+                + "<h2>Thank You for Subscribing!</h2>"
+                + "<p>You've been successfully added to our newsletter mailing list.</p>"
+                + "<p>Get ready for the latest news, special offers, and updates from WheelAssist Rental delivered right to your inbox.</p>"
+                + "<p>Best regards,<br>The WheelAssist Rental Team</p>"
+                + "</div>";
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
+    /**
+     * Generates the base URL for the public-facing user frontend.
+     * This should not contain any specific paths like /auth.
+     * @return The base URL for the user frontend.
+     */
+    private String getPublicFrontendUrl() {
+        return userFrontendUrl.replace("/auth", "");
+    }
+
+    public void sendBulkNewsletter(String to, String subject, String htmlContent, String unsubscribeLink) {
+        String unsubscribeUrl = getPublicFrontendUrl() + "/newsletter/unsubscribe?token=" + unsubscribeLink;
+        String finalHtmlContent = "<html><body>"
+                + htmlContent
+                + "<hr>"
+                + "<p style='font-size:12px; color:#888;'>"
+                + "You are receiving this email because you subscribed to our newsletter. "
+                + "<a href='" + unsubscribeUrl + "'>Unsubscribe here</a>."
+                + "</p>"
+                + "</body></html>";
+        sendHtmlEmail(to, subject, finalHtmlContent);
+    }
+
 }

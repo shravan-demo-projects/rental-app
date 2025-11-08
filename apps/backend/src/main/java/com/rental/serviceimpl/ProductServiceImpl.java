@@ -1,6 +1,7 @@
 package com.rental.serviceimpl;
 
 import java.io.IOException;
+
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
@@ -24,6 +25,7 @@ import com.rental.entity.ProductSpecification;
 import com.rental.entity.StoreLocation;
 import com.rental.globalexception.FileUploadException;
 import com.rental.globalexception.InvalidFileFormatException;
+import com.rental.globalexception.SkuAlreadyExistException;
 import com.rental.globalexception.SpecificationNotFoundException;
 import com.rental.globalexception.StoreNotFoundException;
 import com.rental.repository.ProductRepository;
@@ -32,6 +34,7 @@ import com.rental.repository.StoreLocationRepository;
 import com.rental.service.ProductFilterSpecification;
 import com.rental.service.ProductService;
 import jakarta.transaction.Transactional;
+
 @Service
 public class ProductServiceImpl implements ProductService {
 
@@ -87,6 +90,13 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public void addProduct(ProductDto dto, MultipartFile[] files) {
+    	
+    	// ✅ Check if SKU already exists
+        if (productRepo.existsBySku(dto.getSku())) {
+            throw new SkuAlreadyExistException("SKU '" + dto.getSku() + "' already exists.");
+        }
+    	
+    	
         ProductSpecification spec = specRepo.findById(dto.getSpecificationId())
                 .orElseThrow(() -> new SpecificationNotFoundException("Specification not found."));
 
@@ -98,6 +108,13 @@ public class ProductServiceImpl implements ProductService {
 
         Set<String> allImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
 
+        
+     // ✅ VALIDATION FIX: Require at least one file or existing image URL
+        if ((files == null || files.length == 0) && allImages.isEmpty()) {
+            throw new IllegalArgumentException("At least one image file or image URL is required.");
+        }
+        
+        
         if (files != null && files.length > 0) {
             for (MultipartFile file : files) {
                 if (!file.isEmpty()) {
@@ -135,6 +152,14 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public void updateProduct(Long id, ProductDto dto, MultipartFile[] files) {
+    	
+    	
+    	// ✅ Check if SKU already exists
+        if (productRepo.existsBySku(dto.getSku())) {
+            throw new SkuAlreadyExistException("SKU '" + dto.getSku() + "' already exists.");
+        }
+    	
+    	
         Product product = productRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found."));
 

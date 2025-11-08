@@ -35,9 +35,12 @@ public class ProductDto {
     @Size(min = 1, message = "At least one tag is required")
     private Set<@NotBlank @Size(max = 30) String> tags;
 
-    @NotNull(message = "Images are required")
-    @Size(min = 1, message = "At least one image URL is required")
-    private Set<@NotBlank @Size(max = 255) String> images;
+//    @NotNull(message = "Images are required")
+//    @Size(min = 1, message = "At least one image URL is required")
+//    private Set<@NotBlank @Size(max = 255) String> images;
+    
+    private Set<String> images;
+
 
     @NotNull(message = "Original price is required")
     @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")

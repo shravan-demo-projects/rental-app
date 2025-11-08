@@ -18,14 +18,17 @@ public class AboutUsDto {
     @NotBlank(message = "Image must be a valid image file (jpg, jpeg, png)")
     private String image;
     
-    @NotBlank(message = "Our Mission is mandatory")
-    private String ourMission;
+    @NotBlank(message = "Mission is mandatory")
+    private String mission;
     
-    @NotBlank(message = "Our Vision is mandatory")
-    private String ourVision;
+    @NotBlank(message = "Vision is mandatory")
+    private String vision;
     
     @NotBlank(message = "Our Story is mandatory")
     private String ourStory;
+    
+    @NotBlank(message = "Why Choose is mandatory")
+    private String whyChoose;
 
 	public Long getId() {
 		return id;
@@ -59,20 +62,20 @@ public class AboutUsDto {
 		this.image = image;
 	}
 
-	public String getOurMission() {
-		return ourMission;
+	public String getMission() {
+		return mission;
 	}
 
-	public void setOurMission(String ourMission) {
-		this.ourMission = ourMission;
+	public void setMission(String mission) {
+		this.mission = mission;
 	}
 
-	public String getOurVision() {
-		return ourVision;
+	public String getVision() {
+		return vision;
 	}
 
-	public void setOurVision(String ourVision) {
-		this.ourVision = ourVision;
+	public void setVision(String vision) {
+		this.vision = vision;
 	}
 
 	public String getOurStory() {
@@ -82,7 +85,14 @@ public class AboutUsDto {
 	public void setOurStory(String ourStory) {
 		this.ourStory = ourStory;
 	}
-    
+
+	public String getWhyChoose() {
+		return whyChoose;
+	}
+
+	public void setWhyChoose(String whyChoose) {
+		this.whyChoose = whyChoose;
+	}
     
 }
 

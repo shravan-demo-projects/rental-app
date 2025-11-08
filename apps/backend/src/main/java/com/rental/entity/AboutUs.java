@@ -2,6 +2,9 @@ package com.rental.entity;
 
 import jakarta.persistence.*;
 
+/**
+ * 
+ */
 @Entity
 @Table(name = "about_us")
 public class AboutUs {
@@ -19,13 +22,16 @@ public class AboutUs {
     private String image;
 
     @Column(columnDefinition = "TEXT", nullable = false)
-    private String ourMission;
+    private String mission;
     
     @Column(columnDefinition = "TEXT", nullable = false)
-    private String ourVision;
+    private String vision;
     
     @Column(columnDefinition = "TEXT", nullable = false)
     private String ourStory;
+    
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String whyChoose;
 
 	public Long getId() {
 		return id;
@@ -59,20 +65,20 @@ public class AboutUs {
 		this.image = image;
 	}
 
-	public String getOurMission() {
-		return ourMission;
+	public String getMission() {
+		return mission;
 	}
 
-	public void setOurMission(String ourMission) {
-		this.ourMission = ourMission;
+	public void setMission(String mission) {
+		this.mission = mission;
 	}
 
-	public String getOurVision() {
-		return ourVision;
+	public String getVision() {
+		return vision;
 	}
 
-	public void setOurVision(String ourVision) {
-		this.ourVision = ourVision;
+	public void setVision(String vision) {
+		this.vision = vision;
 	}
 
 	public String getOurStory() {
@@ -82,4 +88,14 @@ public class AboutUs {
 	public void setOurStory(String ourStory) {
 		this.ourStory = ourStory;
 	}
+
+	public String getWhyChoose() {
+		return whyChoose;
+	}
+
+	public void setWhyChoose(String whyChoose) {
+		this.whyChoose = whyChoose;
+	}
+
+    
 }

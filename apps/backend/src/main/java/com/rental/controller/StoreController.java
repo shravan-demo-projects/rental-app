@@ -1,5 +1,6 @@
 package com.rental.controller;
 
+import com.rental.dto.DeliverabilityResponse;
 import com.rental.dto.ResponseBuilder;
 import com.rental.dto.StoreLocationDTO;
 import com.rental.dto.SuccessResponse;
@@ -54,4 +55,22 @@ public class StoreController {
         storeService.deleteStore(id);
         return ResponseBuilder.build(HttpStatus.OK, "Store deleted successfully.", null);
     }
+    
+    @GetMapping("/deliverability")
+    public ResponseEntity<SuccessResponse> checkDeliverability(
+            @RequestParam String zip,
+            @RequestParam Double lat,
+            @RequestParam Double lon
+    ) {
+    	
+        if (zip == null || zip.isBlank() || lat == null || lon == null ||
+            lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Invalid zip/lat/lon", null);
+        }
+    	
+        DeliverabilityResponse resp = storeService.checkDeliverability(zip, lat, lon);
+        String message = resp.isDeliverable() ? "Deliverable" : "Not deliverable";
+        return ResponseBuilder.build(HttpStatus.OK, message, resp);
+    }
+
 }

@@ -1,9 +1,11 @@
 package com.rental.controller;
-
+import com.rental.entity.Product;
 import com.rental.dto.ProductDto;
 import com.rental.dto.ProductSpecificationDto;
 import com.rental.dto.ResponseBuilder;
 import com.rental.dto.SuccessResponse;
+import com.rental.globalexception.ResourceNotFoundException;
+import com.rental.repository.ProductRepository;
 import com.rental.service.ProductService;
 import jakarta.validation.Valid;
 import java.util.Map;
@@ -15,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
 
 @RestController
 @RequestMapping("/product")
@@ -31,6 +36,8 @@ public class ProductController {
 
     @Autowired
     private ProductService productService;
+    @Autowired
+    private ProductRepository productRepository;
 
     @PostMapping("/specifications")
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -52,6 +59,16 @@ public class ProductController {
         productService.deleteSpecification(id);
         return ResponseBuilder.build(HttpStatus.OK, "Specification deleted successfully.", null);
     }
+
+    // @PutMapping("/{id}/status")
+    // @PreAuthorize("hasAuthority('ADMIN')")
+    // public ResponseEntity<?> updateProductStatus(@PathVariable Long id, @RequestParam boolean active) {
+    //     Product product = productRepository.findById(id)
+    //         .orElseThrow(() -> new RuntimeException("Product not found"));
+    //     product.setActive(active);
+    //     productRepository.save(product);
+    //     return ResponseEntity.ok(Map.of("success", true, "status", active));
+    // }
 
     @GetMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -100,6 +117,11 @@ public class ProductController {
         return ResponseBuilder.build(HttpStatus.OK, "Product reactivated successfully.", null);
     }
 
+    @GetMapping
+    public ResponseEntity<List<ProductDto>> listProducts() {
+        return ResponseEntity.ok(productService.getAllProductsForUsers());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<SuccessResponse> getProduct(@PathVariable Long id) {
         ProductDto productDto = productService.getProduct(id);
@@ -121,5 +143,16 @@ public class ProductController {
 
         Page<ProductDto> products = productService.getAllProducts(page, size, sortBy, sortDir, filters);
         return ResponseBuilder.build(HttpStatus.OK, "Products fetched successfully.", products);
+    }
+    @PatchMapping("/{id}/status")
+    // @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<Void> updateStatus(@PathVariable Long id, @RequestBody StatusToggleRequest req) {
+        productService.setProductActive(id, req.isActive());
+        return ResponseEntity.noContent().build();
+    }
+    public static class StatusToggleRequest {
+        private boolean active;
+        public boolean isActive() { return active; }
+        public void setActive(boolean active) { this.active = active; }
     }
 }

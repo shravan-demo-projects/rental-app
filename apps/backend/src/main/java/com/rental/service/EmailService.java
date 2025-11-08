@@ -532,6 +532,75 @@ public class EmailService {
         sendOutForDeliveryEmailWithReturnBarcode(customer, item, barcodeImageUrl, null);
     }
 
+    public void sendRegistrationConfirmation(String to, Set<Role> roles) {
+        String subject = "Registration Successful - WheelAssist Rental";
+
+        String htmlContent =
+                "<p>Welcome to WheelAssist Rental!</p>" +
+                "<p>Your registration was successful. Our Team will review your application once approved you'll get an approval Email </p>" +
+                "<p>Thank you for choosing WheelAssist Rental!</p>" +
+                "<p>The WheelAssist Rental Team</p>";
+
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
+    public void notifyAdminNewRegistration(String userFullName, String userEmail) {
+        String subject = "New User Registration - WheelAssist Rental";
+
+        String htmlContent =
+                "<p>A new user has registered on WheelAssist Rental.</p>" +
+                "<p><strong>Name:</strong> " + esc(userFullName) + "<br>" +
+                "<strong>Email:</strong> " + esc(userEmail) + "</p>" +
+                "<p>Please review and approve the registration as necessary.</p>" +
+                "<p>Thank you,<br>The WheelAssist Rental Team</p>";
+
+        if (adminEmailCsv != null && !adminEmailCsv.isBlank()) {
+            String[] adminEmails = adminEmailCsv.split(",");
+            for (String adminEmail : adminEmails) {
+                sendHtmlEmail(adminEmail.trim(), subject, htmlContent);
+            }
+        }
+    }
+
+    public void sendApprovalEmail(String to, Set<Role> roles) {
+        String link = generateFrontendLink(roles) + "/login";
+        String subject = "Account Approved - WheelAssist Rental";
+
+        String htmlContent =
+                "<p>Congratulations!</p>" +
+                "<p>Your account has been approved. You can now log in to your account using the button below:</p>" +
+                "<p style=\"text-align:center;\">" +
+                "  <a href=\"" + link + "\" " +
+                "     style=\"display:inline-block; padding:10px 20px; font-size:16px; " +
+                "            color:#ffffff; background-color:#28a745; text-decoration:none; " +
+                "            border-radius:5px;\">" +
+                "     Log In to Your Account" +
+                "  </a>" +
+                "</p>" +
+                "<p>Your Login Details:</p>" +
+                "<ul>" +
+                "<li><strong>Email:</strong> " + esc(to) + "</li>"  +
+                "</ul>" +  
+                "<p>Password: Test@1234 + </p>" +
+                "<p>Thank you for choosing WheelAssist Rental!</p>" +
+                "<p>The WheelAssist Rental Team</p>";
+
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+    public void sendRejectionEmail(String to) {
+        String subject = "Account Rejected - WheelAssist Rental";
+
+        String htmlContent =
+                "<p>We regret to inform you that your account application has been rejected after careful review.</p>" +
+                "<p>If you have any questions or need further assistance, please feel free to contact our support team.</p>" +
+                "<p>Thank you for considering WheelAssist Rental.</p>" +
+                "<p>The WheelAssist Rental Team</p>";
+
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
+
+
     public void sendOutForDeliveryEmailWithReturnBarcode(User customer, RentalOrderItem item, String barcodeImageUrl, byte[] inlinePng) {
         String subject = "Your item is pickedup – Return barcode inside (Order " + item.getRentalOrder().getId() + ")";
         String cid = "return_" + item.getId();

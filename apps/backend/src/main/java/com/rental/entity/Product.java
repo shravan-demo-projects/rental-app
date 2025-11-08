@@ -45,8 +45,8 @@ public class Product {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "specification_id", nullable = false)
     private ProductSpecification specification;
-    
-    private Boolean isActive;
+    @Column (nullable=false)
+    private Boolean active=true;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     
@@ -128,11 +128,11 @@ public class Product {
 	public void setSpecification(ProductSpecification specification) {
 		this.specification = specification;
 	}
-	public Boolean getIsActive() {
-		return isActive;
+	public Boolean isActive() {
+		return active;
 	}
-	public void setIsActive(Boolean isActive) {
-		this.isActive = isActive;
+	public void setActive(Boolean active) {
+		this.active = active;
 	}
 	public LocalDateTime getCreatedAt() {
 		return createdAt;

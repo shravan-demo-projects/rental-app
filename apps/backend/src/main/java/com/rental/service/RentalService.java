@@ -1,5 +1,6 @@
 package com.rental.service;
 
+import com.amazonaws.Response;
 import com.rental.dto.*;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
@@ -28,6 +29,8 @@ public interface RentalService {
 
     ResponseEntity<SuccessResponse> getRentalOrdersByUser(Long userId);
 
+//     ResponseEntity<SuccessResponse> getRentalOrderItemsByStore(Long storeId, String storeName);
+
     public ResponseEntity<SuccessResponse> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
             String status, Long userId, String userName,
@@ -51,6 +54,7 @@ public interface RentalService {
 
 	ResponseEntity<SuccessResponse> getRentalItemByItemId(Long itemId);
 
-	ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId);
+	// ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId);
+        // ResponseEntity<SuccessResponse> getRentalOrdersByStoreName(String storeName);
     
 }

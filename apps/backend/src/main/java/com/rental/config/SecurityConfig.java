@@ -40,6 +40,10 @@ public class SecurityConfig {
                         "/swagger-ui.html"
                 ).permitAll()
 
+                .requestMatchers("/api/reservations/**").permitAll()
+
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                 // ---------------- Static/Images ----------------
                 .requestMatchers("/about-us-images/**").permitAll()
                 .requestMatchers("/product-images/**").permitAll()
@@ -217,6 +221,47 @@ public class SecurityConfig {
                 .requestMatchers("/slot-config/current/slots").hasAuthority("ADMIN")
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                //------------Provider Engagement---------------
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/status/{status}").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/{id}").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/getallregistrations").hasAnyAuthority("ADMIN")
+
+
+
+                .requestMatchers(HttpMethod.PUT,  "/admin/provider-registrations/{id}/approve").hasAnyAuthority("ADMIN")
+
+
+                .requestMatchers(HttpMethod.PUT,  "/admin/provider-registrations/{id}/reject").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/stats").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.POST,  "api/provider/registrations").permitAll()
+
+                .requestMatchers("/api/providers/registrations").permitAll()
+
+                .requestMatchers("/api/providers/**").permitAll()
+
+
+                .requestMatchers("/api/auth/**").permitAll()
+
+                //---------------- Reserve Equipment ---------------
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/status/{status}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/{id}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/equipment-type/{type}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/date-range").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/admin/reservations/{id}/confirm").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/stats").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/reservations/").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/api/reservations/**").permitAll()
+
+
+
+
 
                 // ---------------- Everything else ----------------
                 .anyRequest().authenticated()
@@ -420,24 +465,28 @@ public class SecurityConfig {
 //                // Static folders (barcodes/proofs) still public
 //                .requestMatchers("/barcodes/**", "/delivery-proofs/**").permitAll()
 //
-//                // ---------------- PUBLIC barcode-driven scan flow (UI + web handlers) ----------------
-//                // Camera/scan UI
-//                .requestMatchers(HttpMethod.GET,  "/scan/**").permitAll()    // covers /scan and /scan/{action}/{id}
-//                // Web handlers that barcodes hit (path-based)
-//                .requestMatchers(HttpMethod.GET,  "/r/go/**").permitAll()
-//                .requestMatchers(HttpMethod.POST, "/r/proof").permitAll()
-//                // Backward-compat public token pages (if still present)
-//                .requestMatchers(HttpMethod.GET,  "/rentals/scan/**").permitAll()
+//                // ---------------- PUBLIC barcode-driven scan flow ----------------
+//                // (UI + proof/return assets from other controllers)
+//                .requestMatchers(HttpMethod.GET,  "/scan").permitAll()                  // camera UI
+//                .requestMatchers(HttpMethod.GET,  "/r/go/**").permitAll()               // code-based route (redirector)
+//                .requestMatchers(HttpMethod.POST, "/r/proof").permitAll()               // proof upload endpoint
 //
-//                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+//                // Proof/Return assets (served by ProofUiController / others)
+//                .requestMatchers(HttpMethod.GET,  "/rentals/items/*/proof-slip").permitAll()
+//                .requestMatchers(HttpMethod.GET,  "/rentals/items/*/proof-barcode.png").permitAll()
+//                .requestMatchers(HttpMethod.GET,  "/rentals/items/*/return-barcode.png").permitAll()
 //
-//                // Code-first scans (RentalController)
+//                // Code-first scans (from RentalController)
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/store-pickup").permitAll()
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/dispatch").permitAll()
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/proof").permitAll()
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/return").permitAll()
+//                
+//                .requestMatchers(HttpMethod.GET, "/r/go/**").permitAll()
+//                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 //
-//                // Image-first scans (RentalController)
+//
+//                // Image-first scans (from RentalController)
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/dispatch-image").permitAll()
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/store-pickup-image").permitAll()
 //                .requestMatchers(HttpMethod.POST, "/rentals/scan/proof-image").permitAll()

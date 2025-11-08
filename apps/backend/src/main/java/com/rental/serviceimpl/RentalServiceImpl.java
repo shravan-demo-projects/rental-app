@@ -21,7 +21,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import org.hibernate.Hibernate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +46,7 @@ import com.rental.dto.RentalOrderRequest;
 import com.rental.dto.ResponseBuilder;
 import com.rental.dto.StoreLocationDTO;
 import com.rental.dto.SuccessResponse;
+import com.rental.dto.RentalOrderDTO.OrderItemDTO;
 import com.rental.entity.CartItem;
 import com.rental.entity.CostManagement;
 import com.rental.entity.DeliveryAddress;
@@ -97,6 +97,7 @@ import com.stripe.model.PaymentIntent;
 import com.stripe.model.Refund;
 import com.stripe.param.PaymentIntentCreateParams;
 import com.stripe.param.RefundCreateParams;
+import com.rental.globalexception.ResourceNotFoundException;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.criteria.Expression;
@@ -1081,6 +1082,31 @@ public class RentalServiceImpl implements RentalService {
         return ResponseBuilder.build(HttpStatus.OK, "Order fetched successfully", mapEntityToDto(order));
     }
 
+    // @Override
+    // @Transactional(readOnly = true)
+    // public ResponseEntity<SuccessResponse> getRentalOrdersByStoreName(String storeName) {
+    //     List<RentalOrder> orders = rentalOrderRepo.findByStoreName(storeName);
+
+    //     if (orders.isEmpty()) {
+    //         throw new ResourceNotFoundException("No rental orders found for store: " + storeName);
+    //     }
+
+    //     List<OrderItemDTO> dtos = orders.stream()
+    //             .map(this::mapOrderToDto)
+    //             .collect(Collectors.toList());
+
+    //     return ResponseBuilder.build(HttpStatus.OK, "Rental orders fetched successfully", dtos);
+    // }
+    // private OrderItemDTO mapOrderToDto(RentalOrder order) {
+    //     OrderItemDTO dto = new OrderItemDTO();
+    //     dto.setId(order.getId());
+    //     dto.setOrderNumber(order.getOrderNumber());
+    //     dto.setOrderDate(order.getOrderDate());
+    //     dto.setStoreName(order.getStore().getStoreName());
+    //     return dto;
+    // }
+
+
     @Override
     @Transactional(readOnly = true)
     public ResponseEntity<SuccessResponse> getRentalOrdersByUser(Long userId) {
@@ -1091,7 +1117,31 @@ public class RentalServiceImpl implements RentalService {
                 .collect(Collectors.toList());
         return ResponseBuilder.build(HttpStatus.OK, "Orders fetched successfully", dtos);
     }
+    // @Override
+    // @Transactional(readOnly = true)
+    // public ResponseEntity<SuccessResponse>getRentalOrderItemsByStoreName(Long storeId, String storeName) {
+    //     StoreLocation store = storeLocationRepo.findById(storeId)
+    //             .orElseThrow(() -> new StoreNotFoundException("Store not found with ID: " + storeId));
+    //     List<RentalOrderDTO> dtos = rentalOrderItemRepo.findByStoreLocationAndDeliveryOption(
+    //                     store, DeliveryOption.STORE_PICKUP).stream()
+    //             .filter(item -> item.getProduct() != null &&
+    //                     item.getProduct().getName() != null &&
+    //                     item.getProduct().getName().toLowerCase().contains(storeName.toLowerCase()))
+    //             .map(this::mapItemEntityToDto)
+    //             .collect(Collectors.toList());
+    //     return ResponseBuilder.build(HttpStatus.OK, "Store pickup items fetched successfully", dtos);
+    // }
 
+    // @Override
+    // public ResponseEntity<SuccessResponse> getRentalOrderItemsByStore(Long storeId, String storeName) {
+    //     StoreLocation store = storeLocationRepo.findById(storeId)
+    //             .orElseThrow(() -> new StoreNotFoundException("Store not found with ID: " + storeId));
+    //     List<RentalOrderDTO> dtos = rentalOrderItemRepo.findByStoreLocationAndDeliveryOption(
+    //                     store, DeliveryOption.STORE_PICKUP).stream()
+    //             .map(this::mapItemEntityToDto)
+    //             .collect(Collectors.toList());
+    //     return ResponseBuilder.build(HttpStatus.OK, "Store pickup items fetched successfully", dtos);
+    // }
     @Override
     public ResponseEntity<SuccessResponse> getAllRentalOrders(
             int page, int size, String sortBy, String direction,
@@ -1137,6 +1187,12 @@ public class RentalServiceImpl implements RentalService {
                         cb.like(ln, q),
                         cb.like(full, q)
                 ));
+            }
+            if (userName != null && !userName.isBlank()) {
+                String s = "%" + userName.trim().toLowerCase() + "%";
+                Join<RentalOrder, RentalOrderItem> storeJoin = root.join("rentalOrderItems", JoinType.LEFT);
+                Join<RentalOrderItem, StoreLocation> locJoin = storeJoin.join("storeLocation", JoinType.LEFT);
+                preds.add(cb.like(cb.lower(locJoin.get("storeName")), s));
             }
 
             Join<RentalOrder, RentalOrderItem> itemsJoin = root.join("rentalOrderItems", JoinType.LEFT);
@@ -1410,6 +1466,7 @@ public class RentalServiceImpl implements RentalService {
         return ResponseBuilder.build(HttpStatus.OK, "Item cancelled with applied policy.", payload);
     }
 
+
     private RentalOrderDTO mapEntityToDto(RentalOrder ro) {
         RentalOrderDTO dto = new RentalOrderDTO();
         dto.setId(ro.getId());
@@ -1427,6 +1484,8 @@ public class RentalServiceImpl implements RentalService {
         dto.setDeliveryStatus(ro.getRentalStatus());
         dto.setAmountPaidAtCheckout(ro.getAmountPaidAtCheckout());
         dto.setCreatedAt(ro.getCreatedAt());
+        
+
 
         List<RentalOrderItem> items = rentalOrderItemRepo.findByRentalOrder(ro);
 
@@ -1863,18 +1922,18 @@ public class RentalServiceImpl implements RentalService {
 
     }
 
-    @Override
-    public ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId) {
-        return rentalOrderItemRepo.findById(itemId)
-                .map(it -> {
-                    if (it.getRentalOrder() == null || !it.getRentalOrder().getId().equals(orderId)) {
-                        return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item does not belong to order", null);
-                    }
-                    return ResponseBuilder.build(HttpStatus.OK, "Item fetched successfully", renderItemPayload(it));
-                })
-                .orElseGet(() -> ResponseBuilder.build(HttpStatus.NOT_FOUND, "Item not found: " + itemId, null));
+    // @Override
+    // public ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId) {
+    //     return rentalOrderItemRepo.findById(itemId)
+    //             .map(it -> {
+    //                 if (it.getRentalOrder() == null || !it.getRentalOrder().getId().equals(orderId)) {
+    //                     return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item does not belong to order", null);
+    //                 }
+    //                 return ResponseBuilder.build(HttpStatus.OK, "Item fetched successfully", renderItemPayload(it));
+    //             })
+    //             .orElseGet(() -> ResponseBuilder.build(HttpStatus.NOT_FOUND, "Item not found: " + itemId, null));
 
-    }
+    // }
 }
 
 

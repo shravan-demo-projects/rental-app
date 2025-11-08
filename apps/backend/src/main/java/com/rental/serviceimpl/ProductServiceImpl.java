@@ -7,9 +7,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +28,7 @@ import com.rental.entity.ProductSpecification;
 import com.rental.entity.StoreLocation;
 import com.rental.globalexception.FileUploadException;
 import com.rental.globalexception.InvalidFileFormatException;
+import com.rental.globalexception.ResourceNotFoundException;
 import com.rental.globalexception.SpecificationNotFoundException;
 import com.rental.globalexception.StoreNotFoundException;
 import com.rental.repository.ProductRepository;
@@ -32,10 +37,12 @@ import com.rental.repository.StoreLocationRepository;
 import com.rental.service.ProductFilterSpecification;
 import com.rental.service.ProductService;
 import jakarta.transaction.Transactional;
+// import com.rental.dto.ProductDto;
 @Service
 public class ProductServiceImpl implements ProductService {
 
     private static final Logger logger = LoggerFactory.getLogger(ProductServiceImpl.class);
+    private ModelMapper modelMapper;
 
     @Autowired
     private ProductRepository productRepo;
@@ -57,6 +64,36 @@ public class ProductServiceImpl implements ProductService {
         logger.info("Specification added with ID: {}.", specification.getId());
         return specification.getId();
     }
+
+    @Override
+    public void setProductActive(Long productId, boolean active) {
+        Product product = productRepo.findById(productId)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + productId));
+        product.setActive(active);
+        productRepo.save(product);
+    }
+
+    @Override
+    public ProductDto getProductDto(Long id) {
+        Product p = productRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + id));
+        ProductDto dto = modelMapper.map(p, ProductDto.class);
+        // Add derived field for UI convenience:
+        dto.setAvailabilityStatus(p.isActive() ? "AVAILABLE" : "IN_REPAIR");
+        return dto;
+    }
+
+    @Override
+    public List<ProductDto> getAllProductsForUsers() {
+        List<Product> all = productRepo.findAll(); // return all but with active flag
+        return all.stream().map(p -> {
+            ProductDto dto = modelMapper.map(p, ProductDto.class);
+            dto.setAvailabilityStatus(p.isActive() ? "AVAILABLE" : "IN_REPAIR");
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+
 
     @Override
     public void updateSpecification(Long id, ProductSpecificationDto dto) {
@@ -94,7 +131,7 @@ public class ProductServiceImpl implements ProductService {
         product.setSpecification(spec);
         product.setCreatedAt(LocalDateTime.now());
         product.setUpdatedAt(LocalDateTime.now());
-        product.setIsActive(true);
+        product.setActive(true);
 
         Set<String> allImages = dto.getImages() != null ? new HashSet<>(dto.getImages()) : new HashSet<>();
 
@@ -192,10 +229,10 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found."));
 
-        if (!Boolean.TRUE.equals(product.getIsActive())) {
+        if (!Boolean.TRUE.equals(product.isActive())) {
             throw new RuntimeException("Product is already inactive.");
         }
-        product.setIsActive(false);
+        product.setActive(false);
         productRepo.save(product);
         logger.info("Product {} soft-deleted.", id);
     }
@@ -216,10 +253,10 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found."));
 
-        if (Boolean.TRUE.equals(product.getIsActive())) {
+        if (Boolean.TRUE.equals(product.isActive())) {
             throw new RuntimeException("Product is already active."); 
         }
-        product.setIsActive(true);
+        product.setActive(true);
         productRepo.save(product);
         logger.info("Product {} reactivated.", id);
     }
@@ -287,7 +324,7 @@ public class ProductServiceImpl implements ProductService {
         dto.setPrice(product.getPrice());
         dto.setStockQuantity(product.getStockQuantity());
         dto.setAvailableQuantity(product.getAvailableQuantity());
-        dto.setIsActive(product.getIsActive());
+        dto.setIsActive(product.isActive());
         if (product.getSpecification() != null) {
             dto.setSpecificationId(product.getSpecification().getId());
             dto.setProductSpecificationDto(mapToDto(product.getSpecification()));

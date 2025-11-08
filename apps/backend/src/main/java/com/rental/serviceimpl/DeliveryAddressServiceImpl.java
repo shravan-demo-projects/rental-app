@@ -51,13 +51,25 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                 throw new InvalidDeliveryAddressException("Zip code, latitude, and longitude are required.");
             }
 
+//            Optional<DeliveryAddress> dup = deliveryAddressRepo.findDuplicateAddress(
+//                    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
+//                    dto.getLatitude(), dto.getLongitude(), dto.getUserId(), null);
+//
+//            if (dup.isPresent()) {
+//                throw new DuplicateDeliveryAddressException("Duplicate address already exists for the user.");
+//            }
+            
             Optional<DeliveryAddress> dup = deliveryAddressRepo.findDuplicateAddress(
-                    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
-                    dto.getLatitude(), dto.getLongitude(), dto.getUserId(), null);
+            	    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
+            	    dto.getLatitude(), dto.getLongitude(), dto.getUserId(), null
+            	);
 
-            if (dup.isPresent()) {
-                throw new DuplicateDeliveryAddressException("Duplicate address already exists for the user.");
-            }
+            	if (dup.isPresent()) {
+            	    // idempotent behavior
+            	    logger.info("Duplicate address detected; returning existing address id={}", dup.get().getId());
+            	    return ResponseBuilder.build(HttpStatus.OK, "Address already exists; using saved address", toDto(dup.get()));
+            	}
+
 
             if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
                 throw new InvalidDeliveryAddressException("Address is outside the delivery range of any store or the zip code is not served.");
@@ -105,13 +117,24 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                 throw new InvalidDeliveryAddressException("Zip code, latitude, and longitude are required.");
             }
 
+//            Optional<DeliveryAddress> dup = deliveryAddressRepo.findDuplicateAddress(
+//                    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
+//                    dto.getLatitude(), dto.getLongitude(), null, dto.getSessionId());
+//
+//            if (dup.isPresent()) {
+//                throw new DuplicateDeliveryAddressException("Duplicate address already exists for the guest.");
+//            }
+            
             Optional<DeliveryAddress> dup = deliveryAddressRepo.findDuplicateAddress(
-                    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
-                    dto.getLatitude(), dto.getLongitude(), null, dto.getSessionId());
+            	    dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
+            	    dto.getLatitude(), dto.getLongitude(), null, dto.getSessionId()
+            	);
 
-            if (dup.isPresent()) {
-                throw new DuplicateDeliveryAddressException("Duplicate address already exists for the guest.");
-            }
+            	if (dup.isPresent()) {
+            	    logger.info("Duplicate guest address detected; returning existing id={}", dup.get().getId());
+            	    return ResponseBuilder.build(HttpStatus.OK, "Address already exists; using saved address", toDto(dup.get()));
+            	}
+
 
             if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
                 throw new InvalidDeliveryAddressException("Address is outside the delivery range of any store or the zip code is not served.");
@@ -163,9 +186,15 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                     dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
                     dto.getLatitude(), dto.getLongitude(), null, sessionId);
 
+//            if (dup.isPresent() && !dup.get().getId().equals(id)) {
+//                throw new DuplicateDeliveryAddressException("Another guest address with the same details already exists.");
+//            }
+            
             if (dup.isPresent() && !dup.get().getId().equals(id)) {
-                throw new DuplicateDeliveryAddressException("Another guest address with the same details already exists.");
+                logger.info("Update resulted in duplicate of id={}; returning existing", dup.get().getId());
+                return ResponseBuilder.build(HttpStatus.OK, "Address already exists; using saved address", toDto(dup.get()));
             }
+
 
             if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
                 throw new InvalidDeliveryAddressException("Updated address is outside the delivery range.");
@@ -177,6 +206,11 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
             existing.setZipCode(dto.getZipCode());
             existing.setLatitude(dto.getLatitude());
             existing.setLongitude(dto.getLongitude());
+            
+            existing.setName(dto.getName());
+            existing.setPhone(dto.getPhone());
+            existing.setEmail(dto.getEmail());
+            existing.setSpecialInstructions(dto.getSpecialInstructions());
 
             deliveryAddressRepo.save(existing);
             logger.info("Guest delivery address updated successfully for ID: {}", id);
@@ -268,9 +302,15 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
                     dto.getStreet(), dto.getCity(), dto.getState(), dto.getZipCode(),
                     dto.getLatitude(), dto.getLongitude(), existing.getUser() != null ? existing.getUser().getId() : null, null);
 
+//            if (dup.isPresent() && !dup.get().getId().equals(id)) {
+//                throw new DuplicateDeliveryAddressException("Another address with the same details already exists.");
+//            }
+            
             if (dup.isPresent() && !dup.get().getId().equals(id)) {
-                throw new DuplicateDeliveryAddressException("Another address with the same details already exists.");
+                logger.info("Update resulted in duplicate of id={}; returning existing", dup.get().getId());
+                return ResponseBuilder.build(HttpStatus.OK, "Address already exists; using saved address", toDto(dup.get()));
             }
+
 
             if (!isZipAndLocationDeliverable(dto.getZipCode(), dto.getLatitude(), dto.getLongitude())) {
                 throw new InvalidDeliveryAddressException("Updated address is outside the delivery range.");
@@ -282,6 +322,11 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
             existing.setZipCode(dto.getZipCode());
             existing.setLatitude(dto.getLatitude());
             existing.setLongitude(dto.getLongitude());
+            
+            existing.setName(dto.getName());
+            existing.setPhone(dto.getPhone());
+            existing.setEmail(dto.getEmail());
+            existing.setSpecialInstructions(dto.getSpecialInstructions());
 
             deliveryAddressRepo.save(existing);
             logger.info("Delivery address updated successfully for ID: {}", id);
@@ -349,6 +394,34 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
         return distance <= s.getRadius();
     }
 
+//    private DeliveryAddress mapDtoToEntity(DeliveryAddressDTO dto) {
+//        DeliveryAddress e = new DeliveryAddress();
+//        e.setStreet(dto.getStreet());
+//        e.setCity(dto.getCity());
+//        e.setState(dto.getState());
+//        e.setZipCode(dto.getZipCode());
+//        e.setLatitude(dto.getLatitude());
+//        e.setLongitude(dto.getLongitude());
+//        
+//        //New fields
+//        
+//        e.setName(dto.getName());
+//        e.setPhone(dto.getPhone());
+//        e.setEmail(dto.getEmail());
+//        e.setSpecialInstructions(dto.getSpecialInstructions());
+//        return e;
+//    }
+    
+ // DeliveryAddressServiceImpl.java
+
+    private String normalizeUsPhone(String raw) {
+        if (raw == null) return null;
+        var digits = raw.replaceAll("\\D", ""); // keep digits only
+        if (digits.length() == 10) return "+1" + digits;
+        if (digits.length() == 11 && digits.startsWith("1")) return "+" + digits; // +1XXXXXXXXXX
+        return raw; // fallback (let bean validation handle)
+    }
+
     private DeliveryAddress mapDtoToEntity(DeliveryAddressDTO dto) {
         DeliveryAddress e = new DeliveryAddress();
         e.setStreet(dto.getStreet());
@@ -357,8 +430,14 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
         e.setZipCode(dto.getZipCode());
         e.setLatitude(dto.getLatitude());
         e.setLongitude(dto.getLongitude());
+
+        e.setName(dto.getName());
+        e.setPhone(normalizeUsPhone(dto.getPhone())); // << normalize here
+        e.setEmail(dto.getEmail());
+        e.setSpecialInstructions(dto.getSpecialInstructions());
         return e;
     }
+
 
     private DeliveryAddressDTO toDto(DeliveryAddress e) {
         DeliveryAddressDTO dto = new DeliveryAddressDTO();
@@ -371,6 +450,13 @@ public class DeliveryAddressServiceImpl implements DeliveryAddressService {
         dto.setLongitude(e.getLongitude());
         if (e.getUser() != null) dto.setUserId(e.getUser().getId());
         dto.setSessionId(e.getSessionId());
+        
+        
+     // NEW fields
+        dto.setName(e.getName());
+        dto.setPhone(e.getPhone());
+        dto.setEmail(e.getEmail());
+        dto.setSpecialInstructions(e.getSpecialInstructions());
         return dto;
     }
 }

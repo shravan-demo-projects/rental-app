@@ -21,6 +21,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>,JpaSpeci
 	    @Transactional
 	    @Query(value = "DELETE FROM store_product_map WHERE store_id = :storeId", nativeQuery = true)
 	    void deleteMappingsForStore(@Param("storeId") Long storeId);
+
+		boolean existsBySku(String sku);
 	
 
 }

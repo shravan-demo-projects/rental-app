@@ -106,6 +106,57 @@ public class StoreServiceImpl implements StoreService {
     }
 
     @Override
+    public List<StoreLocationDTO> getStoresByName(String name) {
+        log.info("Searching for stores with name containing: {}", name);
+        return storeRepo.findByNameContainingIgnoreCase(name)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByAddress(String address) {
+        log.info("Searching for stores with address containing: {}", address);
+        return storeRepo.findByAddressContainingIgnoreCase(address)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByCity(String city) {
+        log.info("Searching for stores with city containing: {}", city);
+        return storeRepo.findByDeliveryZipCodes_CityContainingIgnoreCase(city)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByState(String state) {
+        log.info("Searching for stores with state containing: {}", state);
+        return storeRepo.findByDeliveryZipCodes_StateContainingIgnoreCase(state)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByRadius(String radius) {
+        log.info("Searching for stores with radius: {}", radius);
+        int radiusValue = Integer.parseInt(radius);
+        return storeRepo.findByRadius(radiusValue)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     @Transactional
     public Long updateStore(Long id, StoreLocationDTO dto, Integer radius) {
         log.info("Updating store with ID: {}", id);

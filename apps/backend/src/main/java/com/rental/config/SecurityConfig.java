@@ -106,6 +106,25 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/getuserbyid/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/getuserbyemail").permitAll()
 
+                // --- Referrals
+                .requestMatchers(HttpMethod.GET, "/referrals/coupons").permitAll()
+                .requestMatchers(HttpMethod.POST, "/referrals/coupons").permitAll()
+                .requestMatchers(HttpMethod.GET, "/referral-config").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/referral-config/update").hasAnyAuthority("ADMIN", "SUPER_ADMIN")
+
+                // ----- Testimonials (now in TestimonialController) -----
+                .requestMatchers(HttpMethod.GET, "/testimonial").permitAll()
+                .requestMatchers(HttpMethod.GET, "/testimonial/{id}").permitAll()
+                .requestMatchers(HttpMethod.POST, "/testimonial").permitAll()
+                .requestMatchers(HttpMethod.GET, "/testimonial/all").hasAnyAuthority("ADMIN", "SUPER_ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/testimonial/{id}").hasAnyAuthority("ADMIN", "SUPER_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/testimonial/{id}").hasAnyAuthority("ADMIN", "SUPER_ADMIN")
+
+                // ---------------- Wishlist ----------------
+                .requestMatchers(HttpMethod.GET, "/wishlist").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/wishlist/add").hasAuthority("USER")
+                .requestMatchers(HttpMethod.DELETE, "/wishlist/remove/{productId}").hasAuthority("USER")
+
                 // ---------------- Cart ----------------
                 .requestMatchers(HttpMethod.POST, "/cart/user/add").hasAuthority("USER")
                 .requestMatchers(HttpMethod.GET,  "/cart/user/items").hasAuthority("USER")
@@ -138,6 +157,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/stores/{id}").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/stores/getallstores").permitAll()
                 .requestMatchers(HttpMethod.GET, "/stores/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/by-name").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/by-address").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/by-city").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/by-state").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/by-radius").permitAll()
 
                 // ---------------- Delivery Addresses ----------------
                 .requestMatchers(HttpMethod.POST,   "/delivery-addresses/user").hasAuthority("USER")
@@ -223,6 +247,12 @@ public class SecurityConfig {
                 .requestMatchers("/drivers/delivery-slots/labels").permitAll()
                 .requestMatchers("/drivers/delivery-slots/unique-flat-labels").permitAll()
                 .requestMatchers("/slot-config/current/slots").hasAuthority("ADMIN")
+
+                // ---------------- Newsletter ----------------
+                .requestMatchers(HttpMethod.POST, "/newsletter/subscribe").permitAll()
+                .requestMatchers(HttpMethod.POST, "/newsletter/send").hasAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/newsletter/unsubscribe").permitAll()
+                .requestMatchers(HttpMethod.GET, "/newsletter/subscribers").permitAll()
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 

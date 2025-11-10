@@ -161,7 +161,7 @@ public class User {
 			this.twoFactorTempSecret = twoFactorTempSecret;
 		}
 	
-		}
+		
 
 		public String getImageUrl() {
 			return imageUrl;

@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import com.rental.enums.PaymentMethod;
 import com.rental.enums.RentalStatus;
+import java.time.LocalDate;
+
 
 @Entity
 @Table(name = "rental_orders")
@@ -15,6 +17,7 @@ public class RentalOrder {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+	
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -72,6 +75,7 @@ public class RentalOrder {
 		this.id = id;
 	}
 
+	
 	public User getUser() {
 		return user;
 	}

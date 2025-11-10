@@ -9,7 +9,7 @@ import java.util.Set;
 @Entity
 @Table(name = "store_locations", 
 uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"name", "address"}),
+    @UniqueConstraint(columnNames = {"Store name", "address"}),
     @UniqueConstraint(columnNames = {"latitude", "longitude"})
 })
 public class StoreLocation {
@@ -17,7 +17,7 @@ public class StoreLocation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name="store_name")
     private String name;
 
     @Column(nullable = false)

@@ -1,8 +1,6 @@
 package com.rental.controller;
 
 import com.rental.dto.*;
-import com.rental.dto.ResponseBuilder;
-import com.rental.dto.SuccessResponse;
 import com.rental.entity.RentalOrderItem;
 import com.rental.repository.RentalOrderItemRepository;
 import com.rental.service.BarcodeService;
@@ -48,16 +46,11 @@ public class RentalController {
     public ResponseEntity<SuccessResponse> getRentalOrdersByUser(@PathVariable Long userId) {
         return rentalService.getRentalOrdersByUser(userId);
     }
-
     @GetMapping("/items/{itemId}")
     public ResponseEntity<SuccessResponse> getRentalItemByItemId(@PathVariable Long itemId) {
         return rentalService.getRentalItemByItemId(itemId);
     }
 
-    @GetMapping("/{orderId}/items/{itemId}")
-    public ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(@PathVariable Long orderId, @PathVariable Long itemId) {
-        return rentalService.getRentalItemByOrderAndItem(orderId,itemId);
-    }
 
     @GetMapping("/getallorders")
     public ResponseEntity<SuccessResponse> getAllRentalOrders(

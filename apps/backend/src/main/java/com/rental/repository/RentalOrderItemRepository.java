@@ -2,6 +2,8 @@ package com.rental.repository;
 
 import com.rental.entity.RentalOrder;
 import com.rental.entity.RentalOrderItem;
+import com.rental.entity.StoreLocation;
+import com.rental.enums.DeliveryOption;
 import com.rental.enums.RentalStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -15,6 +17,8 @@ public interface RentalOrderItemRepository extends JpaRepository<RentalOrderItem
     List<RentalOrderItem> findByRentalOrder(RentalOrder order);
 
     List<RentalOrderItem> findByReturnDateAndItemStatusIn(LocalDate date, Collection<RentalStatus> statuses);
+
+    List<RentalOrderItem> findByStoreLocationAndDeliveryOption(StoreLocation storeLocation, DeliveryOption deliveryOption);
 
     Optional<RentalOrderItem> findByDispatchBarcode(String dispatchBarcode);
     Optional<RentalOrderItem> findByPickupBarcode(String pickupBarcode);

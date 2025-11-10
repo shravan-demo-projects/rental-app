@@ -40,6 +40,10 @@ public class SecurityConfig {
                         "/swagger-ui.html"
                 ).permitAll()
 
+                .requestMatchers("/api/reservations/**").permitAll()
+
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                 // ---------------- Static/Images ----------------
                 .requestMatchers("/about-us-images/**").permitAll()
                 .requestMatchers("/product-images/**").permitAll()
@@ -255,6 +259,47 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/newsletter/subscribers").permitAll()
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                //------------Provider Engagement---------------
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/status/{status}").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/{id}").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/getallregistrations").hasAnyAuthority("ADMIN")
+
+
+
+                .requestMatchers(HttpMethod.PUT,  "/admin/provider-registrations/{id}/approve").hasAnyAuthority("ADMIN")
+
+
+                .requestMatchers(HttpMethod.PUT,  "/admin/provider-registrations/{id}/reject").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.GET,  "/admin/provider-registrations/stats").hasAnyAuthority("ADMIN")
+
+                .requestMatchers(HttpMethod.POST,  "api/provider/registrations").permitAll()
+
+                .requestMatchers("/api/providers/registrations").permitAll()
+
+                .requestMatchers("/api/providers/**").permitAll()
+
+
+                .requestMatchers("/api/auth/**").permitAll()
+
+                //---------------- Reserve Equipment ---------------
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/status/{status}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/{id}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/equipment-type/{type}").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/date-range").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/admin/reservations/{id}/confirm").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/admin/reservations/stats").hasAnyAuthority("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/reservations/").hasAuthority("USER")
+                .requestMatchers(HttpMethod.POST, "/api/reservations/**").permitAll()
+
+
+
+
 
                 // ---------------- Everything else ----------------
                 

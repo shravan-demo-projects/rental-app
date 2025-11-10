@@ -7,19 +7,21 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.cglib.core.Local;
+
 public class RentalOrderDTO {
 
     private Long id;
     private Long userId;
-    
+    private String itemName;
     private String userFirstName;
     private String userLastName;
     private String userFullName;
-    
+    private Double price;
     private BigDecimal totalCost;
     private RentalStatus deliveryStatus;       
     private BigDecimal amountPaidAtCheckout;
-    
+    private Integer quantity;
     private Instant createdAt;
 
     private List<OrderItemDTO> orderItems = new ArrayList<>();
@@ -62,8 +64,6 @@ public class RentalOrderDTO {
         private String returnPickupSlotLabel;
         private Instant returnPickupAssignedAt;
 
-        public OrderItemDTO() {}
-
 		public OrderItemDTO(Long id, Long productId, String productName, String productCategory,
 				DeliveryAddressDTO productDeliveryAddress, StoreLocationDTO storeLocation, Integer quantity,
 				BigDecimal rentalPrice, BigDecimal securityDeposit, LocalDate rentalDate, LocalDate returnDate,
@@ -72,7 +72,7 @@ public class RentalOrderDTO {
 				Instant pickupScannedAt, Instant pickupBarcodeExpiresAt, String returnBarcode, Instant returnScannedAt,
 				Instant returnBarcodeExpiresAt, String deliveryProofPhotoUrl, String deliveryProofSignatureUrl,
 				Instant deliveredAt, String pickedUpByName, String pickedUpByEmail, Instant reminder3dSentAt,
-				Instant reminder1dSentAt, String returnPickupSlotLabel, Instant returnPickupAssignedAt) {
+				Instant reminder1dSentAt, String returnPickupSlotLabel, Instant returnPickupAssignedAt ) {
 			super();
 			this.id = id;
 			this.productId = productId;
@@ -390,6 +390,7 @@ public class RentalOrderDTO {
 	public void setUserId(Long userId) {
 		this.userId = userId;
 	}
+	
 
 	public String getUserFirstName() {
 		return userFirstName;

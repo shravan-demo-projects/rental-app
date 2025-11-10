@@ -24,9 +24,13 @@ public class CorsConfig {
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
 
+        config.addExposedHeader("Authorization");
+        config.setMaxAge(3600L);
+
         
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
         source.registerCorsConfiguration("/**", config);
         source.registerCorsConfiguration("/v3/api-docs/**", config);
         source.registerCorsConfiguration("/swagger-ui.html", config);

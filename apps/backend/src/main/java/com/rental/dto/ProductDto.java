@@ -52,6 +52,8 @@ public class ProductDto {
 
     private Integer availableQuantity;
 
+	private String availabilityStatus;
+
     @NotNull(message = "Specification Id is required")
     private Long specificationId;
     
@@ -131,6 +133,12 @@ public class ProductDto {
 	}
 	public void setAvailableQuantity(Integer availableQuantity) {
 		this.availableQuantity = availableQuantity;
+	}
+	public String getAvailabilityStatus(){
+		return availabilityStatus;
+	}
+	public void setAvailabilityStatus(String availabilityStatus){
+		this.availabilityStatus=availabilityStatus;
 	}
 	public Long getSpecificationId() {
 		return specificationId;

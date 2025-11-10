@@ -3,7 +3,6 @@ package com.rental.service;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -12,7 +11,7 @@ import com.rental.entity.AppRole;
 import com.rental.entity.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
+// import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
@@ -20,13 +19,8 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String secret;
     
-    
     @Value("${jwt.expirationTime}")
     private long expirationTime;
-    
-    private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
-    }
 
 //    public String generateToken(User user) {
 //        Map<String, Object> claims = new HashMap<>();
@@ -71,9 +65,8 @@ public class JwtService {
 
 
     public String extractEmail(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(getSigningKey())
-                .build()
+        return Jwts.parser()
+                .setSigningKey(secret.getBytes())  // Updated parsing key
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();

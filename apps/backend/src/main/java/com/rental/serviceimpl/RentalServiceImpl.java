@@ -1937,7 +1937,7 @@ public class RentalServiceImpl implements RentalService {
 }
 
 
-//===========================================
+//=====Modified url=====
 
 //package com.rental.serviceimpl;
 //
@@ -1978,6 +1978,7 @@ public class RentalServiceImpl implements RentalService {
 //import org.springframework.stereotype.Service;
 //import org.springframework.transaction.annotation.Transactional;
 //import org.springframework.web.multipart.MultipartFile;
+//
 //import com.rental.dto.BarcodeScanRequest;
 //import com.rental.dto.DeliveryAddressDTO;
 //import com.rental.dto.FulfillmentRequest;
@@ -2031,8 +2032,7 @@ public class RentalServiceImpl implements RentalService {
 //import com.rental.repository.WeeklyRateConfigRepository;
 //import com.rental.service.BarcodeService;
 //import com.rental.service.EmailService;
-//import com.rental.service.RentalService;
-//import com.stripe.Stripe;
+//import com.rental.service.RentalService;import com.stripe.Stripe;
 //import com.stripe.exception.StripeException;
 //import com.stripe.model.PaymentIntent;
 //import com.stripe.model.Refund;
@@ -2084,13 +2084,12 @@ public class RentalServiceImpl implements RentalService {
 //    private static final int BRC_BAR_HEIGHT = 300;
 //    private static final int BRC_FONT_SIZE  = 28;
 //    private static final int BRC_SCALE      = 3;
-//    
 //
 //    @PostConstruct
 //    public void init() {
-//    log.info("RentalServiceImpl: app.public-base-url='{}'", publicBaseUrl);
+//        log.info("RentalServiceImpl: app.public-base-url='{}'", publicBaseUrl);
 //    }
-//    
+//
 //    private String genBarcodeUnique() {
 //        final char[] alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ".toCharArray();
 //        while (true) {
@@ -2107,7 +2106,7 @@ public class RentalServiceImpl implements RentalService {
 //    }
 //
 //    private Instant endOf(LocalDate d) {
-//    	 return d.atTime(23, 59, 59).atZone(ZONE_ID).toInstant();
+//        return d.atTime(23, 59, 59).atZone(ZONE_ID).toInstant();
 //    }
 //
 //    private Optional<RentalOrderItem> findByAnyBarcode(String raw) {
@@ -2731,7 +2730,6 @@ public class RentalServiceImpl implements RentalService {
 //        orderHeader.setStripePaymentMethodId(consent ? paymentMethodId : null);
 //        orderHeader.setRentalStatus(RentalStatus.PENDING_DISPATCH);
 //        orderHeader.setCreatedAt(Instant.now());
-//        
 //
 //        rentalOrderRepo.save(orderHeader);
 //
@@ -2964,18 +2962,16 @@ public class RentalServiceImpl implements RentalService {
 //                    null,
 //                    null
 //            );
+//            // >>> CHANGED: payload = URL, HRI = pickupBarcode <<<
 //            for (RentalOrderItem rio : rentalOrderItemRepo.findByRentalOrder(orderHeader)) {
 //                if (rio.getDeliveryOption() == DeliveryOption.STORE_PICKUP) {
 //                    try {
 //                        String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-//                        String longUrl  = base + "/scan/pickup/" + rio.getId();
-//
-//                        String hri = (longUrl.length() <= 72)
-//                                ? longUrl
-//                                : (longUrl.substring(0, 36) + "…" + longUrl.substring(longUrl.length() - 36));
+//                        String payloadUrl  = base + "/rentals/scan/pickup/" + rio.getId();
+//                        String hri         = rio.getPickupBarcode(); // show generated pickup code under bars
 //
 //                        byte[] png = barcodeService.toCode128PngWithText(
-//                                longUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE
+//                                payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE
 //                        );
 //
 //                        String s3key = "pickup-link-" + rio.getId() + ".png";
@@ -3104,7 +3100,7 @@ public class RentalServiceImpl implements RentalService {
 //
 //        return ResponseBuilder.build(HttpStatus.OK, "Orders retrieved successfully", resp);
 //    }
-//    
+//
 //    @Override
 //    @Transactional
 //    public ResponseEntity<SuccessResponse> collectBalanceAtPickup(Long orderId, Long itemId) {
@@ -3356,7 +3352,7 @@ public class RentalServiceImpl implements RentalService {
 //    private RentalOrderDTO mapEntityToDto(RentalOrder ro) {
 //        RentalOrderDTO dto = new RentalOrderDTO();
 //        dto.setId(ro.getId());
-//        
+//
 //        if (ro.getUser() != null) {
 //            String fn = ro.getUser().getFirstName();
 //            String ln = ro.getUser().getLastName();
@@ -3364,7 +3360,7 @@ public class RentalServiceImpl implements RentalService {
 //            dto.setUserLastName(ln);
 //            dto.setUserFullName(joinNames(fn, ln));
 //        }
-//        
+//
 //        dto.setUserId(ro.getUser() != null ? ro.getUser().getId() : null);
 //        dto.setTotalCost(ro.getTotalCost());
 //        dto.setDeliveryStatus(ro.getRentalStatus());
@@ -3447,14 +3443,13 @@ public class RentalServiceImpl implements RentalService {
 //        return dto;
 //    }
 //
-//    
 //    private static String joinNames(String first, String last) {
 //        String f = first == null ? "" : first.trim();
 //        String l = last == null ? "" : last.trim();
 //        String full = (f + " " + l).trim();
 //        return full.isEmpty() ? null : full;
 //    }
-//    
+//
 //    @Override
 //    public ResponseEntity<SuccessResponse> getItemByBarcode(String code) {
 //        return findByAnyBarcode(code)
@@ -3490,11 +3485,11 @@ public class RentalServiceImpl implements RentalService {
 //
 //            try {
 //                String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-//                String longUrl = base + "/scan/return/" + it.getId();
-//                String hri = (longUrl.length() <= 72)
-//                        ? longUrl
-//                        : (longUrl.substring(0, 36) + "…" + longUrl.substring(longUrl.length()-36));
-//                byte[] png = barcodeService.toCode128PngWithText(longUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
+//                String payloadUrl = base + "/rentals/scan/return/" + it.getId();
+//                String hri        = it.getReturnBarcode(); // <<< show generated return code >>>
+//
+//                byte[] png = barcodeService.toCode128PngWithText(
+//                        payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
 //
 //                String s3url = s3Service.uploadBytes(png, "barcodes", "image/png", "return-link-" + it.getId() + ".png");
 //                emailService.sendOutForDeliveryEmailWithReturnBarcode(it.getRentalOrder().getUser(), it, s3url, png);
@@ -3527,11 +3522,11 @@ public class RentalServiceImpl implements RentalService {
 //
 //        try {
 //            String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-//            String longUrl = base + "/scan/return/" + it.getId();
-//            String hri = (longUrl.length() <= 72)
-//                    ? longUrl
-//                    : longUrl.substring(0, 36) + "…" + longUrl.substring(longUrl.length()-36);
-//            byte[] png = barcodeService.toCode128PngWithText(longUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
+//            String payloadUrl = base + "/scan/return/" + it.getId();
+//            String hri        = it.getReturnBarcode(); // <<< show generated return code >>>
+//
+//            byte[] png = barcodeService.toCode128PngWithText(
+//                    payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
 //
 //            String s3url = s3Service.uploadBytes(png, "barcodes", "image/png", "return-link-" + it.getId() + ".png");
 //            emailService.sendOutForDeliveryEmailWithReturnBarcode(it.getRentalOrder().getUser(), it, s3url, png);
@@ -3542,6 +3537,7 @@ public class RentalServiceImpl implements RentalService {
 //
 //        return ResponseBuilder.build(HttpStatus.OK, "Scanned at store → OUT_FOR_DELIVERY (return barcode issued)", renderItemPayload(it));
 //    }
+//
 //    @Override
 //    @Transactional
 //    public ResponseEntity<SuccessResponse> uploadProofByCode(String code, MultipartFile photo, MultipartFile signature) {
@@ -3621,6 +3617,7 @@ public class RentalServiceImpl implements RentalService {
 //            return ResponseBuilder.build(HttpStatus.INTERNAL_SERVER_ERROR, "S3 upload failed", e.getMessage());
 //        }
 //    }
+//
 //    @Override
 //    @Transactional
 //    public ResponseEntity<SuccessResponse> scanReturnByCode(String code) {
@@ -3667,7 +3664,7 @@ public class RentalServiceImpl implements RentalService {
 //
 //        it.setReturnScannedAt(now);
 //        it.setActualReturnDate(LocalDate.now(ZONE_ID));
-//        
+//
 //        it.setLateFee(calculateLateFeeForItem(it));
 //        updateItemStatus(it, RentalStatus.RETURNED);
 //        updateItemStatus(it, RentalStatus.CLOSED);
@@ -3727,13 +3724,10 @@ public class RentalServiceImpl implements RentalService {
 //
 //            try {
 //                String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-//                String longUrl  = base + "/scan/return/" + it.getId();
+//                String payloadUrl  = base + "/rentals/scan/return/" + it.getId();
+//                String hri         = it.getReturnBarcode(); // <<< show generated return code >>>
 //
-//                String hri = (longUrl.length() <= 72)
-//                        ? longUrl
-//                        : (longUrl.substring(0, 36) + "…" + longUrl.substring(longUrl.length() - 36));
-//
-//                byte[] png = barcodeService.toCode128PngWithText(longUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
+//                byte[] png = barcodeService.toCode128PngWithText(payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
 //
 //                String s3url = s3Service.uploadBytes(png, "barcodes", "image/png", "return-link-" + it.getId() + ".png");
 //                emailService.sendOutForDeliveryEmailWithReturnBarcode(it.getRentalOrder().getUser(), it, s3url, png);
@@ -3750,7 +3744,7 @@ public class RentalServiceImpl implements RentalService {
 //        RentalOrderItem it = opt.get();
 //
 //        if (it.getItemStatus() != RentalStatus.PENDING_STORE_PICKUP &&
-//            it.getItemStatus() != RentalStatus.READY_FOR_PICKUP) {
+//                it.getItemStatus() != RentalStatus.READY_FOR_PICKUP) {
 //            return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item not ready for store pickup", renderItemPayload(it));
 //        }
 //
@@ -3781,13 +3775,10 @@ public class RentalServiceImpl implements RentalService {
 //
 //        try {
 //            String base = (publicBaseUrl != null && !publicBaseUrl.isBlank()) ? publicBaseUrl : "http://localhost:8080";
-//            String longUrl  = base + "/scan/return/" + it.getId();
+//            String payloadUrl  = base + "/scan/return/" + it.getId();
+//            String hri         = it.getReturnBarcode(); // <<< show generated return code >>>
 //
-//            String hri = (longUrl.length() <= 72)
-//                    ? longUrl
-//                    : (longUrl.substring(0, 36) + "…" + longUrl.substring(longUrl.length() - 36));
-//
-//            byte[] png = barcodeService.toCode128PngWithText(longUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
+//            byte[] png = barcodeService.toCode128PngWithText(payloadUrl, BRC_WIDTH, BRC_BAR_HEIGHT, BRC_FONT_SIZE, hri, BRC_SCALE);
 //
 //            String s3url = s3Service.uploadBytes(png, "barcodes", "image/png", "return-link-" + it.getId() + ".png");
 //            emailService.sendOutForDeliveryEmailWithReturnBarcode(it.getRentalOrder().getUser(), it, s3url, png);
@@ -3798,18 +3789,18 @@ public class RentalServiceImpl implements RentalService {
 //        return ResponseBuilder.build(HttpStatus.OK, "Pickup scanned → IN_RENTAL (return link barcode emailed)", renderItemPayload(it));
 //    }
 //
-//	@Override
-//	public ResponseEntity<SuccessResponse> getRentalItemByItemId(Long itemId) {
-//	 	
+//    @Override
+//    public ResponseEntity<SuccessResponse> getRentalItemByItemId(Long itemId) {
+//
 //        return rentalOrderItemRepo.findById(itemId)
 //                .map(it -> ResponseBuilder.build(HttpStatus.OK, "Item fetched successfully", renderItemPayload(it)))
 //                .orElseGet(() -> ResponseBuilder.build(HttpStatus.NOT_FOUND, "Item not found: " + itemId, null));
 //
-//	}
+//    }
 //
-//	@Override
-//	public ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId) {
-//		return rentalOrderItemRepo.findById(itemId)
+//    @Override
+//    public ResponseEntity<SuccessResponse> getRentalItemByOrderAndItem(Long orderId, Long itemId) {
+//        return rentalOrderItemRepo.findById(itemId)
 //                .map(it -> {
 //                    if (it.getRentalOrder() == null || !it.getRentalOrder().getId().equals(orderId)) {
 //                        return ResponseBuilder.build(HttpStatus.BAD_REQUEST, "Item does not belong to order", null);
@@ -3818,5 +3809,5 @@ public class RentalServiceImpl implements RentalService {
 //                })
 //                .orElseGet(() -> ResponseBuilder.build(HttpStatus.NOT_FOUND, "Item not found: " + itemId, null));
 //
-//	}
+//    }
 //}

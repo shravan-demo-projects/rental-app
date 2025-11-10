@@ -140,9 +140,10 @@ public class UserServiceImpl implements UserService {
             aboutUsDto.setTitle(aboutUs.getTitle());
             aboutUsDto.setDescription(aboutUs.getDescription());
             aboutUsDto.setImage(aboutUs.getImage());
-            aboutUsDto.setOurMission(aboutUs.getOurMission());
-            aboutUsDto.setOurVision(aboutUs.getOurVision());
+            aboutUsDto.setMission(aboutUs.getMission());
+            aboutUsDto.setVision(aboutUs.getVision());
             aboutUsDto.setOurStory(aboutUs.getOurStory());
+            aboutUsDto.setWhyChoose(aboutUs.getWhyChoose());
             listAboutUsDtos.add(aboutUsDto);
         }
 

@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -32,6 +33,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/product")
+@Validated
 public class ProductController {
 
     @Autowired
@@ -48,14 +50,14 @@ public class ProductController {
 
     @PutMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> updateSpecification(@PathVariable Long id, @Valid @RequestBody ProductSpecificationDto dto) {
+    public ResponseEntity<SuccessResponse> updateSpecification(@Valid @PathVariable Long id, @Valid @RequestBody ProductSpecificationDto dto) {
         productService.updateSpecification(id, dto);
         return ResponseBuilder.build(HttpStatus.OK, "Specification updated successfully.", null);
     }
 
     @DeleteMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> deleteSpecification(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> deleteSpecification(@Valid @PathVariable Long id) {
         productService.deleteSpecification(id);
         return ResponseBuilder.build(HttpStatus.OK, "Specification deleted successfully.", null);
     }
@@ -72,7 +74,7 @@ public class ProductController {
 
     @GetMapping("/specifications/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> getSpecification(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> getSpecification(@Valid @PathVariable Long id) {
         ProductSpecificationDto specificationDto = productService.getSpecification(id);
         return ResponseBuilder.build(HttpStatus.OK, "Specification fetched successfully.", specificationDto);
     }
@@ -80,7 +82,7 @@ public class ProductController {
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> addProduct(
-            @RequestPart("productDto") ProductDto dto,
+            @Valid @RequestPart("productDto") ProductDto dto,
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
         productService.addProduct(dto, files);
         return ResponseBuilder.build(HttpStatus.CREATED, "Product added successfully.", null);
@@ -89,8 +91,8 @@ public class ProductController {
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<SuccessResponse> updateProduct(
-            @PathVariable Long id,
-            @RequestPart("productDto") ProductDto dto,
+    		@PathVariable Long id,
+            @Valid @RequestPart("productDto") ProductDto dto,
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
         productService.updateProduct(id, dto, files);
         return ResponseBuilder.build(HttpStatus.OK, "Product updated successfully.", null);
@@ -98,21 +100,21 @@ public class ProductController {
 
     @DeleteMapping("/softdelete/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> softDeleteProduct(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> softDeleteProduct(@Valid @PathVariable Long id) {
         productService.softDeleteProduct(id);
         return ResponseBuilder.build(HttpStatus.OK, "Product marked as inactive.", null);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> deleteProduct(@Valid @PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseBuilder.build(HttpStatus.OK, "Product deleted successfully.", null);
     }
 
     @PutMapping("/reactivate/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<SuccessResponse> reactivateProduct(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> reactivateProduct(@Valid @PathVariable Long id) {
         productService.reactivateProduct(id);
         return ResponseBuilder.build(HttpStatus.OK, "Product reactivated successfully.", null);
     }
@@ -123,14 +125,14 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SuccessResponse> getProduct(@PathVariable Long id) {
+    public ResponseEntity<SuccessResponse> getProduct(@Valid @PathVariable Long id) {
         ProductDto productDto = productService.getProduct(id);
         return ResponseBuilder.build(HttpStatus.OK, "Product fetched successfully.", productDto);
     }
 
     @GetMapping("/getallproducts")
     public ResponseEntity<SuccessResponse> getAllProducts(
-            @RequestParam(defaultValue = "0") int page,
+    		@RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir,

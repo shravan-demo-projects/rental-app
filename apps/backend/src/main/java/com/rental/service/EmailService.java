@@ -1092,4 +1092,110 @@ public class EmailService {
         String cs = (city + (state.isEmpty() ? "" : (city.isEmpty() ? "" : ", ") + state) + (zip.isEmpty() ? "" : " " + zip)).trim();
         return (line1.isEmpty() ? "" : line1) + (cs.isEmpty() ? "" : (line1.isEmpty() ? "" : ", ") + cs);
     }
+
+    public void sendNewsletterSubscriptionConfirmation(String to) {
+        String subject = "Welcome to the WheelAssist Rental Newsletter!";
+        String htmlContent = "<div style='font-family: Arial, sans-serif;'>"
+                + "<h2>Thank You for Subscribing!</h2>"
+                + "<p>You've been successfully added to our newsletter mailing list.</p>"
+                + "<p>Get ready for the latest news, special offers, and updates from WheelAssist Rental delivered right to your inbox.</p>"
+                + "<p>Best regards,<br>The WheelAssist Rental Team</p>"
+                + "</div>";
+        sendHtmlEmail(to, subject, htmlContent);
+    }
+
+    /**
+     * Generates the base URL for the public-facing user frontend.
+     * This should not contain any specific paths like /auth.
+     * @return The base URL for the user frontend.
+     */
+    private String getPublicFrontendUrl() {
+        return userFrontendUrl.replace("/auth", "");
+    }
+
+    public void sendBulkNewsletter(String to, String subject, String htmlContent, String unsubscribeLink) {
+        String unsubscribeUrl = getPublicFrontendUrl() + "/newsletter/unsubscribe?token=" + unsubscribeLink;
+        String finalHtmlContent = "<html><body>"
+                + htmlContent
+                + "<hr>"
+                + "<p style='font-size:12px; color:#888;'>"
+                + "You are receiving this email because you subscribed to our newsletter. "
+                + "<a href='" + unsubscribeUrl + "'>Unsubscribe here</a>."
+                + "</p>"
+                + "</body></html>";
+        sendHtmlEmail(to, subject, finalHtmlContent);
+    
+    
+    /**
+     * Sends invitation email with an activation link where the user sets a password
+     * and accepts the assigned roles.
+     *
+     * @param to          recipient email
+     * @param token       invitation token (validated by backend on accept)
+     * @param roleNames   dynamic role names (e.g., ["ADMIN","STORE_MANAGER"] or ["USER"])
+     */
+    public void sendInvitationEmail(String to, String token, List<String> roleNames) {
+        // Decide which frontend portal to open for the invitee
+        String base = pickInviteFrontendBase(roleNames);
+        String link = base + "/accept-invite?token=" + token;
+
+        String prettyRoles = (roleNames == null || roleNames.isEmpty())
+                ? "USER"
+                : String.join(", ", roleNames);
+
+        String subject = "You're invited to WheelAssist Rental";
+
+        String html = ""
+            + "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#333;line-height:1.6;\">"
+            + "  <h2 style=\"color:#2b6cb0;text-align:center;margin:0 0 12px;\">You're Invited</h2>"
+            + "  <p style=\"text-align:center;margin:0 0 16px;\">"
+            +       "You've been invited to join <b>WheelAssist Rental</b>"
+            +       (prettyRoles.isBlank() ? "" : " with the role(s): <b>" + esc(prettyRoles) + "</b>")
+            +       "."
+            + "  </p>"
+            + "  <div style=\"text-align:center;margin:22px 0;\">"
+            + "    <a href=\"" + link + "\" "
+            + "       style=\"display:inline-block;padding:12px 22px;font-size:16px;"
+            + "              color:#ffffff;background:#2f855a;text-decoration:none;border-radius:6px;font-weight:600;\">"
+            + "       Accept Invitation"
+            + "    </a>"
+            + "  </div>"
+//            + "  <p style=\"text-align:center;font-size:13px;color:#666;margin-top:12px;\">"
+//            + "    If the button doesn't work, copy and paste this link into your browser:<br/>"
+//            + "    <a href=\"" + link + "\">" + esc(link) + "</a>"
+//            + "  </p>"
+            + "  <p style=\"text-align:center;margin-top:24px;\">"
+            + "    Thank you,<br/>The WheelAssist Rental Team"
+            + "  </p>"
+            + "</div>";
+
+        try {
+            sendHtmlEmail(to, subject, html);
+        } catch (Exception e) {
+            System.err.println("Failed to send invitation email to " + to + ": " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Picks the correct frontend base URL for invitations.
+     * Rule: if ONLY role is USER -> user frontend; otherwise -> admin frontend.
+     */
+    private String pickInviteFrontendBase(List<String> roleNames) {
+        try {
+            if (roleNames == null || roleNames.isEmpty()) return userFrontendUrl;
+
+            boolean onlyUser =
+                roleNames.stream()
+                         .filter(Objects::nonNull)
+                         .map(r -> r.trim().toUpperCase(Locale.ROOT))
+                         .allMatch(r -> r.equals("USER"));
+
+            return onlyUser ? userFrontendUrl : adminFrontendUrl;
+        } catch (Exception e) {
+            // Fallback to user portal on any parsing issue
+            return userFrontendUrl;
+        }
+    }
+
 }

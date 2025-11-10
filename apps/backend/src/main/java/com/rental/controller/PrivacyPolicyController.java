@@ -23,13 +23,13 @@ public class PrivacyPolicyController {
     public ResponseEntity<SuccessResponse> getPolicy() {
         PrivacyPolicyDTO dto = service.get();
         if (dto == null) {
-            return ResponseBuilder.build(HttpStatus.NOT_FOUND, "Privacy policy not found", null);
+            dto = new PrivacyPolicyDTO(); 
         }
         return ResponseBuilder.build(HttpStatus.OK, "Privacy policy fetched successfully", dto);
     }
 
     @PutMapping("/update")
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ADMIN','SUPER_ADMIN')")
     public ResponseEntity<SuccessResponse> updatePolicy(@RequestBody PrivacyPolicyDTO dto) {
         PrivacyPolicyDTO updated = service.update(dto.getContent());
         return ResponseBuilder.build(HttpStatus.OK, "Privacy policy updated successfully", updated);

@@ -24,6 +24,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,JpaSpeci
 	    void deleteMappingsForStore(@Param("storeId") Long storeId);
 
 	List<Product> findByActiveTrue(); 
+		boolean existsBySku(String sku);
 	
 
 }

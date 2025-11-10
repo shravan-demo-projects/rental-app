@@ -1,6 +1,7 @@
 package com.rental.serviceimpl;
 
 import com.rental.dto.*;
+
 import com.rental.entity.*;
 import com.rental.globalexception.*;
 import com.rental.repository.ProductRepository;
@@ -30,6 +31,8 @@ public class StoreServiceImpl implements StoreService {
     private GeoNamesClient geoNamesClient;
 
     private static final String US_COUNTRY_CODE = "US";
+    
+    private static final double EARTH_RADIUS_MILES = 3958.8;
 
     @Autowired
     private ProductRepository productRepo;
@@ -100,6 +103,57 @@ public class StoreServiceImpl implements StoreService {
         return storeRepo.findById(id)
                 .map(this::mapToDto)
                 .orElseThrow(() -> new StoreNotFoundException("Store not found with ID: " + id));
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByName(String name) {
+        log.info("Searching for stores with name containing: {}", name);
+        return storeRepo.findByNameContainingIgnoreCase(name)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByAddress(String address) {
+        log.info("Searching for stores with address containing: {}", address);
+        return storeRepo.findByAddressContainingIgnoreCase(address)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByCity(String city) {
+        log.info("Searching for stores with city containing: {}", city);
+        return storeRepo.findByDeliveryZipCodes_CityContainingIgnoreCase(city)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByState(String state) {
+        log.info("Searching for stores with state containing: {}", state);
+        return storeRepo.findByDeliveryZipCodes_StateContainingIgnoreCase(state)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StoreLocationDTO> getStoresByRadius(String radius) {
+        log.info("Searching for stores with radius: {}", radius);
+        int radiusValue = Integer.parseInt(radius);
+        return storeRepo.findByRadius(radiusValue)
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -213,6 +267,70 @@ public class StoreServiceImpl implements StoreService {
         log.info("Store deleted with ID: {}", id);
     }
 
+ // -------- NEW: deliverability pre-check --------
+
+    @Override
+    public DeliverabilityResponse checkDeliverability(String zip, Double lat, Double lon) {
+        String zip5 = normZip(zip);
+        if (zip5 == null || lat == null || lon == null) {
+            return DeliverabilityResponse.notDeliverable();
+        }
+
+        List<StoreLocation> stores = storeRepo.findByDeliveryZipCodes_ZipCode(zip5)
+                .orElse(Collections.emptyList());
+        if (stores.isEmpty()) {
+            return DeliverabilityResponse.notDeliverable();
+        }
+
+        StoreLocation nearest = null;
+        double best = Double.MAX_VALUE;
+
+        for (StoreLocation s : stores) {
+            double d = haversineMiles(s.getLatitude(), s.getLongitude(), lat, lon);
+            if (d < best) {
+                best = d;
+                nearest = s;
+            }
+        }
+
+        if (nearest == null) {
+            return DeliverabilityResponse.notDeliverable();
+        }
+
+        boolean ok = best <= nearest.getRadius();
+        DeliverabilityResponse resp = new DeliverabilityResponse(ok);
+        resp.setStoreId(nearest.getId());
+        resp.setStoreName(nearest.getName());
+        resp.setStoreLatitude(nearest.getLatitude());     // Double
+        resp.setStoreLongitude(nearest.getLongitude());   // Double
+        resp.setDistanceMiles(best);
+        resp.setRadiusMiles(nearest.getRadius());
+        return resp;
+    }
+
+
+    private double haversineMiles(Double lat1, Double lon1, Double lat2, Double lon2) {
+        if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return Double.MAX_VALUE;
+        double rlat1 = Math.toRadians(lat1);
+        double rlon1 = Math.toRadians(lon1);
+        double rlat2 = Math.toRadians(lat2);
+        double rlon2 = Math.toRadians(lon2);
+        double dLat = rlat2 - rlat1;
+        double dLon = rlon2 - rlon1;
+        double a = Math.sin(dLat/2)*Math.sin(dLat/2)
+                + Math.cos(rlat1)*Math.cos(rlat2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return EARTH_RADIUS_MILES * c;
+    }
+
+
+ // -------- helpers --------
+    private String normZip(String zip) {
+        if (zip == null) return null;
+        var m = java.util.regex.Pattern.compile("(\\d{5}).*").matcher(zip.trim());
+        return m.matches() ? m.group(1) : zip.trim();
+    }
+    
     private StoreLocationDTO mapToDto(StoreLocation store) {
         StoreLocationDTO dto = new StoreLocationDTO();
         dto.setId(store.getId());

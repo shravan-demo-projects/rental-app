@@ -4,7 +4,17 @@ public enum Role {
 	
 	USER("USER"),
 	
-    ADMIN("ADMIN");
+    ADMIN("ADMIN"),
+	
+	SUPER_ADMIN("SUPER_ADMIN"),
+	
+	STORE_MANAGER("STORE_MANAGER"),
+	
+	CONTRACTOR("CONTRACTOR"),
+	
+	DRIVER("DRIVER"),
+	
+	CUSTOMER_SUPPORT("CUSTOMER_SUPPORT");
 	
     private final String name;
 

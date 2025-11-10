@@ -45,9 +45,6 @@ public class Driver {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LicenseType licenseType;
-
-//    @Column(unique = true,nullable = false)
-//    private Long vehicleId;
     
     @Column(unique = true,nullable = false)
     private String vehicleId;
@@ -57,14 +54,6 @@ public class Driver {
     private LocalDate joiningDate;
 
     private boolean isActive;
-
-//    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
-//    @JsonManagedReference
-//    private List<DriverAvailability> driverAvailabilities;
-//
-//    @JsonManagedReference
-//    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL,orphanRemoval = true)
-//    private List<DriverUnavailability> driverUnavailabilities;
     
     @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)

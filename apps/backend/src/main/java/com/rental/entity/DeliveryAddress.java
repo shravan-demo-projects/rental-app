@@ -1,7 +1,9 @@
 package com.rental.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
 @Entity
@@ -37,105 +39,251 @@ public class DeliveryAddress {
 
     @Column(name = "session_id")
     private String sessionId;
+    
+    @Column(name = "name", nullable = false)
+    private String name;
 
-    public DeliveryAddress() {
-    }
+//    @Column(name = "phone", nullable = false,length = 10,unique = true)
+//    private String phone;
+    
+    @Column(name = "phone", nullable = false, length = 20)
+    private String phone;
+    
+    @Column(name="email",nullable = false, unique = true)
+    private String email;
 
-    public DeliveryAddress(String street, String city, String state, String zipCode, BigDecimal latitude, BigDecimal longitude, User user, String sessionId) {
-        this.street = street;
-        this.city = city;
-        this.state = state;
-        this.zipCode = zipCode;
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.user = user;
-        this.sessionId = sessionId;
-    }
+    @Column(name="specialInstructions")
+    private String specialInstructions;
 
-    public Long getId() {
-        return id;
-    }
+	public DeliveryAddress() {
+		super();
+	}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+	public DeliveryAddress(Long id, String street, String city, String state, String zipCode, BigDecimal latitude,
+			BigDecimal longitude, User user, String sessionId, String name, String phone, String email,
+			String specialInstructions) {
+		super();
+		this.id = id;
+		this.street = street;
+		this.city = city;
+		this.state = state;
+		this.zipCode = zipCode;
+		this.latitude = latitude;
+		this.longitude = longitude;
+		this.user = user;
+		this.sessionId = sessionId;
+		this.name = name;
+		this.phone = phone;
+		this.email = email;
+		this.specialInstructions = specialInstructions;
+	}
 
-    public String getStreet() {
-        return street;
-    }
+	public Long getId() {
+		return id;
+	}
 
-    public void setStreet(String street) {
-        this.street = street;
-    }
+	public void setId(Long id) {
+		this.id = id;
+	}
 
-    public String getCity() {
-        return city;
-    }
+	public String getStreet() {
+		return street;
+	}
 
-    public void setCity(String city) {
-        this.city = city;
-    }
+	public void setStreet(String street) {
+		this.street = street;
+	}
 
-    public String getState() {
-        return state;
-    }
+	public String getCity() {
+		return city;
+	}
 
-    public void setState(String state) {
-        this.state = state;
-    }
+	public void setCity(String city) {
+		this.city = city;
+	}
 
-    public String getZipCode() {
-        return zipCode;
-    }
+	public String getState() {
+		return state;
+	}
 
-    public void setZipCode(String zipCode) {
-        this.zipCode = zipCode;
-    }
+	public void setState(String state) {
+		this.state = state;
+	}
 
-    public BigDecimal getLatitude() {
-        return latitude;
-    }
+	public String getZipCode() {
+		return zipCode;
+	}
 
-    public void setLatitude(BigDecimal latitude) {
-        this.latitude = latitude;
-    }
+	public void setZipCode(String zipCode) {
+		this.zipCode = zipCode;
+	}
 
-    public BigDecimal getLongitude() {
-        return longitude;
-    }
+	public BigDecimal getLatitude() {
+		return latitude;
+	}
 
-    public void setLongitude(BigDecimal longitude) {
-        this.longitude = longitude;
-    }
+	public void setLatitude(BigDecimal latitude) {
+		this.latitude = latitude;
+	}
 
-    public User getUser() {
-        return user;
-    }
+	public BigDecimal getLongitude() {
+		return longitude;
+	}
 
-    public void setUser(User user) {
-        this.user = user;
-    }
+	public void setLongitude(BigDecimal longitude) {
+		this.longitude = longitude;
+	}
 
-    public String getSessionId() {
-        return sessionId;
-    }
+	public User getUser() {
+		return user;
+	}
 
-    public void setSessionId(String sessionId) {
-        this.sessionId = sessionId;
-    }
+	public void setUser(User user) {
+		this.user = user;
+	}
 
-    @Override
-    public String toString() {
-        return "DeliveryAddress{" +
-                "id=" + id +
-                ", street='" + street + '\'' +
-                ", city='" + city + '\'' +
-                ", state='" + state + '\'' +
-                ", zipCode='" + zipCode + '\'' +
-                ", latitude=" + latitude +
-                ", longitude=" + longitude +
-                ", userId=" + (user != null ? user.getId() : "null") +
-                ", sessionId='" + sessionId + '\'' +
-                '}';
-    }
+	public String getSessionId() {
+		return sessionId;
+	}
+
+	public void setSessionId(String sessionId) {
+		this.sessionId = sessionId;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getSpecialInstructions() {
+		return specialInstructions;
+	}
+
+	public void setSpecialInstructions(String specialInstructions) {
+		this.specialInstructions = specialInstructions;
+	}
+    
+    
+    
+    
+
+//    public DeliveryAddress() {
+//    }
+//
+//    public DeliveryAddress(String street, String city, String state, String zipCode, BigDecimal latitude, BigDecimal longitude, User user, String sessionId) {
+//        this.street = street;
+//        this.city = city;
+//        this.state = state;
+//        this.zipCode = zipCode;
+//        this.latitude = latitude;
+//        this.longitude = longitude;
+//        this.user = user;
+//        this.sessionId = sessionId;
+//    }
+//
+//    public Long getId() {
+//        return id;
+//    }
+//
+//    public void setId(Long id) {
+//        this.id = id;
+//    }
+//
+//    public String getStreet() {
+//        return street;
+//    }
+//
+//    public void setStreet(String street) {
+//        this.street = street;
+//    }
+//
+//    public String getCity() {
+//        return city;
+//    }
+//
+//    public void setCity(String city) {
+//        this.city = city;
+//    }
+//
+//    public String getState() {
+//        return state;
+//    }
+//
+//    public void setState(String state) {
+//        this.state = state;
+//    }
+//
+//    public String getZipCode() {
+//        return zipCode;
+//    }
+//
+//    public void setZipCode(String zipCode) {
+//        this.zipCode = zipCode;
+//    }
+//
+//    public BigDecimal getLatitude() {
+//        return latitude;
+//    }
+//
+//    public void setLatitude(BigDecimal latitude) {
+//        this.latitude = latitude;
+//    }
+//
+//    public BigDecimal getLongitude() {
+//        return longitude;
+//    }
+//
+//    public void setLongitude(BigDecimal longitude) {
+//        this.longitude = longitude;
+//    }
+//
+//    public User getUser() {
+//        return user;
+//    }
+//
+//    public void setUser(User user) {
+//        this.user = user;
+//    }
+//
+//    public String getSessionId() {
+//        return sessionId;
+//    }
+//
+//    public void setSessionId(String sessionId) {
+//        this.sessionId = sessionId;
+//    }
+//
+//    @Override
+//    public String toString() {
+//        return "DeliveryAddress{" +
+//                "id=" + id +
+//                ", street='" + street + '\'' +
+//                ", city='" + city + '\'' +
+//                ", state='" + state + '\'' +
+//                ", zipCode='" + zipCode + '\'' +
+//                ", latitude=" + latitude +
+//                ", longitude=" + longitude +
+//                ", userId=" + (user != null ? user.getId() : "null") +
+//                ", sessionId='" + sessionId + '\'' +
+//                '}';
+//    }
 }

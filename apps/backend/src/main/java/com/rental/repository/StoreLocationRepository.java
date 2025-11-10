@@ -15,4 +15,13 @@ public interface StoreLocationRepository extends JpaRepository<StoreLocation, Lo
 
 	Optional<List<StoreLocation>> findByDeliveryZipCodes_ZipCode(String zip);
 
+	Optional<List<StoreLocation>> findByNameContainingIgnoreCase(String name);
+
+	Optional<List<StoreLocation>> findByAddressContainingIgnoreCase(String address);
+	
+	Optional<List<StoreLocation>> findByDeliveryZipCodes_CityContainingIgnoreCase(String city);
+
+	Optional<List<StoreLocation>> findByDeliveryZipCodes_StateContainingIgnoreCase(String state);
+
+	Optional<List<StoreLocation>> findByRadius(int radius);
 }

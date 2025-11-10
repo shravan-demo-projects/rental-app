@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -23,6 +24,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -434,6 +436,78 @@ public ResponseEntity<ErrorResponse> handleHibernate(org.hibernate.HibernateExce
     logger.error("HibernateException: {}", ex.getMessage(), ex);
     return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Database interaction failed. Please try again later.");
 }
+
+@ExceptionHandler(BadRequestException.class)
+public ResponseEntity<?> handleBadRequest(BadRequestException ex) {
+	logger.warn("BadRequestException: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+}
+
+
+//TOTP invalid or recovery invalid
+@ExceptionHandler(InvalidMfaCodeException.class)
+public ResponseEntity<ErrorResponse> handleInvalidMfaCode(InvalidMfaCodeException ex) {
+    logger.info("Invalid MFA code: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
+}
+
+// Challenge token doesn't exist
+@ExceptionHandler(MfaChallengeNotFoundException.class)
+public ResponseEntity<ErrorResponse> handleMfaChallengeNotFound(MfaChallengeNotFoundException ex) {
+    logger.warn("MFA challenge not found: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+}
+
+// Challenge expired or already used or state mismatch
+@ExceptionHandler(MfaChallengeExpiredException.class)
+public ResponseEntity<ErrorResponse> handleMfaChallengeExpired(MfaChallengeExpiredException ex) {
+    logger.warn("MFA challenge expired/invalid: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
+}
+
+// User didn't send code or recoveryCode
+@ExceptionHandler(BadMfaRequestException.class)
+public ResponseEntity<ErrorResponse> handleBadMfaRequest(BadMfaRequestException ex) {
+    logger.warn("Bad MFA request: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+}
+
+// 2FA setup issues
+@ExceptionHandler(TwoFactorAlreadyEnabledException.class)
+public ResponseEntity<ErrorResponse> handleTfaAlreadyEnabled(TwoFactorAlreadyEnabledException ex) {
+    logger.warn("2FA already enabled: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
+}
+
+@ExceptionHandler(TwoFactorNotEnabledException.class)
+public ResponseEntity<ErrorResponse> handleTfaNotEnabled(TwoFactorNotEnabledException ex) {
+    logger.warn("2FA not initialized: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+}
+
+@ExceptionHandler(TwoFactorSetupException.class)
+public ResponseEntity<ErrorResponse> handleTfaSetupError(TwoFactorSetupException ex) {
+    logger.error("2FA setup error: {}", ex.getMessage(), ex);
+    return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to start 2FA setup.");
+}
+
+@ExceptionHandler(RecoveryCodeInvalidException.class)
+public ResponseEntity<ErrorResponse> handleRecoveryInvalid(RecoveryCodeInvalidException ex) {
+    logger.warn("Recovery code invalid: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
+}
+
+@ExceptionHandler(SkuAlreadyExistException.class)
+public ResponseEntity<ErrorResponse> handleSkuAlreadyExistException(SkuAlreadyExistException ex) {
+    return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
+}
+
+@ExceptionHandler(DataIntegrityViolationException.class)
+public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex, WebRequest request) {
+//    String message = "Duplicate entry: SKU must be unique.";
+    return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+}
+
 
 }
 

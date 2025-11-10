@@ -70,6 +70,9 @@ public class User {
 	    @Column(name = "two_factor_temp_secret")
 	    private String twoFactorTempSecret;
 
+
+       private String imageUrl; // Optional, and for the User's Profile Picture
+
 		public Long getId() {
 			return id;
 		}
@@ -158,4 +161,13 @@ public class User {
 			this.twoFactorTempSecret = twoFactorTempSecret;
 		}
 	
+		}
+
+		public String getImageUrl() {
+			return imageUrl;
+		}
+
+		public void setImageUrl(String imageUrl) {
+			this.imageUrl = imageUrl;
+		}
 }

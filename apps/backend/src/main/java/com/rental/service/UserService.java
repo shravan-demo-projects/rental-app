@@ -3,7 +3,7 @@ package com.rental.service;
 import org.springframework.http.ResponseEntity;
 import com.rental.dto.ChangePasswordDTO;
 import com.rental.dto.ContactFormSubmissionDto;
-import com.rental.dto.SuccessResponse;
+import com.rental.dto.SuccessResponse; 
 import com.rental.dto.UpdateProfileDTO;
 import com.rental.entity.User;
 
@@ -23,10 +23,6 @@ public interface UserService {
 
 //    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto);
     public ResponseEntity<?> changeUserPassword(User user, ChangePasswordDTO dto);
-//    public ResponseEntity<SuccessResponse> changeUserPassword(User user, ChangePasswordDTO dto);
-    
-    
-    
 //    public ResponseEntity<SuccessResponse> resendEmailChangeVerification(User user);
 
 

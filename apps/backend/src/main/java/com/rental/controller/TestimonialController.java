@@ -1,10 +1,9 @@
 package com.rental.controller;
 
 import com.rental.dto.SuccessResponse;
-import com.rental.dto.TestimonailDTO;
 import com.rental.entity.Testimonial;
-import com.rental.service.AdminService;
-import com.rental.serviceimpl.UserServiceImpl;
+import com.rental.dto.TestimonialDTO; 
+import com.rental.service.TestimonialService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,17 +21,14 @@ import java.util.Optional;
 public class TestimonialController {
 
     @Autowired
-    private UserServiceImpl userService;
-
-    @Autowired
-    private AdminService adminService;
+    private TestimonialService testimonialService;
 
     // --- Public Endpoints ---
 
     @GetMapping
     @PreAuthorize("permitAll()")
     public ResponseEntity<SuccessResponse> getAllApprovedTestimonials() {
-        List<Testimonial> testimonials = userService.getAllApprovedTestimonials();
+        List<Testimonial> testimonials = testimonialService.getAllApprovedTestimonials();
         if (testimonials == null || testimonials.isEmpty()) {
             return ResponseEntity.ok(new SuccessResponse(HttpStatus.OK.value(), "No testimonials found.", null));
         }
@@ -42,7 +38,7 @@ public class TestimonialController {
     @GetMapping("/{id}")
     @PreAuthorize("permitAll()")
     public ResponseEntity<SuccessResponse> getById(@PathVariable Long id) {
-        Optional<Testimonial> t = userService.getTestimonialById(id);
+        Optional<Testimonial> t = testimonialService.getTestimonialById(id);
         if (t.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new SuccessResponse(HttpStatus.NOT_FOUND.value(), "Testimonial not found. id: " + id, null));
@@ -53,8 +49,8 @@ public class TestimonialController {
     @PostMapping
     @PreAuthorize("permitAll()")
     public ResponseEntity<SuccessResponse> createTestimonial(@AuthenticationPrincipal UserDetails userDetails,
-                                                             @Valid @RequestBody TestimonailDTO dto) {
-        Testimonial created = adminService.createTestimonial(userDetails.getUsername(), dto);
+                                                             @Valid @RequestBody TestimonialDTO dto) {
+        Testimonial created = testimonialService.createTestimonial(userDetails.getUsername(), dto);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new SuccessResponse(HttpStatus.CREATED.value(), "Testimonial created successfully", created));
     }
@@ -64,7 +60,7 @@ public class TestimonialController {
     @GetMapping("/all")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<SuccessResponse> getAllTestimonials() {
-        List<Testimonial> allTestimonials = adminService.getAllTestimonials();
+        List<Testimonial> allTestimonials = testimonialService.getAllTestimonials();
         if (allTestimonials == null || allTestimonials.isEmpty()) {
             return ResponseEntity.ok(new SuccessResponse(HttpStatus.OK.value(), "No testimonials found.", null));
         }
@@ -74,13 +70,13 @@ public class TestimonialController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<SuccessResponse> update(@PathVariable Long id, @Valid @RequestBody Testimonial dto) {
-        Testimonial updated = adminService.updateTestimonial(null, id, dto); // userDetails not needed here for admin
+        Testimonial updated = testimonialService.updateTestimonial(null, id, dto); // userDetails not needed here for admin
         return ResponseEntity.ok(new SuccessResponse(HttpStatus.OK.value(), "Testimonial updated successfully", updated));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<SuccessResponse> delete(@PathVariable Long id) {
-        return adminService.deleteTestimonial(id);
+        return testimonialService.deleteTestimonial(id);
     }
 }

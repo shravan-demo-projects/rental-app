@@ -2,6 +2,7 @@ package com.rental.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.web.multipart.MultipartFile;
 
 public class UpdateProfileDTO {
 	
@@ -48,4 +49,14 @@ public class UpdateProfileDTO {
 		public void setEmail(String email) {
 			this.email = email;
 		} 
+
+		private MultipartFile displayPicture; // Optional, and for the User's Profile Picture
+
+		public MultipartFile getDisplayPicture() {
+			return displayPicture;
+		}
+
+		public void setDisplayPicture(MultipartFile displayPicture) {
+			this.displayPicture = displayPicture;
+		}
 }

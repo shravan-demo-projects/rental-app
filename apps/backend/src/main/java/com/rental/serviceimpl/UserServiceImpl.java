@@ -1,5 +1,13 @@
 package com.rental.serviceimpl;
 
+import java.io.IOException;
+import java.util.Optional;
+
+import com.rental.dto.*;
+import com.rental.entity.*;
+import com.rental.enums.TestimonialStatus;
+import com.rental.repository.*;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,30 +20,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.rental.dto.AboutUsDto;
-import com.rental.dto.ChangePasswordDTO;
-import com.rental.dto.ContactFormFieldDto;
-import com.rental.dto.ContactFormSubmissionDto;
-import com.rental.dto.ContactUsDto;
-import com.rental.dto.ErrorResponse;
-import com.rental.dto.ResponseBuilder;
-import com.rental.dto.SuccessResponse;
-import com.rental.dto.UpdateProfileDTO;
-import com.rental.entity.AboutUs;
-import com.rental.entity.ContactFormField;
-import com.rental.entity.ContactFormSubmission;
-import com.rental.entity.ContactUs;
-import com.rental.entity.User;
-import com.rental.entity.VerificationToken;
 import com.rental.globalexception.EmailAlreadyInUseException;
-import com.rental.repository.AboutUsRepository;
-import com.rental.repository.ContactFormSubmissionRepository;
-import com.rental.repository.ContactUsRepository;
-import com.rental.repository.UserRepository;
-import com.rental.repository.VerificationTokenRepository;
 import com.rental.service.EmailService;
 import com.rental.service.UserService;
 import jakarta.transaction.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -59,6 +48,10 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private VerificationTokenRepository verificationTokenRepo;
+
+
+    @Autowired
+    private S3Service s3Service;
 
 
     @Override
@@ -157,7 +150,15 @@ public class UserServiceImpl implements UserService {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the id: " + id));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully", user);
+        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
+                new UserProfileDto(user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.isVerified(),
+                user.getRoles(),
+                user.getImageUrl()
+        ));
     }
 
     @Override
@@ -165,7 +166,15 @@ public class UserServiceImpl implements UserService {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the Email: " + email));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully by email", user);
+        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
+                new UserProfileDto(user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.isVerified(),
+                user.getRoles(),
+                user.getImageUrl()
+        ));
     }
     
     @Override
@@ -176,6 +185,22 @@ public class UserServiceImpl implements UserService {
 
         String currentEmail = user.getEmail();
         String newEmail = dto.getEmail();
+
+        // Handle image upload first (optional)
+        MultipartFile imageFile = dto.getDisplayPicture();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String imageUrl = s3Service.uploadFile(imageFile, "profilePictures");
+                user.setImageUrl(imageUrl);
+            } catch (IOException e) {
+                logger.error("Error uploading profile image, message: {}",e.getMessage());
+                return ResponseBuilder.build(
+                        HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Failed to upload profile image",
+                        null
+                );
+            }
+        }
 
         if (newEmail == null || newEmail.trim().isEmpty() || currentEmail.equalsIgnoreCase(newEmail)) {
             user.setFirstName(dto.getFirstName());
@@ -208,7 +233,8 @@ public class UserServiceImpl implements UserService {
 
         try {
             emailService.sendEmailChangeVerification(newEmail, token, user.getRoles());
-        } catch (Exception e) {            verificationTokenRepo.deleteByUserId(id);
+        } catch (Exception e) {
+            verificationTokenRepo.deleteByUserId(id);
             logger.error("Failed to send verification email to: {}",newEmail, e);
             return ResponseBuilder.build(
                     HttpStatus.INTERNAL_SERVER_ERROR,

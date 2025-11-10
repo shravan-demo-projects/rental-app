@@ -1,10 +1,16 @@
 package com.rental.dto;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class SignupDto {
 	
 	@NotBlank(message = "First name is required")
@@ -61,4 +67,6 @@ public class SignupDto {
 	public void setPassword(String password) {
 		this.password = password;
 	}
+
+	private MultipartFile displayPicture;
 }

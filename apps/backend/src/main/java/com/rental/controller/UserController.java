@@ -1,5 +1,6 @@
 package com.rental.controller;
 
+import com.rental.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,12 +25,17 @@ import com.rental.serviceimpl.UserServiceImpl;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import com.rental.service.ReferralService;
 
+import java.util.List;
 import java.util.Optional;
 
 @Validated
 @RestController
 public class UserController {
+
+    @Autowired
+    private ReferralService referralService;
 
     @Autowired
     private UserServiceImpl userService;

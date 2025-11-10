@@ -5,6 +5,10 @@ import com.rental.entity.*;
 import com.rental.enums.AuditAction;
 import com.rental.enums.AuditStatus;
 import com.rental.globalexception.*;
+import com.rental.entity.AboutUs;
+import com.rental.entity.ContactFormField;
+import com.rental.entity.ContactUs;
+import com.rental.globalexception.*;
 import com.rental.repository.*;
 import com.rental.service.AdminService;
 import com.rental.util.AuditLogger;
@@ -54,6 +58,9 @@ public class AdminServiceImpl implements AdminService {
             return null;
         }
     }
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Override
     @Transactional

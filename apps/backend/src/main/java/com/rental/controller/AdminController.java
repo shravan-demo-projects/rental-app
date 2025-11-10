@@ -1,7 +1,10 @@
 package com.rental.controller;
 
+import com.rental.dto.*;
 import com.rental.dto.AboutUsDto;
 import com.rental.dto.ContactUsDto;
+import com.rental.entity.ReferralConfig;
+import com.rental.service.ReferralConfigService;
 import com.rental.service.AdminService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -14,6 +17,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 public class AdminController {
+
+    @Autowired
+    private ReferralConfigService referralConfigService;
 
     @Autowired
     private AdminService adminService;

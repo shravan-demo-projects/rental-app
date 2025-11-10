@@ -1124,7 +1124,7 @@ public class EmailService {
                 + "</p>"
                 + "</body></html>";
         sendHtmlEmail(to, subject, finalHtmlContent);
-    
+    }
     
     /**
      * Sends invitation email with an activation link where the user sets a password

@@ -30,6 +30,38 @@ public class TestimonialDTO {
     @Max(value = 5, message = "Rating cannot be more than 5")
     private int rating;
 
+	public String getQuote() {
+		return quote;
+	}
+
+	public void setQuote(String quote) {
+		this.quote = quote;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public String getLocation() {
+		return location;
+	}
+
+	public void setLocation(String location) {
+		this.location = location;
+	}
+
+	public int getRating() {
+		return rating;
+	}
+
+	public void setRating(int rating) {
+		this.rating = rating;
+	}
+
 //    @NotBlank(message = "Image URL cannot be empty")
 //    @Pattern(
 //            regexp = "^(https?://.*|/.*\\.(png|jpg|jpeg|gif))$",
@@ -42,4 +74,6 @@ public class TestimonialDTO {
     //private TestimonialStatus status;
 
     //private LocalDateTime createdAt;
+    
+    
 }

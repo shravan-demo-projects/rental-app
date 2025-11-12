@@ -19,4 +19,30 @@ public class ReferralConfigDto {
 
     @NotNull(message = "isActive field is required")
     private boolean isActive;
+
+	public Double getReferralDiscount() {
+		return referralDiscount;
+	}
+
+	public void setReferralDiscount(Double referralDiscount) {
+		this.referralDiscount = referralDiscount;
+	}
+
+	public int getCouponExpiryDays() {
+		return couponExpiryDays;
+	}
+
+	public void setCouponExpiryDays(int couponExpiryDays) {
+		this.couponExpiryDays = couponExpiryDays;
+	}
+
+	public boolean isActive() {
+		return isActive;
+	}
+
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
+	}
+    
+    
 }

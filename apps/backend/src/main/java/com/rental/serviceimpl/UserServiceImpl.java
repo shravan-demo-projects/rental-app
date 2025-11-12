@@ -145,20 +145,50 @@ public class UserServiceImpl implements UserService {
         return ResponseBuilder.build(HttpStatus.OK, "About Us data fetched successfully", listAboutUsDtos);
     }
 
+//    @Override
+//    public ResponseEntity<SuccessResponse> getUser(Long id) {
+//        User user = userRepo.findById(id)
+//                .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the id: " + id));
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
+//                new UserProfileDto(user.getId(),
+//                user.getFirstName(),
+//                user.getLastName(),
+//                user.getEmail(),
+//                user.isVerified(),
+//                user.getRoles(),
+//                user.getImageUrl()
+//        ));
+//    }
+//
+//    @Override
+//    public ResponseEntity<SuccessResponse> getUserByEmail(String email) {
+//        User user = userRepo.findByEmail(email)
+//                .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the Email: " + email));
+//
+//        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
+//                new UserProfileDto(user.getId(),
+//                user.getFirstName(),
+//                user.getLastName(),
+//                user.getEmail(),
+//                user.isVerified(),
+//                user.getRoles(),
+//                user.getImageUrl()
+//        ));
+//    }
+    
     @Override
     public ResponseEntity<SuccessResponse> getUser(Long id) {
         User user = userRepo.findById(id)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the id: " + id));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
-                new UserProfileDto(user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.isVerified(),
-                user.getRoles(),
-                user.getImageUrl()
-        ));
+        UserProfileDto dto = new UserProfileDto(user);
+
+        return ResponseBuilder.build(
+                HttpStatus.OK,
+                "User fetched successfully",
+                dto
+        );
     }
 
     @Override
@@ -166,16 +196,15 @@ public class UserServiceImpl implements UserService {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with the Email: " + email));
 
-        return ResponseBuilder.build(HttpStatus.OK, "User fetched successfully",
-                new UserProfileDto(user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.isVerified(),
-                user.getRoles(),
-                user.getImageUrl()
-        ));
+        UserProfileDto dto = new UserProfileDto(user);
+
+        return ResponseBuilder.build(
+                HttpStatus.OK,
+                "User fetched successfully",
+                dto
+        );
     }
+
     
     @Override
     @Transactional

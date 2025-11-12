@@ -17,9 +17,13 @@ import java.util.HashMap;
 @Service
 @RequiredArgsConstructor
 public class ProviderRegistrationService {
+	
+	
     @Autowired
-    private final ProviderRegistrationRepository registrationRepository;
-    private final EmailService emailService;
+    private  ProviderRegistrationRepository registrationRepository;
+    
+    @Autowired
+    private EmailService emailService;
     
     @Transactional
     public ProviderRegistration submitRegistration(ProviderRegDTO request) {

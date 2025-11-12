@@ -24,4 +24,38 @@ public class Referral {
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getReferrer() {
+		return referrer;
+	}
+
+	public void setReferrer(String referrer) {
+		this.referrer = referrer;
+	}
+
+	public String getReferred_email() {
+		return referred_email;
+	}
+
+	public void setReferred_email(String referred_email) {
+		this.referred_email = referred_email;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(LocalDateTime createdAt) {
+		this.createdAt = createdAt;
+	}
+    
+    
 }

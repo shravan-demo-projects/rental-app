@@ -9,7 +9,7 @@ import java.util.Set;
 @Entity
 @Table(name = "store_locations", 
 uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"Store name", "address"}),
+    @UniqueConstraint(columnNames = {"store_name", "address"}),
     @UniqueConstraint(columnNames = {"latitude", "longitude"})
 })
 public class StoreLocation {

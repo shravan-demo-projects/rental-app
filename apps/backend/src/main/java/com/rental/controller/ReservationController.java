@@ -5,6 +5,8 @@ import com.rental.entity.EquipmentReservation;
 import com.rental.service.EquipmentReservationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +15,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/reservations")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:8082")
 public class ReservationController {
     
-    private final EquipmentReservationService reservationService;
+	@Autowired
+    private EquipmentReservationService reservationService;
     
     @PostMapping
     public ResponseEntity<ResponseBuilder> createReservation(

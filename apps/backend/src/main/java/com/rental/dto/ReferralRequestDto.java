@@ -20,4 +20,22 @@ public class ReferralRequestDto {
 
     // Optional message, e.g., "Hey, join this app using my referral!"
     private String message;
+
+	public String getReferredEmail() {
+		return referredEmail;
+	}
+
+	public void setReferredEmail(String referredEmail) {
+		this.referredEmail = referredEmail;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+    
+    
 }

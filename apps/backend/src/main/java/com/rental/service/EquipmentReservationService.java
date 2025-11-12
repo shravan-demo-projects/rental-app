@@ -4,6 +4,8 @@ import com.rental.entity.EquipmentReservation;
 import com.rental.entity.EquipmentReservation.ReservationStatus;
 import com.rental.repository.EquipmentReservationRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
@@ -17,7 +19,8 @@ import java.time.format.DateTimeFormatter;
 @RequiredArgsConstructor
 public class EquipmentReservationService {
     
-    private final EquipmentReservationRepository reservationRepository;
+	@Autowired
+    private EquipmentReservationRepository reservationRepository;
     // private final EmailService emailService;
     
     @Transactional

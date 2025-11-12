@@ -31,4 +31,38 @@ public class NewsletterSubscriber {
             this.unsubscribeToken = UUID.randomUUID().toString();
         }
     }
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getUnsubscribeToken() {
+		return unsubscribeToken;
+	}
+
+	public void setUnsubscribeToken(String unsubscribeToken) {
+		this.unsubscribeToken = unsubscribeToken;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public void setCreatedAt(Instant createdAt) {
+		this.createdAt = createdAt;
+	}
+    
+    
 }

@@ -20,4 +20,38 @@ public class ReferralConfig {
 
     // toggle program
     private boolean isActive = true;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public Double getReferralDiscountAmount() {
+		return referralDiscountAmount;
+	}
+
+	public void setReferralDiscountAmount(Double referralDiscountAmount) {
+		this.referralDiscountAmount = referralDiscountAmount;
+	}
+
+	public int getCouponExpiryDays() {
+		return couponExpiryDays;
+	}
+
+	public void setCouponExpiryDays(int couponExpiryDays) {
+		this.couponExpiryDays = couponExpiryDays;
+	}
+
+	public boolean isActive() {
+		return isActive;
+	}
+
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
+	}
+    
+    
 }

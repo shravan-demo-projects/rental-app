@@ -2,12 +2,13 @@ package com.rental.repository;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import com.rental.entity.StoreLocation;
 
 @Repository
-public interface StoreLocationRepository extends JpaRepository<StoreLocation, Long>{
+public interface StoreLocationRepository extends JpaRepository<StoreLocation, Long>, JpaSpecificationExecutor<StoreLocation> {
 
 	Optional<StoreLocation> findByNameAndAddress(String name, String address);
 

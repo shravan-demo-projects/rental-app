@@ -13,6 +13,7 @@ import com.rental.repository.CouponRepository;
 import com.rental.repository.ReferralConfigRepository;
 import com.rental.repository.ReferralRepository;
 import com.rental.repository.UserRepository;
+import com.rental.service.EmailService;
 import com.rental.service.ReferralService;
 
 import jakarta.transaction.Transactional;
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -43,6 +45,11 @@ public class ReferralServiceImpl implements ReferralService {
     private CouponRepository couponRepository;
     @Autowired
     private ReferralConfigRepository configRepository;
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${frontend.url.user}")
+    private String userFrontendUrl;
 
     private static final Logger log = LoggerFactory.getLogger(ReferralServiceImpl.class);
 
@@ -79,6 +86,12 @@ public class ReferralServiceImpl implements ReferralService {
         // Create coupons for both users
         createCoupon(referrerEmail, config);
         createCoupon(referralRequestDto.getReferredEmail(), config);
+
+        // Send the referral invitation email
+        
+        String referrerName = (referrer.getFirstName() + " " + referrer.getLastName()).trim();
+        String signupLink = userFrontendUrl.replace("/auth", "") + "/signup?referralCode=" + referrer.getEmail();
+        emailService.sendReferralInvitation(referralRequestDto.getReferredEmail(), referrerName, signupLink);
 
         return "Coupons created successfully for both referrer and referred one.";
     }

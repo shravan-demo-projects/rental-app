@@ -160,6 +160,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT,    "/stores/{id}").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/stores/{id}").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/stores/getallstores").permitAll()
+                .requestMatchers(HttpMethod.GET, "/stores/getallstorespaged").permitAll()
                 .requestMatchers(HttpMethod.GET, "/stores/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/stores/by-name").permitAll()
                 .requestMatchers(HttpMethod.GET, "/stores/by-address").permitAll()

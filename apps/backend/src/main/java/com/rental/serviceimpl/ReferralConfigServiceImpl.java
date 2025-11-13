@@ -6,7 +6,6 @@ import com.rental.repository.ReferralConfigRepository;
 import com.rental.service.ReferralConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +15,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Slf4j
 public class ReferralConfigServiceImpl implements ReferralConfigService {
-	
+
     @Autowired
     private ReferralConfigRepository referralConfigRepository;
-    
-    private static final Logger log=LoggerFactory.getLogger(ReferralConfigServiceImpl.class);
-    
+
+    private static final Logger log = LoggerFactory.getLogger(ReferralConfigServiceImpl.class);
 
     @Override
     public ReferralConfig getCurrentConfig() {
@@ -36,9 +34,9 @@ public class ReferralConfigServiceImpl implements ReferralConfigService {
             config.setReferralDiscountAmount(0.0);
             config.setCouponExpiryDays(0);
             config.setActive(false);
-
             referralConfigRepository.save(config);
         }
+
         return config;
     }
 
@@ -54,4 +52,5 @@ public class ReferralConfigServiceImpl implements ReferralConfigService {
         log.info("Referral config updated, returning saved config: {}", savedConfig);
         return savedConfig;
     }
+
 }

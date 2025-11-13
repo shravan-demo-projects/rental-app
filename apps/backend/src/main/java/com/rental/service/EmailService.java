@@ -1198,4 +1198,45 @@ public class EmailService {
         }
     }
 
+    public void sendReferralInvitation(String to, String referer, String referralLink) {
+    String subject = "You're Invited to Join WheelAssist Rental!";
+
+    String finalHtmlContent = """
+        <html>
+        <body style="font-family: Arial, sans-serif; background-color: #f8f9fa; padding: 20px;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; 
+                        box-shadow: 0 2px 6px rgba(0,0,0,0.1); padding: 20px;">
+                
+                <h2 style="color: #2E8B57; text-align: center;">You've Been Referred by %s!</h2>
+                
+                <p style="font-size: 16px; color: #333;">
+                    Hey! Your friend <strong>%s</strong> has invited you to join 
+                    <strong>WheelAssist Rental</strong>.
+                </p>
+                
+                <p style="font-size: 16px; color: #333;">
+                    As a welcome gift, you'll receive a <strong>$10 credit</strong> on your first wheelchair rental!
+                </p>
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="%s" 
+                       style="background-color: #28a745; color: white; text-decoration: none; 
+                              padding: 12px 24px; border-radius: 6px; font-size: 16px; font-weight: bold;">
+                        Join Now & Claim Your Credit
+                    </a>
+                </div>
+
+                <p style="font-size: 13px; color: #777; text-align: center;">
+                    This offer is valid for a limited time. Don't miss your chance to get started with WheelAssist Rental!
+                </p>
+
+            </div>
+        </body>
+        </html>
+        """.formatted(referer, referer, referralLink);
+
+    sendHtmlEmail(to, subject, finalHtmlContent);
+}
+
+
 }

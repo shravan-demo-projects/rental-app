@@ -508,6 +508,12 @@ public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityV
     return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
 }
 
+@ExceptionHandler(ReferralConfigNotFoundException.class)
+public ResponseEntity<ErrorResponse> handleReferralConfigNotFoundException(ReferralConfigNotFoundException ex, WebRequest request) {
+//    String message = "Duplicate entry: SKU must be unique.";
+    return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+}
+
 
 }
 

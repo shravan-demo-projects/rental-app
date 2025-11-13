@@ -5,6 +5,7 @@ import com.rental.dto.ResponseBuilder;
 import com.rental.dto.StoreLocationDTO;
 import com.rental.dto.SuccessResponse;
 import com.rental.service.StoreService;
+import org.springframework.data.domain.Page;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/stores")
@@ -32,6 +35,24 @@ public class StoreController {
     public ResponseEntity<SuccessResponse> getAllStores() {
         List<StoreLocationDTO> stores = storeService.getAllStores();
         return ResponseBuilder.build(HttpStatus.OK, "All stores fetched successfully.", stores);
+    }
+
+    @GetMapping("/getallstorespaged")
+    public ResponseEntity<SuccessResponse> getAllStoresPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam Map<String, String> allParams) {
+
+        Map<String, String> filters = new HashMap<> (allParams);
+        filters.remove("page");
+        filters.remove("size");
+        filters.remove("sortBy");
+        filters.remove("sortDir");
+
+        Page<StoreLocationDTO> stores = storeService.getAllStoresPaged(page, size, sortBy, sortDir, filters);
+        return ResponseBuilder.build(HttpStatus.OK, "All stores fetched successfully with pagination.", stores);
     }
 
     @GetMapping("/{id}")

@@ -9,6 +9,11 @@ import com.rental.repository.StoreLocationRepository;
 import com.rental.service.GeoNamesClient;
 import com.rental.service.StoreService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +21,12 @@ import org.springframework.stereotype.Service;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+
+import java.util.HashMap;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -41,6 +52,11 @@ public class StoreServiceImpl implements StoreService {
     @Transactional
     public Long addStoreWithZipCodes(StoreLocationDTO dto, int radius) {
         log.info("Adding new store with name: {}, address: {}", dto.getName(), dto.getAddress());
+        
+        if (dto.getLatitude() == null || dto.getLongitude() == null) {
+            throw new InvalidLocationException("Latitude and Longitude are required to add a store.");
+        }
+
         String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
         if (countryCode == null || !US_COUNTRY_CODE.equalsIgnoreCase(countryCode)) {
             throw new InvalidLocationException("Only US-based store locations are allowed.");
@@ -96,6 +112,57 @@ public class StoreServiceImpl implements StoreService {
         return storeRepo.findAll().stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Page<StoreLocationDTO> getAllStoresPaged(int page, int size, String sortBy, String sortDir, Map<String, String> filters) {
+        Sort.Direction direction = Sort.Direction.fromString(sortDir);
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+        Specification<StoreLocation> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            for (Map.Entry<String, String> entry : filters.entrySet()) {
+                String key = entry.getKey();
+                String value = entry.getValue();
+                if (value == null || value.isBlank()) {
+                    continue;
+                }
+                switch (key.toLowerCase()){
+                    case "name":
+                    case "address":
+                        predicates.add(cb.like(cb.lower(root.get(key)), "%" + value.toLowerCase() + "%"));
+                        break;
+                    case "city":
+                    case "zipcode":
+                    case "state":
+                        Join<Object, Object> deliveryJoin = root.join("deliveryZipCodes", JoinType.LEFT);
+                        predicates.add(cb.like(cb.lower(deliveryJoin.get(key)), "%" + value.toLowerCase() + "%"));
+                        break;
+                    case "opentime":
+                    case "closetime":
+                        Join<Object, Object> hoursJoin = root.join("businessHours", JoinType.LEFT);
+                        // Normalize the key to match the entity field name
+                        String fieldName = "openTime".equalsIgnoreCase(key) ? "openTime" :
+                                           "closeTime".equalsIgnoreCase(key) ? "closeTime" : key;
+                        predicates.add(cb.like(cb.lower(hoursJoin.get(fieldName)), "%" + value.toLowerCase() + "%"));
+                        query.distinct(true); // Add distinct to avoid duplicate stores
+                        break;
+                    case "radius":
+                        predicates.add(cb.greaterThanOrEqualTo(root.get("radius"), Integer.parseInt(value)));
+                        break;
+                    default: 
+                        break;
+                }
+
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        Page<StoreLocation> storePage = storeRepo.findAll(spec, pageable);
+        if (storePage.isEmpty()) {
+            throw new PaginationException("No stores found for the given criteria.");
+        }
+        return storePage.map(this::mapToDto);
     }
 
     @Override
@@ -168,14 +235,15 @@ public class StoreServiceImpl implements StoreService {
             throw new DuplicateStoreException("Another store with the same name and address already exists.");
         }
 
-        Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
-        if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
-            throw new DuplicateStoreException("Another store with the same location already exists.");
-        }
-
-        String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
-        if (countryCode == null || !US_COUNTRY_CODE.equalsIgnoreCase(countryCode)) {
-            throw new InvalidLocationException("Only US-based store locations are allowed.");
+        if (dto.getLatitude() != null && dto.getLongitude() != null) {
+            Optional<StoreLocation> duplicateByLatLng = storeRepo.findByLatitudeAndLongitude(dto.getLatitude(), dto.getLongitude());
+            if (duplicateByLatLng.isPresent() && !duplicateByLatLng.get().getId().equals(id)) {
+                throw new DuplicateStoreException("Another store with the same location already exists.");
+            }
+            String countryCode = geoNamesClient.getCountryCode(dto.getLatitude(), dto.getLongitude());
+            if (countryCode == null || !US_COUNTRY_CODE.equalsIgnoreCase(countryCode)) {
+                throw new InvalidLocationException("Only US-based store locations are allowed.");
+            }
         }
 
         existingStore.setName(dto.getName());

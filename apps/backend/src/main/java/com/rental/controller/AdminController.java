@@ -14,6 +14,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 @RestController
 public class AdminController {
@@ -78,4 +81,6 @@ public class AdminController {
     public ResponseEntity<ReferralConfig> updateReferralConfig(@Valid @RequestBody ReferralConfigDto dto) {
         return ResponseEntity.ok(referralConfigService.updateReferralConfig(dto));
     }
+
+    
 }

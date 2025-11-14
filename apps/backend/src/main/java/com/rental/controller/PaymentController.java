@@ -203,7 +203,8 @@ public class PaymentController {
                     stripeCustomerId,
                     consent,
                     request.getItems(),
-                    request.getCouponCode()
+                    request.getCouponCode(),
+                    request.getDiscountAmount()
             );
 
             return ResponseBuilder.build(

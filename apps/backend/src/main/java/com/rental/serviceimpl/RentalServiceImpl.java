@@ -787,7 +787,8 @@ public class RentalServiceImpl implements RentalService {
             String stripeCustomerId,
             Boolean cardOnFileConsent,
             List<ItemRequest> items,
-            String couponCode) {
+            String couponCode,
+            BigDecimal discountAmount) {
 
         boolean consent = Boolean.TRUE.equals(cardOnFileConsent);
         if (consent && (paymentMethodId == null || paymentMethodId.isBlank()
@@ -820,6 +821,7 @@ public class RentalServiceImpl implements RentalService {
         orderHeader.setStripePaymentMethodId(consent ? paymentMethodId : null);
         orderHeader.setRentalStatus(RentalStatus.PENDING_DISPATCH);
         orderHeader.setCreatedAt(Instant.now());
+        // orderHeader.setTotalCost(BigDecimal.ZERO); 
 
         rentalOrderRepo.save(orderHeader);
 
@@ -1020,9 +1022,23 @@ public class RentalServiceImpl implements RentalService {
             }
         }
 
-        BigDecimal amountPaidNow = totalPayNowForHomeDelivery
-                .add(consent ? totalDepositForStorePickup : totalFinalPriceForStorePickup)
-                .setScale(2, RoundingMode.HALF_UP);
+        // Calculate amountPaidNow matching initiateRentalOrder preview logic
+        BigDecimal amountPaidNow = BigDecimal.ZERO;
+        if (totalPayNowForHomeDelivery.compareTo(BigDecimal.ZERO) > 0) {
+            // Home delivery: apply discount
+            amountPaidNow = amountPaidNow.add(totalPayNowForHomeDelivery).subtract(discountAmount != null ? discountAmount : BigDecimal.ZERO).max(BigDecimal.ZERO);
+        }
+        if (totalFinalPriceForStorePickup.compareTo(BigDecimal.ZERO) > 0 || totalDepositForStorePickup.compareTo(BigDecimal.ZERO) > 0) {
+            // Store pickup: only apply discount to full payment (no consent), not to deposit
+            if (consent) {
+                amountPaidNow = amountPaidNow.add(totalDepositForStorePickup);
+            } else {
+                amountPaidNow = amountPaidNow.add(totalFinalPriceForStorePickup).subtract(discountAmount != null ? discountAmount : BigDecimal.ZERO).max(BigDecimal.ZERO);
+            }
+        }
+        amountPaidNow = amountPaidNow.setScale(2, RoundingMode.HALF_UP);
+
+            System.out.println("AmountPaidNow at selecing delivery tye : "+ amountPaidNow);
 
         BigDecimal fullOrderValue = totalPayNowForHomeDelivery
                 .add(totalFinalPriceForStorePickup)
@@ -1036,12 +1052,16 @@ public class RentalServiceImpl implements RentalService {
         orderHeader.setTotalCost(fullOrderValue);
         orderHeader.setAmountPaidAtCheckout(amountPaidNow);
 
+
         aggregateHeaderStatus(orderHeader);
         rentalOrderRepo.save(orderHeader);
 
         cartItemRepo.deleteByUser(user);
 
-        referralService.markCouponAsUsed(couponCode, user.getEmail());
+        // Only mark coupon as used if a coupon code was actually provided
+        if (couponCode != null && !couponCode.isBlank()) {
+            referralService.markCouponAsUsed(couponCode, user.getEmail());
+        }
 
         try {
             emailService.sendOrderConfirmationEmail(

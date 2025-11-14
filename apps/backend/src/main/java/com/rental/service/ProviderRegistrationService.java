@@ -44,12 +44,14 @@ public class ProviderRegistrationService {
         registration.setStatus(RegistrationStatus.PENDING);
         
         ProviderRegistration saved = registrationRepository.save(registration);
+
+        String fullName = registration.getFirstName() + " " + registration.getLastName();
         
         // Send confirmation email to provider
         emailService.sendRegistrationConfirmation(saved.getEmail(), null);
         
         // // Notify admin about new registration
-        emailService.notifyAdminNewRegistration(saved.getEmail(), null);
+        emailService.notifyAdminNewRegistration(fullName,saved.getEmail());
         
         return saved;
     }

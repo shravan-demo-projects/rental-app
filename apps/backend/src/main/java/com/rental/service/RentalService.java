@@ -22,7 +22,8 @@ public interface RentalService {
             String paymentMethodId,
             String stripeCustomerId,
             Boolean cardOnFileConsent,
-            List<ItemRequest> items
+            List<ItemRequest> items,
+            String couponCode
     );
 
     ResponseEntity<SuccessResponse> getRentalOrderById(Long orderId);

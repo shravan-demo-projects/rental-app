@@ -10,6 +10,7 @@ import java.util.List;
 
 public interface ReferralService {
     String applyReferral(String userEmail, ReferralRequestDto dto);
+    void completeReferral(String referredUserEmail, String referrerEmail);
     List<CouponDto> getAvailableCoupons(String userEmail);
     void markCouponAsUsed(String couponCode, String email);
 

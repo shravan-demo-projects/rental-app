@@ -56,44 +56,68 @@ public class ReferralServiceImpl implements ReferralService {
     @Override
     @Transactional
     public String applyReferral(String referrerEmail, ReferralRequestDto referralRequestDto) {
-        User referrer = userRepository.findByEmail(referrerEmail)
-                .orElseThrow(() -> new UsernameNotFoundException("Referrer not found."));
+        // Check if referrer exists
+        User referrer = userRepository.findByEmail(referrerEmail).orElse(null);
+        if (referrer == null) {
+            throw new UsernameNotFoundException("Referrer not found.");
+        }
 
         // Check if referral program is active
         ReferralConfig config = configRepository.findAll().stream().findFirst()
                 .orElseThrow(() -> new ReferralConfigNotFoundException("Referral config not found."));
         if (!config.isActive()) {
-            return "Referral program is currently disabled";
+            throw new IllegalStateException("Referral program is currently disabled");
         }
 
-        // prevent self-referral   --->  commenting - verifying this at controller layer itself
-//        if(referrerEmail.equals(referralRequestDto.getReferredEmail())) {
-//            return "User cannot refer themselves.";
-//        }
+        // Validate referred email is not empty
+        if (referralRequestDto.getReferredEmail() == null || referralRequestDto.getReferredEmail().isBlank()) {
+            throw new IllegalArgumentException("Referred email cannot be empty");
+        }
 
-        // check if referral is already exist or not
-//        if (referralRepository.existsByReferrerEmailAndReferredEmail(referrerEmail,
-//                referralRequestDto.getReferredEmail())) {
-//            throw new RuntimeException("Referral already exists for this user."+referralRequestDto.getReferredEmail());
-//        }
+        // Check if the referred user is already registered
+        if (userRepository.existsByEmail(referralRequestDto.getReferredEmail())) {
+            throw new IllegalStateException("This user is already registered: " + referralRequestDto.getReferredEmail());
+        }
+
+        // Check if this referral already exists
+        if (referralRepository.existsByReferrerAndReferredEmail(referrerEmail,
+                referralRequestDto.getReferredEmail())) {
+            throw new IllegalStateException("You have already referred this user: " + referralRequestDto.getReferredEmail());
+        }
 
         Referral referral = new Referral();
         referral.setReferrer(referrerEmail);
-        referral.setReferred_email(referralRequestDto.getReferredEmail());
+        referral.setReferredEmail(referralRequestDto.getReferredEmail());
 
         referralRepository.save(referral);
 
-        // Create coupons for both users
-        createCoupon(referrerEmail, config);
-        createCoupon(referralRequestDto.getReferredEmail(), config);
-
         // Send the referral invitation email
-        
         String referrerName = (referrer.getFirstName() + " " + referrer.getLastName()).trim();
         String signupLink = userFrontendUrl.replace("/auth", "") + "/signup?referralCode=" + referrer.getEmail();
         emailService.sendReferralInvitation(referralRequestDto.getReferredEmail(), referrerName, signupLink);
 
-        return "Coupons created successfully for both referrer and referred one.";
+        return "Referral invitation sent successfully. Coupons will be created when the referred user registers.";
+    }
+
+    @Override
+    @Transactional
+    public void completeReferral(String referredUserEmail, String referrerEmail) {
+        // Check if a referral exists for this user
+        if (!referralRepository.existsByReferrerAndReferredEmail(referrerEmail, referredUserEmail)) {
+            // No referral found, nothing to do
+            log.info("No referral found for referrer={} referredEmail={}", referrerEmail, referredUserEmail);
+            return;
+        }
+
+        // Get referral config
+        ReferralConfig config = configRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new ReferralConfigNotFoundException("Referral config not found."));
+
+        // Create coupons for both referrer and referred user
+        createCoupon(referrerEmail, config);
+        createCoupon(referredUserEmail, config);
+
+        log.info("Referral completed: referrer={} referredEmail={} - Coupons created", referrerEmail, referredUserEmail);
     }
 
     public void createCoupon(String userEmail, ReferralConfig config) {

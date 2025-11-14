@@ -39,6 +39,9 @@ public class VerificationToken {
     
     @Column(name = "last_name")
     private String lastName;
+    
+    @Column(name = "referral_code")
+    private String referralCode;
 
 	public Long getId() {
 		return id;
@@ -94,6 +97,14 @@ public class VerificationToken {
 
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
+	}
+
+	public String getReferralCode() {
+		return referralCode;
+	}
+
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
 	}
 }
 

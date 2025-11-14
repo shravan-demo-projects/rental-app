@@ -21,8 +21,9 @@ public class AuthController {
     }
 
     @GetMapping("/verify-token")
-    public ResponseEntity<?> verifyToken(@RequestParam String token) {
-        return authService.verifyEmail(token);
+    public ResponseEntity<?> verifyToken(@RequestParam String token,
+                                         @RequestParam(required = false) String referralCode) {
+        return authService.verifyEmail(token, referralCode);
     }
 
     @PostMapping("/forgot-password")

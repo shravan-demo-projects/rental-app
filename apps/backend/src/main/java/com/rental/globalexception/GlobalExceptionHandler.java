@@ -514,6 +514,11 @@ public ResponseEntity<ErrorResponse> handleReferralConfigNotFoundException(Refer
     return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
 }
 
+@ExceptionHandler(IllegalStateException.class)
+public ResponseEntity<ErrorResponse> handleIllegalStateException(IllegalStateException ex) {
+    logger.warn("Illegal state exception: {}", ex.getMessage());
+    return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage());
+}
 
 }
 

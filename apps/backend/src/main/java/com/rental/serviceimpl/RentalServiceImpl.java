@@ -91,6 +91,7 @@ import com.rental.repository.UserRepository;
 import com.rental.repository.WeeklyRateConfigRepository;
 import com.rental.service.BarcodeService;
 import com.rental.service.EmailService;
+import com.rental.service.ReferralService;
 import com.rental.service.RentalService;import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
@@ -126,6 +127,7 @@ public class RentalServiceImpl implements RentalService {
     @Autowired private DeliverySlotConfigRepository deliverySlotConfigRepo;
     @Autowired private S3Service s3Service;
     @Autowired private BarcodeService barcodeService;
+    @Autowired private ReferralService referralService;
 
     @Value("${app.public-base-url:}")
     private String publicBaseUrl;
@@ -710,11 +712,27 @@ public class RentalServiceImpl implements RentalService {
                 .map(u -> new BigDecimal(u.get("productRentalFinalPrice").toString()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
+        
+        BigDecimal discountAmount = BigDecimal.ZERO;
+
+        Map<String, Object> respData = new LinkedHashMap<>();
+
+        // apply referral if provided
+        if (req.getCouponCode() != null && !req.getCouponCode().isBlank()) {
+            try {
+                discountAmount = referralService.getDiscountAmount(req.getCouponCode(), user.getEmail());
+                grandTotal = grandTotal.subtract(discountAmount).max(BigDecimal.ZERO);
+                respData.put("couponCode", req.getCouponCode());
+                respData.put("discountAmount", discountAmount.setScale(2, RoundingMode.HALF_UP));
+            } catch (RuntimeException e) {
+                respData.put("couponError", e.getMessage());
+            }
+        }
 
         boolean hasHomeDelivery = totalHomeDeliveryAmount.compareTo(BigDecimal.ZERO) > 0;
         boolean hasStorePickup = totalStorePickupAmount.compareTo(BigDecimal.ZERO) > 0;
 
-        Map<String, Object> respData = new LinkedHashMap<>();
+        // Map<String, Object> respData = new LinkedHashMap<>();
         respData.put("rentalItems", rentalItems);
         respData.put("totalWeeklyCharge",   totalWeeklyCharge.setScale(2, RoundingMode.HALF_UP));
         respData.put("totalSecurityDeposit", totalDeposit.setScale(2, RoundingMode.HALF_UP));
@@ -730,6 +748,8 @@ public class RentalServiceImpl implements RentalService {
                 respData.put("totalPayNowForStorePickup", totalStorePickupDeposit.setScale(2, RoundingMode.HALF_UP));
                 respData.put("totalDueAmountForStorePickup",
                         totalStorePickupAmount.subtract(totalStorePickupDeposit).setScale(2, RoundingMode.HALF_UP));
+                respData.put("totalDueAmountForStorePickupAfterDiscount",
+                        totalStorePickupAmount.subtract(totalStorePickupDeposit).subtract(discountAmount).setScale(2, RoundingMode.HALF_UP).max(BigDecimal.ZERO));
             } else {
                 respData.put("totalPayNowForStorePickup", totalStorePickupAmount.setScale(2, RoundingMode.HALF_UP));
                 respData.put("totalDueAmountForStorePickup", BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
@@ -738,8 +758,17 @@ public class RentalServiceImpl implements RentalService {
         respData.put("totalAmount", grandTotal);
 
         BigDecimal payNowTotal = BigDecimal.ZERO;
-        if (hasHomeDelivery) payNowTotal = payNowTotal.add(totalHomeDeliveryAmount);
-        if (hasStorePickup)   payNowTotal = payNowTotal.add(consent ? totalStorePickupDeposit : totalStorePickupAmount);
+        if (hasHomeDelivery) payNowTotal = payNowTotal.add(totalHomeDeliveryAmount).subtract(discountAmount).max(BigDecimal.ZERO);
+        if (hasStorePickup) {
+            // payNowTotal = payNowTotal.add(consent ? totalStorePickupDeposit : totalStorePickupAmount);
+            if (consent) {
+                payNowTotal = payNowTotal.add(totalStorePickupDeposit);
+            } else {
+                payNowTotal = payNowTotal.add(totalStorePickupAmount).subtract(discountAmount).max(BigDecimal.ZERO);
+            }
+        }
+
+        // payNowTotal = payNowTotal.subtract(discountAmount).max(BigDecimal.ZERO);
 
         respData.put("cardOnFileConsent", consent);
         respData.put("payNowTotalAmount", payNowTotal.setScale(2, RoundingMode.HALF_UP));
@@ -757,7 +786,8 @@ public class RentalServiceImpl implements RentalService {
             String paymentMethodId,
             String stripeCustomerId,
             Boolean cardOnFileConsent,
-            List<ItemRequest> items) {
+            List<ItemRequest> items,
+            String couponCode) {
 
         boolean consent = Boolean.TRUE.equals(cardOnFileConsent);
         if (consent && (paymentMethodId == null || paymentMethodId.isBlank()
@@ -1010,6 +1040,8 @@ public class RentalServiceImpl implements RentalService {
         rentalOrderRepo.save(orderHeader);
 
         cartItemRepo.deleteByUser(user);
+
+        referralService.markCouponAsUsed(couponCode, user.getEmail());
 
         try {
             emailService.sendOrderConfirmationEmail(

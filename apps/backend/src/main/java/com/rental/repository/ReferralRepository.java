@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ReferralRepository extends JpaRepository<Referral, Long> {
+    boolean existsByReferrerAndReferredEmail(String referrer, String referredEmail);
+
 }

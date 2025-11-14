@@ -35,6 +35,8 @@ public class SignupDto {
         message = "Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character"
     )
     private String password;
+    
+    private String referralCode; // Optional referral code from signup URL
 
 	public String getFirstName() {
 		return firstName;
@@ -66,6 +68,14 @@ public class SignupDto {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public String getReferralCode() {
+		return referralCode;
+	}
+
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
 	}
 
 	private MultipartFile displayPicture;

@@ -19,8 +19,8 @@ public class Referral {
     private String referrer;
 
     // The User who was referred
-    @Column(nullable = false)
-    private String referred_email;
+    @Column(name = "referred_email", nullable = false)
+    private String referredEmail;
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -41,12 +41,12 @@ public class Referral {
 		this.referrer = referrer;
 	}
 
-	public String getReferred_email() {
-		return referred_email;
+	public String getReferredEmail() {
+		return referredEmail;
 	}
 
-	public void setReferred_email(String referred_email) {
-		this.referred_email = referred_email;
+	public void setReferredEmail(String referredEmail) {
+		this.referredEmail = referredEmail;
 	}
 
 	public LocalDateTime getCreatedAt() {

@@ -13,6 +13,8 @@ public class RentalOrderRequest {
 
     @NotEmpty(message = "At least one item is required")
     private List<ItemRequest> items;
+    
+    private String couponCode;
 
 	public Long getUserId() {
 		return userId;
@@ -36,5 +38,13 @@ public class RentalOrderRequest {
 
 	public void setItems(List<ItemRequest> items) {
 		this.items = items;
+	}
+
+	public String getCouponCode() {
+		return couponCode;
+	}
+
+	public void setCouponCode(String couponCode) {
+		this.couponCode = couponCode;
 	}
 }

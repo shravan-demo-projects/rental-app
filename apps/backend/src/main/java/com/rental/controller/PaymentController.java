@@ -202,7 +202,8 @@ public class PaymentController {
                     paymentMethodId,
                     stripeCustomerId,
                     consent,
-                    request.getItems()
+                    request.getItems(),
+                    request.getCouponCode()
             );
 
             return ResponseBuilder.build(

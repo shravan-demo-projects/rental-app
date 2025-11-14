@@ -15,7 +15,7 @@ public interface AuthService {
 //
 //    ResponseEntity<?> verifyMfa(MfaVerifyRequest req, HttpServletRequest request);
 
-    ResponseEntity<?> verifyEmail(String token);
+    ResponseEntity<?> verifyEmail(String token, String referralCode);
 
     ResponseEntity<?> sendResetLink(String email);
 

@@ -32,6 +32,7 @@ import com.rental.repository.VerificationTokenRepository;
 import com.rental.service.AuthService;
 import com.rental.service.EmailService;
 import com.rental.service.JwtService;
+import com.rental.service.ReferralService;
 import com.rental.util.AuditLogger;
 import com.rental.util.QrCodeUtil;
 import com.rental.util.TotpUtil;
@@ -77,6 +78,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private ReferralService referralService;
 
     @Value("${admin.email.domain}")
     private String adminEmails;    
@@ -139,6 +143,12 @@ public class AuthServiceImpl implements AuthService {
         vt.setToken(token);
         vt.setUser(user);
         vt.setExpiryDate(LocalDateTime.now().plusMinutes(5));
+        
+        // Store referral code if provided
+        if (dto.getReferralCode() != null && !dto.getReferralCode().isBlank()) {
+            vt.setReferralCode(dto.getReferralCode());
+        }
+        
         tokenRepo.save(vt);
 
         emailService.sendVerificationEmail(email, token, roles);
@@ -150,7 +160,7 @@ public class AuthServiceImpl implements AuthService {
     }
     
     @Override
-    public ResponseEntity<?> verifyEmail(String token) {
+    public ResponseEntity<?> verifyEmail(String token, String referralCode) {
         VerificationToken vt = tokenRepo.findByToken(token).orElse(null);
         if (vt == null) {
             ErrorResponse error = new ErrorResponse(
@@ -173,7 +183,25 @@ public class AuthServiceImpl implements AuthService {
         User user = vt.getUser();
         user.setVerified(true);
         userRepo.save(user);
+        
+        // Get referral code from either the parameter or the stored token
+        String referralCodeToUse = referralCode;
+        if ((referralCodeToUse == null || referralCodeToUse.isBlank()) && vt.getReferralCode() != null) {
+            referralCodeToUse = vt.getReferralCode();
+        }
+        
         tokenRepo.delete(vt);
+
+        // If referral code is provided, complete the referral by creating coupons
+        if (referralCodeToUse != null && !referralCodeToUse.isBlank()) {
+            try {
+                referralService.completeReferral(user.getEmail(), referralCodeToUse);
+            } catch (Exception e) {
+                logger.warn("Failed to complete referral for user={} referrer={} err={}",
+                        user.getEmail(), referralCodeToUse, e.getMessage());
+                // Don't fail email verification if referral completion fails
+            }
+        }
 
         logger.info("EMAIL_VERIFY success userId={} email={}", user.getId(), user.getEmail());
 

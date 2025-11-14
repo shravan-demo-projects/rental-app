@@ -23,6 +23,8 @@ public class RecordPaymentRequest {
 
     private Boolean cardOnFileConsent;
 
+	private String couponCode;
+
 	public Long getUserId() {
 		return userId;
 	}
@@ -54,4 +56,12 @@ public class RecordPaymentRequest {
 	public void setCardOnFileConsent(Boolean cardOnFileConsent) {
 		this.cardOnFileConsent = cardOnFileConsent;
 	}
+	
+	public String getCouponCode() {
+        return couponCode;
+    }
+
+    public void setCouponCode(String couponCode) {
+        this.couponCode = couponCode;
+    }
 }

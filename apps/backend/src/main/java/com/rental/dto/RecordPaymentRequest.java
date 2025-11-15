@@ -3,6 +3,7 @@ package com.rental.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.util.List;
 
 public class RecordPaymentRequest {
@@ -24,6 +25,8 @@ public class RecordPaymentRequest {
     private Boolean cardOnFileConsent;
 
 	private String couponCode;
+	
+	private BigDecimal discountAmount;
 
 	public Long getUserId() {
 		return userId;
@@ -56,12 +59,20 @@ public class RecordPaymentRequest {
 	public void setCardOnFileConsent(Boolean cardOnFileConsent) {
 		this.cardOnFileConsent = cardOnFileConsent;
 	}
-	
+
 	public String getCouponCode() {
         return couponCode;
     }
 
     public void setCouponCode(String couponCode) {
         this.couponCode = couponCode;
+    }
+    
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
     }
 }

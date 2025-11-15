@@ -27,8 +27,8 @@ public class ProviderRegDTO{
 
     @NotBlank(message = "Phone number is required")
     @Pattern(
-    regexp = "^\\+1[-\\s\\.]?\\(?\\d{3}\\)?[-\\s\\.]?\\d{3}[-\\s\\.]?\\d{4}$",
-    message = "Enter a valid U.S. phone number with country code (e.g., +1 202-555-0125)"
+        regexp = "^\\+(1|91)\\d{10,14}$",
+        message = "Enter a valid phone number with country code (e.g., +919876543210 or +12025550125)"
     )
     private String phone;
 

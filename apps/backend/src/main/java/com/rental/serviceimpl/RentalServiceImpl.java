@@ -468,7 +468,7 @@ public class RentalServiceImpl implements RentalService {
         return EARTH_RADIUS_MILES * c;
     }
 
-    @Override
+    @Override	
     @Transactional
     public ResponseEntity<SuccessResponse> initiateRentalOrder(@Valid RentalOrderRequest req) {
         boolean consent = Boolean.TRUE.equals(req.getCardOnFileConsent());
@@ -776,6 +776,7 @@ public class RentalServiceImpl implements RentalService {
         return ResponseBuilder.build(HttpStatus.OK, "Order Summary", respData);
     }
 
+    
     @Override
     @Transactional
     public Map<String, Object> createAndConfirmRentalOrderAfterPayment(

@@ -29,3 +29,5 @@ public final class QrCodeUtil {
         return "data:image/png;base64," + base64;
     }
 }
+
+

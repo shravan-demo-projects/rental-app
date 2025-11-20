@@ -16,15 +16,20 @@ import com.rental.repository.CartItemRepository;
 import com.rental.repository.ProductRepository;
 import com.rental.repository.UserRepository;
 import com.rental.service.CartService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class CartServiceImpl implements CartService {
+
+    private static final Logger log = LoggerFactory.getLogger(CartServiceImpl.class);
 
     @Autowired
     private CartItemRepository cartItemRepo;
@@ -58,15 +63,30 @@ public class CartServiceImpl implements CartService {
         User user = userRepo.findById(request.getUserId())
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        CartItem cartItem = new CartItem();
-        cartItem.setProduct(product);
-        cartItem.setQuantity(request.getQuantity());
-        cartItem.setPrice(product.getPrice());
-        cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
-        cartItem.setUser(user);
+        Optional<CartItem> existingOpt = cartItemRepo.findByUserAndProduct(user, product);
 
-        CartItem savedItem = cartItemRepo.save(cartItem);
-        return convertToDTO(savedItem);
+        if (existingOpt.isPresent()) {
+            CartItem existing = existingOpt.get();
+            int newQty = existing.getQuantity() + request.getQuantity();
+
+            if (newQty > (product.getAvailableQuantity() != null ? product.getAvailableQuantity() : 0)) {
+                throw new InsufficientStockException("Insufficient stock available");
+            }
+
+            existing.setQuantity(newQty);
+            existing.setTotalPrice(existing.getPrice().multiply(BigDecimal.valueOf(newQty)));
+            return convertToDTO(cartItemRepo.save(existing));
+        } else {
+            CartItem cartItem = new CartItem();
+            cartItem.setProduct(product);
+            cartItem.setQuantity(request.getQuantity());
+            cartItem.setPrice(product.getPrice());
+            cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+            cartItem.setUser(user);
+
+            CartItem savedItem = cartItemRepo.save(cartItem);
+            return convertToDTO(savedItem);
+        }
     }
 
     @Override
@@ -82,15 +102,43 @@ public class CartServiceImpl implements CartService {
             throw new GuestNotFoundException("Session ID is required for guest cart");
         }
 
-        CartItem cartItem = new CartItem();
-        cartItem.setProduct(product);
-        cartItem.setQuantity(request.getQuantity());
-        cartItem.setPrice(product.getPrice());
-        cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
-        cartItem.setSessionId(request.getSessionId());
+        // Find existing session item(s) for same product and session
+        List<CartItem> existingSessionItems = cartItemRepo.findBySessionId(request.getSessionId())
+                .stream()
+                .filter(ci -> ci.getProduct().getId().equals(product.getId()))
+                .collect(Collectors.toList());
 
-        CartItem savedItem = cartItemRepo.save(cartItem);
-        return convertToDTO(savedItem);
+        if (!existingSessionItems.isEmpty()) {
+            CartItem existing = existingSessionItems.get(0);
+            int newQty = existing.getQuantity() + request.getQuantity();
+
+            if (newQty > (product.getAvailableQuantity() != null ? product.getAvailableQuantity() : 0)) {
+                throw new InsufficientStockException("Insufficient stock available");
+            }
+
+            existing.setQuantity(newQty);
+            existing.setTotalPrice(existing.getPrice().multiply(BigDecimal.valueOf(newQty)));
+            CartItem saved = cartItemRepo.save(existing);
+
+            // Delete any duplicate session rows beyond the first (cleanup)
+            if (existingSessionItems.size() > 1) {
+                for (int i = 1; i < existingSessionItems.size(); i++) {
+                    cartItemRepo.delete(existingSessionItems.get(i));
+                }
+            }
+
+            return convertToDTO(saved);
+        } else {
+            CartItem cartItem = new CartItem();
+            cartItem.setProduct(product);
+            cartItem.setQuantity(request.getQuantity());
+            cartItem.setPrice(product.getPrice());
+            cartItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
+            cartItem.setSessionId(request.getSessionId());
+
+            CartItem savedItem = cartItemRepo.save(cartItem);
+            return convertToDTO(savedItem);
+        }
     }
 
     @Override
@@ -105,29 +153,82 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void mergeCart(MergeCartRequest request) {
-        User user = userRepo.findById(request.getUserId()).orElseThrow(() -> new RuntimeException("User not found"));
+        if (request == null || request.getSessionId() == null || request.getUserId() == null) {
+            throw new IllegalArgumentException("sessionId and userId are required for merge");
+        }
+
+        User user = userRepo.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         List<CartItem> sessionCartItems = cartItemRepo.findBySessionId(request.getSessionId());
-        List<CartItem> userCartItems = cartItemRepo.findByUser(user);
+        log.info("mergeCart: found {} session items for session {}", sessionCartItems.size(), request.getSessionId());
 
-        for (CartItem sessionItem : sessionCartItems) {
-            Optional<CartItem> existing = userCartItems.stream()
-                    .filter(item -> item.getProduct().getId().equals(sessionItem.getProduct().getId()))
-                    .findFirst();
+        if (sessionCartItems.isEmpty()) {
+            // nothing to do, safe to return (and ensure cleanup)
+            cartItemRepo.deleteBySessionId(request.getSessionId());
+            return;
+        }
 
-            if (existing.isPresent()) {
-                CartItem item = existing.get();
-                item.setQuantity(item.getQuantity() + sessionItem.getQuantity());
-                item.setTotalPrice(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
-                cartItemRepo.save(item);
+        // Aggregate quantities by product id
+        Map<Long, Integer> sessionQtyByProduct = new HashMap<>();
+        Map<Long, CartItem> sampleSessionItemByProduct = new HashMap<>();
+
+        for (CartItem s : sessionCartItems) {
+            Long pid = s.getProduct().getId();
+            sessionQtyByProduct.put(pid, sessionQtyByProduct.getOrDefault(pid, 0) + s.getQuantity());
+            sampleSessionItemByProduct.putIfAbsent(pid, s);
+        }
+
+        for (Map.Entry<Long, Integer> entry : sessionQtyByProduct.entrySet()) {
+            Long productId = entry.getKey();
+            Integer totalSessionQty = entry.getValue();
+
+            Product product = productRepo.findById(productId)
+                    .orElseThrow(() -> new RuntimeException("Product not found while merging cart"));
+
+            Optional<CartItem> existingOpt = cartItemRepo.findByUserAndProduct(user, product);
+
+            if (existingOpt.isPresent()) {
+                CartItem existing = existingOpt.get();
+                int oldQty = existing.getQuantity();
+                int newQty = oldQty + totalSessionQty;
+
+                // Enforce available stock cap (optional business rule)
+                Integer available = product.getAvailableQuantity() == null ? 0 : product.getAvailableQuantity();
+                if (newQty > available) {
+                    newQty = available; // cap or decide to throw
+                }
+
+                existing.setQuantity(newQty);
+                existing.setTotalPrice(existing.getPrice().multiply(BigDecimal.valueOf(newQty)));
+                cartItemRepo.save(existing);
+
+                log.debug("mergeCart: updated existing cart item (productId={}, oldQty={}, addQty={}, newQty={})",
+                        productId, oldQty, totalSessionQty, newQty);
             } else {
-                sessionItem.setUser(user);
-                sessionItem.setSessionId(null);
-                cartItemRepo.save(sessionItem);
+                CartItem newItem = new CartItem();
+                newItem.setProduct(product);
+                newItem.setUser(user);
+
+                int qtyToSet = totalSessionQty;
+                Integer available = product.getAvailableQuantity() == null ? 0 : product.getAvailableQuantity();
+                if (qtyToSet > available) qtyToSet = available; // cap if needed
+
+                newItem.setQuantity(qtyToSet);
+                newItem.setPrice(product.getPrice());
+                newItem.setTotalPrice(product.getPrice().multiply(BigDecimal.valueOf(qtyToSet)));
+                newItem.setSessionId(null);
+                cartItemRepo.save(newItem);
+
+                log.debug("mergeCart: created new cart item for user (productId={}, qty={})", productId, qtyToSet);
             }
         }
 
+        // Cleanup original session rows
         cartItemRepo.deleteBySessionId(request.getSessionId());
+        log.info("mergeCart: finished and deleted session items for session {}", request.getSessionId());
     }
 
     @Override

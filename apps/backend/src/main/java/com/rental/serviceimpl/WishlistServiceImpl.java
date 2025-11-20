@@ -33,7 +33,7 @@ public class WishlistServiceImpl implements WishlistService {
     private ProductRepository productRepository;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public WishlistDto getWishlistByUserId(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
